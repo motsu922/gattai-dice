@@ -929,7 +929,7 @@ const LVM=l=>1+.06*(l-1);
 const need=l=>10+l*10;
 const MAXLV=50;
 // 敵のレベルは出撃メンバーの平均レベルが基準（そこから星や狩り場の難しさで上下）
-const baseLv=()=>{const o=S.roster.filter(c=>c.out);return o.length?Math.max(1,Math.round(o.reduce((a,c)=>a+c.lv,0)/o.length)):1};const MAXN=12;
+const baseLv=()=>{const o=S.roster.filter(c=>c.out);return o.length?Math.max(1,Math.round(o.reduce((a,c)=>a+c.lv,0)/o.length)):1};const MAXN=20;
 const KS=['hp','atk','def','spd'];
 function refresh(c){for(const k of KS)c[k]=Math.max(1,Math.round(c.b[k]*LVM(c.lv)))}
 function setBase(c,lv){c.lv=lv;c.xp=c.xp||0;if(c.spd==null)c.spd=10*LVM(lv)*R(.85,1.15);c.b={};for(const k of KS)c.b[k]=c[k]/LVM(lv);refresh(c);return c}
@@ -1892,7 +1892,7 @@ function recruitOld(){
  const full=S.roster.length>=MAXN;
  const pf=foes.filter(c=>!c.ace),hasAce=pf.length<foes.length;
  app.innerHTML=`<h2>勝った！${tmp.dest?tmp.dest.name+'の探索成功':''}</h2>${xpHTML()}${tmp.drop?`<div class="lbl">装備を手に入れた！</div>${itemCard(tmp.drop)}`:''}<p>この星の種を1体、捕獲できます。${hasAce?'持ち主の子は捕獲できません。':''}</p>
- ${full?'<p style="color:var(--yel)">仲間が${MAXN}体でいっぱいです。自分の星で合体するか逃がすと空きができます。</p>':''}
+ ${full?`<p style="color:var(--yel)">仲間が${MAXN}体でいっぱいです。自分の星で合体するか逃がすと空きができます。</p>`:''}
  <div class="list">${pf.map(c=>card(c,{tap:!full,sk:1,cls:tmp.sel==c.id?'sel':'',badge:S.roster.some(x=>x.t==c.t)?'':'<span class="badge a">新しい系統</span>'})).join('')}</div>
  <div class="row"><button class="btn pri" id="ok" ${tmp.sel&&!full?'':'disabled'}>捕獲する</button><button class="btn" id="no">捕獲しない</button></div>`;
  app.querySelectorAll('button.card').forEach(b=>b.onclick=()=>{tmp.sel=b.dataset.id;recruit()});
