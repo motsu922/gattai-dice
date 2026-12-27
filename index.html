@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>スペースブリーダー 試作</title>
+<title>ASTRO BREEDER 試作</title>
 <meta name="claude:search" content="ドット絵の生き物を合体させて育て、ダイス2個で技が決まるオートバトルで戦うスマホ縦持ち向けのブラウザゲーム試作。最初に3体から1体を選び、自分の惑星を拠点に、3つの候補からほかのプレイヤーの星を選んで探索し、倒した生き物を連れて帰って合体させる。技は発動条件・範囲・効果・代償のパーツでできていて、子は親からパーツごとに受け継ぐ。8ビット風のレトロな見た目のモンスター育成とダイスゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -175,6 +175,7 @@ p{margin:0}
 .pk{display:block;width:100%;text-align:left;background:var(--pn);border:3px solid var(--ln);padding:6px 8px}.pk.sel{border-color:var(--yel);box-shadow:0 0 0 2px var(--yel) inset}
 .fnode{display:flex;align-items:center;gap:6px;padding:4px 0}.fnode img{width:40px;height:40px;background:#191a2b;flex:none}.fbr{margin-left:10px;padding-left:8px;border-left:2px solid var(--ln)}.fkid{margin-left:18px;padding:2px 0 4px}
 .crn{color:var(--yel);text-shadow:0 0 4px #fee761aa;margin-right:2px}.foe .u.acef,.card.acef{border-color:var(--yel)!important}
+.pkg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pkc{display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(#262844,#1e2036);border:3px solid var(--ln);padding:12px 4px;text-align:center;box-shadow:0 4px 0 #000;line-height:1.35}.pkc img{width:100%;max-width:110px;aspect-ratio:1;animation:bob 1.6s steps(2) infinite}.pkc .pkt{color:var(--yel)}.pkc.sel{border-color:var(--yel);box-shadow:0 0 0 2px var(--yel) inset,0 4px 0 #000}
 .decoL{position:absolute;inset:0;pointer-events:none;z-index:0}.decoL img{position:absolute;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(0 2px 0 #0008)}
 .decoP{flex:0 0 auto!important;width:100%;aspect-ratio:3/4;height:auto!important;min-height:280px;max-height:55dvh;background-size:cover;background-position:center}
 .dsm{position:absolute;transform:translateX(-50%);font-size:12px;line-height:16px;color:#fff;background:#000a;border:1px dashed #fee761;padding:0 5px;z-index:1}
@@ -304,7 +305,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 </style>
 </head>
 <body>
-<div id="app"><h1>スペースブリーダー</h1><p class="mu">読み込み中…</p></div>
+<div id="app"><h1>ASTRO BREEDER</h1><p class="mu">読み込み中…</p></div>
 <script>
 {
 // ---------- 基本 ----------
@@ -607,7 +608,7 @@ function render(){
 function title(){
  tmp.st=tmp.st||starters();
  const sv=load()&&S.roster.length;
- app.innerHTML=`<h1>スペースブリーダー</h1><p class="mu">試作版・数値はすべて仮です</p>
+ app.innerHTML=`<h1>ASTRO BREEDER</h1><p class="mu">試作版・数値はすべて仮です</p>
  <div class="hero">${tmp.st.map(c=>`<img class="spr" src="${sprite(c)}" alt="${c.name}">`).join('')}</div>
  <p>敵も味方も共通のダイス2個の出目で技と装備が決まるオートバトル。ほかの星を探索して新しい種を連れて帰り、合体させて世界に一匹だけの子を育てよう。</p>
  <div class="row">${sv?`<button class="btn pri" id="cont">続きから（ステージ${S.stage}）</button>`:''}<button class="btn ${sv?'':'pri'}" id="new">はじめから</button></div>`;
@@ -615,9 +616,11 @@ function title(){
  $('new').onclick=()=>{tmp.st=starters();go('pick')};
 }
 function pickScr(){
- app.innerHTML=`<h2>最初の1体を選んでね</h2>${rarLegend()}<div class="list">${tmp.st.map(c=>card(c,{tap:1,sk:1,cls:tmp.sel==c.id?'sel':''})).join('')}</div>
+ // 最初の3体は直感で選べるように、ドット絵と特徴の一言だけを出す
+ const tr=c=>{const[a,b]=(c.trait||'').split('：');return{a:a||'',b:(b||'').split('。')[0]}};
+ app.innerHTML=`<h2>最初の1体を選んでね</h2><div class="pkg">${tmp.st.map(c=>{const t=tr(c);return`<button class="pkc${tmp.sel==c.id?' sel':''}" data-id="${c.id}"><img class="spr" src="${sprite(c)}" alt=""><span class="nm">${c.name}</span><span class="pkt">${t.a}</span><span class="sm mu">${t.b}</span></button>`}).join('')}</div>
  <button class="btn pri" id="ok" ${tmp.sel?'':'disabled'}>この子にする</button>`;
- app.querySelectorAll('.card').forEach(b=>b.onclick=()=>{tmp.sel=b.dataset.id;pickScr()});
+ app.querySelectorAll('.pkc').forEach(b=>b.onclick=()=>{tmp.sel=b.dataset.id;pickScr()});
  $('ok').onclick=()=>{const c=tmp.st.find(x=>x.id==tmp.sel);delete c.trait;c.out=true;S={scr:'hub',stage:1,roster:[c],best:S.best||1,home:{name:randName()+'星',t:c.t,seed:ri(1,1e6)},dest:null,items:[genItem(1,'shield'),genItem(1,'weight')],iv2:1,chips:3};tmp={};go('hub')};
 }
 
