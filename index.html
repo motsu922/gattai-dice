@@ -857,7 +857,7 @@ function xpHTML(){
 // ---------- Firebase：設定値を入れると、セーブのクラウド保存と、探索先が本物のプレイヤーの星になる ----------
 // FB_CONFIG に Firebase のウェブアプリの firebaseConfig を入れる。null のあいだは今までどおりこの端末だけで動く
 // ※ Claudeのページの中では外部への通信が止められるので、GitHub Pages などで公開したこのファイルでつながる
-const FB_CONFIG=null;
+const FB_CONFIG={apiKey:'AIzaSyB-6Fz1WO_A589bvIFuV0gGj5LH61ddpEY',authDomain:'dice-80daf.firebaseapp.com',projectId:'dice-80daf',storageBucket:'dice-80daf.firebasestorage.app',messagingSenderId:'1016746825977',appId:'1:1016746825977:web:6e80f90b3b6040712a2a28'};
 const FB={on:false,uid:null,db:null,others:[]};
 const fbClean=v=>String(v==null?'':v).replace(/[<>&"'`\\]/g,'').slice(0,12);
 function fbMon(m){
