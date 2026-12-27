@@ -968,20 +968,35 @@ function settingsSheet(){
 // Xで共有：ドット絵・名前・★・系統・戦闘力の入った画像を作り、スマホの共有シート（画像つき）を開く。使えなければ画像を出してXの投稿画面を開く
 const SHARE_URL='https://astro-breeder.web.app';
 function shareCard(c){
- const W=600,H=600,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;
- const T=TYPES[c.t]||{col:'#888',l:''};
+ // 1200×675（Xのタイムラインで見やすい横長）。左にドット絵と名前・★・系統・戦闘力、右に技の詳細
+ const W=1200,H=675,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+ const T=TYPES[c.t]||{col:'#888',l:''},KC={a:'#8a1c26',h:'#2a6b30',b:'#1d4f9e',d:'#6b2d8f',o:'#4a4f63'};
  x.fillStyle='#0c0d16';x.fillRect(0,0,W,H);
- for(let i=0;i<70;i++){x.fillStyle=i%7?'#2a2d45':'#fee761';const s=i%9?2:4;x.fillRect((i*137)%W,(i*271)%H,s,s)}
+ for(let i=0;i<110;i++){x.fillStyle=i%7?'#2a2d45':'#fee761';const s=i%9?2:4;x.fillRect((i*137)%W,(i*271)%H,s,s)}
  x.fillStyle=T.col;x.fillRect(0,0,W,10);x.fillRect(0,H-10,W,10);
- x.fillStyle='#fee761';x.font='bold 34px monospace';x.textAlign='center';x.fillText('ASTRO BREEDER',W/2,58);
  const img=new Image();
  return new Promise(res=>{img.onload=()=>{
-  const sz=300;x.fillStyle='#191a2b';x.fillRect(W/2-sz/2-14,92,sz+28,sz+28);x.strokeStyle=T.col;x.lineWidth=6;x.strokeRect(W/2-sz/2-14,92,sz+28,sz+28);
-  x.drawImage(img,W/2-sz/2,106,sz,sz);
-  x.fillStyle='#ffffff';x.font='bold 44px sans-serif';x.fillText(c.name,W/2,474);
-  x.fillStyle='#fee761';x.font='34px sans-serif';x.fillText('★'.repeat(c.rar)+'☆'.repeat(5-c.rar),W/2,518);
-  x.fillStyle=T.col;const tl=T.l+'系';x.font='bold 24px sans-serif';const tw=x.measureText(tl).width+24;x.fillRect(W/2-tw-70,540,tw,36);x.fillStyle='#fff';x.fillText(tl,W/2-tw/2-70,566);
-  x.fillStyle='#9fe6ff';x.textAlign='left';x.fillText(`Lv${c.lv}・戦闘力 ${monPw(c)}`,W/2-50,566);
+  x.textAlign='center';x.fillStyle='#fee761';x.font='bold 34px monospace';x.fillText('ASTRO BREEDER',220,62);
+  const sz=300,bx=220-sz/2;x.fillStyle='#191a2b';x.fillRect(bx-14,90,sz+28,sz+28);x.strokeStyle=T.col;x.lineWidth=6;x.strokeRect(bx-14,90,sz+28,sz+28);
+  x.drawImage(img,bx,104,sz,sz);
+  x.fillStyle='#ffffff';x.font='bold 44px sans-serif';x.fillText(c.name,220,474);
+  x.fillStyle='#fee761';x.font='34px sans-serif';x.fillText('★'.repeat(c.rar)+'☆'.repeat(5-c.rar),220,520);
+  const tl=T.l+'系';x.font='bold 26px sans-serif';const tw=x.measureText(tl).width+24;x.fillStyle=T.col;x.fillRect(220-tw/2,542,tw,38);x.fillStyle='#fff';x.fillText(tl,220,570);
+  x.fillStyle='#9fe6ff';x.font='26px sans-serif';x.fillText(`Lv${c.lv}・戦闘力 ${monPw(c)}`,220,620);
+  // 技の詳細
+  x.textAlign='left';x.fillStyle='#c2c3c7';x.font='bold 26px sans-serif';x.fillText('技',470,70);
+  const sk=c.sk.slice(0,4),rowH=Math.min(140,(H-110)/Math.max(1,sk.length));
+  sk.forEach((s,i)=>{const y=92+i*rowH;
+   x.fillStyle='#191a2bcc';x.fillRect(460,y,W-500,rowH-14);x.fillStyle=KC[CKIND(s)];x.fillRect(460,y,10,rowH-14);
+   const lb=(CBG[s.c]||CONDS[s.c].l);x.font='bold 26px sans-serif';const bw=x.measureText(lb).width+(isS(s)?52:24);
+   x.fillStyle=KC[CKIND(s)];x.fillRect(486,y+14,bw,40);let tx=498;
+   if(isS(s)){x.fillStyle='#fee761';x.fillText('S',tx,y+44);tx+=28}
+   x.fillStyle='#fff';x.fillText(lb,tx,y+44);
+   x.fillStyle='#ffffff';x.font='bold 32px sans-serif';x.fillText(skName(s),486+bw+16,y+46);
+   x.fillStyle='#c2c3c7';x.font='25px sans-serif';
+   const line=`${CONDS[s.c].l}で ${SR[s.r]}${SE[s.e]}・${COSTS[s.k].l}`;
+   let t=line;while(x.measureText(t).width>W-540&&t.length>4)t=t.slice(0,-1);if(t!==line)t=t.slice(0,-1)+'…';
+   x.fillText(t,486,y+92)});
   res(cv)};img.src=sprite(c)});
 }
 async function shareMon(c,born){
