@@ -383,6 +383,20 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 .cnd .wc.ka{background:#8a1c26e6;color:#fff}.cnd .wc.kh{background:#2a6b30e6;color:#fff}.cnd .wc.kb{background:#1d4f9ee6;color:#fff}.cnd .wc.kd{background:#6b2d8fe6;color:#fff}.cnd .wc.ko{background:#4a4f63e6;color:#fff}
 .cnd .wc em{font-style:normal;color:#fee761;margin-right:2px;text-shadow:0 0 3px #feae34}
 .cnd .wc.on{background:var(--yel)!important;color:#2a2200!important;box-shadow:0 0 6px #fee761}.cnd .wc.on em{color:#a33}
+
+/* キャラの枠は大きさ固定：レア度で絵の見た目の大きさが変わっても、枠や画面の配置は動かない */
+.bt .sprw{width:var(--sz,56px);height:var(--sz,56px)}
+.bt .u .sprw img{width:100%!important;height:100%!important;max-width:none!important;scale:min(var(--s,1),1.1);transform-origin:50% 100%}
+
+/* 枠は絵の大きさのまま固定：名前・HPバー・HPと速さ・バッジはすべて絵に重ねる */
+.bt .u{padding:2px!important;line-height:0}
+.bt .u .nm{position:absolute;top:2px;left:30px;right:3px;z-index:4;font-size:11px!important;line-height:14px!important;text-align:right;color:#fff;text-shadow:-1px 0 #000,1px 0 #000,0 -1px #000,0 1px #000;pointer-events:none}
+.bt .u .hp{position:absolute;left:4px;right:4px;bottom:15px;height:6px;margin:0;z-index:4;border:1px solid #000;pointer-events:none}
+.bt .u .hpw{position:absolute;left:2px;right:2px;bottom:2px;z-index:4;line-height:12px;pointer-events:none}
+.bt .u .hpw .hpn{font-size:10px!important;line-height:12px!important;color:#fff;text-shadow:-1px 0 #000,1px 0 #000,0 -1px #000,0 1px #000}
+.bt .cnd{bottom:24px}
+.bt .stt{top:18px!important}
+.bt .u.empty{min-height:calc(var(--sz,56px) + 4px)}
 </style>
 </head>
 <body>
