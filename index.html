@@ -955,7 +955,10 @@ function fuse(A,B,picks,upF){
     if(ps.length){const p=pick(ps),t=trial(p);if(t.r!==s0.r)org[i].r=t.r==src.r?(fromA?'B':'A'):'M';Object.assign(s0,{c:t.c,r:t.r,e:t.e,k:t.k});org[i][p]=fromA?'B':'A';
      if(p=='c'||p=='e')delete s0.nm;absorb={i,p,from:O.name}}}}}
  let mut=null;
- if(hitK=='mu'&&sk.length){const i=ri(0,sk.length-1),p=pick(['c','r','e','k']);randPart(sk[i],p);if(p=='c'||p=='e')delete sk[i].nm;org[i][p]='M';if(p=='e'&&org[i].r!=='M')org[i].r=EFF[sk[i].e].rg.includes(sk[i].r)?org[i].r:'M';mut={i,p}}
+ // 突然変異：抽出や野良で弱まった技（×0.8）があれば、半分の確率でふつうの変異の代わりに弱まりを消す（仮）
+ const wkI=sk.map((x,k)=>x.wk?k:-1).filter(k=>k>=0);
+ if(hitK=='mu'&&wkI.length&&rnd()<.5){const i=pick(wkI);delete sk[i].wk;mut={i,p:'wk'}}
+ else if(hitK=='mu'&&sk.length){const i=ri(0,sk.length-1),p=pick(['c','r','e','k']);randPart(sk[i],p);if(p=='c'||p=='e')delete sk[i].nm;org[i][p]='M';if(p=='e'&&org[i].r!=='M')org[i].r=EFF[sk[i].e].rg.includes(sk[i].r)?org[i].r:'M';mut={i,p}}
  // 先祖返り：5%で、祖父母より前の先祖が持っていた技が1つ戻る（家系の記録がある子だけ）
  let atav=null,atEl=false;
  {const anc=[],walk=(t,d)=>{if(!t)return;for(const x of[t.a,t.b]){if(!x)continue;if(x.sk&&x.sk.length)anc.push({x,d});walk(x.tree,d+1)}};walk(A.tree,2);walk(B.tree,2);
@@ -1227,10 +1230,15 @@ const xcache={};
 function xpIcon(k){if(xcache[k])return xcache[k];const rows=k=='b'?['..####..','.#WCCW#.','#CCCCCC#','#C#CC#C#','#CC##CC#','#C#CC#C#','.#CCCC#.','..####..']:['........','..####..','.#WCCW#.','.#C##C#.','.#CCCC#.','.#C##C#.','..####..','........'];const cv=document.createElement('canvas');cv.width=cv.height=10;const x=cv.getContext('2d');rows.forEach((row,y)=>[...row].forEach((ch,xx)=>{if(ch=='.')return;x.fillStyle=ch=='#'?'#1b1b2f':ch=='W'?'#ffffff':XPI[k].col;x.fillRect(xx+1,y+1,1,1)}));return xcache[k]=cv.toDataURL()}
 function giveXp(c,g){const from=c.lv,old={hp:c.hp,atk:c.atk,def:c.def};if(c.lv<MAXLV){c.xp+=g;while(c.lv<MAXLV&&c.xp>=need(c.lv)){c.xp-=need(c.lv);c.lv++}if(c.lv>=MAXLV)c.xp=0}refresh(c);const learn=[];for(let L=Math.floor(from/10)*10+10;L<=c.lv;L+=10){if(c.sk.length>=4)break;const s=randSkill(c.t);c.sk.push(s);learn.push(s)}return{name:c.name,gain:g,from,to:c.lv,old,now:{hp:c.hp,atk:c.atk,def:c.def},learn}}
 function xpUseSheet(c){
- const d=overlay(`<h2>${c.name}に経験値パーツを使う</h2><p class="sm mu">Lv ${c.lv}。ショップでかけらと交換できます。</p>
- <div class="shg">${['s','b'].map(k=>`<button class="sht" data-xk="${k}" ${xpiN(k)&&c.lv<MAXLV?'':'disabled'}><img class="spr" src="${xpIcon(k)}" alt=""><span class="shn">${k=='s'?'小':'大'}<small>経験値+${XPI[k].xp}</small></span><span class="shp">所持 ${xpiN(k)}</span></button>`).join('')}</div>
+ // 持っていないときは、その場でかけらを払って買い、すぐ使える（値段はショップと同じ）
+ const can=k=>c.lv<MAXLV&&(xpiN(k)>0||(S.frag||0)>=XPI[k].cost);
+ const d=overlay(`<h2>${c.name}に経験値パーツを使う</h2><p class="sm mu">Lv ${c.lv}・かけら ${S.frag||0}個。持っていないときは、ここで買ってそのまま使えます。</p>
+ <div class="shg">${['s','b'].map(k=>`<button class="sht" data-xk="${k}" ${can(k)?'':'disabled'}><img class="spr" src="${xpIcon(k)}" alt=""><span class="shn">${k=='s'?'小':'大'}<small>経験値+${XPI[k].xp}</small></span><span class="shp">${xpiN(k)?`所持 ${xpiN(k)}`:`かけら${XPI[k].cost}個で買って使う`}</span></button>`).join('')}</div>
  <button class="btn" id="xpc">閉じる</button>`);
- d.querySelectorAll('[data-xk]').forEach(b=>b.onclick=()=>{const k=b.dataset.xk;if(!xpiN(k))return;S.xpi[k]--;tmp.xp=[giveXp(c,XPI[k].xp)];save();d.remove();hub();const r=overlay(`<h2>経験値が入った！</h2>${xpHTML()}<div class="row"><button class="btn pri" id="xpa" ${xpiN(k)?'':'disabled'}>もう一つ使う</button><button class="btn" id="xpok">閉じる</button></div>`);tmp.xp=null;r.querySelector('#xpok').onclick=()=>r.remove();r.querySelector('#xpa').onclick=()=>{r.remove();xpUseSheet(c)}});
+ const useK=k=>{if(!can(k))return false;if(!xpiN(k)){S.frag-=XPI[k].cost;S.xpi=S.xpi||{};S.xpi[k]=(S.xpi[k]||0)+1}S.xpi[k]--;tmp.xp=[giveXp(c,XPI[k].xp)];save();return true};
+ d.querySelectorAll('[data-xk]').forEach(b=>b.onclick=()=>{const k=b.dataset.xk;if(!useK(k))return;d.remove();hub();
+  const r=overlay(`<h2>経験値が入った！</h2>${xpHTML()}<div class="row"><button class="btn pri" id="xpa" ${can(k)?'':'disabled'}>${xpiN(k)?'もう一つ使う':`かけら${XPI[k].cost}個でもう一つ`}</button><button class="btn" id="xpok">閉じる</button></div>`);tmp.xp=null;
+  r.querySelector('#xpok').onclick=()=>r.remove();r.querySelector('#xpa').onclick=()=>{r.remove();xpUseSheet(c)}});
  d.querySelector('#xpc').onclick=()=>d.remove();
 }
 // --- 星の飾り：ショップで買って、自分の星のバトル背景の決まった5か所に置く（値段は仮） ---
@@ -1529,11 +1537,11 @@ async function doFuse(){
  {const PN={c:'発動条件',r:'範囲',e:'効果',k:'代償'},R0=res.rolls||{},nm=i=>esc(skName(res.c.sk[i]));
   if(R0.xr!=null){const segs=[{l:'取り込み',p:.3,col:'#2ce8f5'},{l:'突然変異',p:.2,col:'#ff4df0'}];if(R0.atEl)segs.push({l:'先祖返り',p:.05,col:'#fee761'},{l:'なし',p:.45,col:'#8b9bb4'});else segs.push({l:'なし',p:.5,col:'#8b9bb4'});
    const msg=R0.hitK=='ab'?(res.absorb?`取り込み！「${nm(res.absorb.i)}」が${esc(res.absorb.from)}の${PN[res.absorb.p]}を取り込んだ`:'取り込み！でも強くなるパーツがなかった')
-    :R0.hitK=='mu'?(res.mut?`突然変異！「${nm(res.mut.i)}」の${PN[res.mut.p]}が変わった`:'突然変異！でも変わる技がなかった')
+    :R0.hitK=='mu'?(res.mut&&res.mut.p=='wk'?`突然変異！「${nm(res.mut.i)}」の弱まり（×0.8）が消えた！`:res.mut?`突然変異！「${nm(res.mut.i)}」の${PN[res.mut.p]}が変わった`:'突然変異！でも変わる技がなかった')
     :R0.hitK=='at'&&R0.atEl?(res.atav?`先祖返り！${esc(res.atav.from)}の「${esc(res.atav.nm)}」が戻った`:'先祖返り！でも戻せる技がなかった'):'なし';
    await roulette('合体の抽選',R0.atEl?'取り込み30%・突然変異20%・先祖返り5%・なし45%（どれか1つ）':'取り込み30%・突然変異20%・なし50%（先祖返りは技が4つのため対象外）',segs,R0.xr,msg)}}
  const c=res.c,cmp=k=>`${{hp:'HP',atk:'攻',def:'守',spd:'速'}[k]} ${c[k]}（A ${A[k]} / B ${B[k]}）`;
- const notes=[`Lv 1で生まれた`,`親から技を${res.inhN}つ受け継いだ`];if(res.learnN)notes.push(`Lv ${c.lv}なので、新しい技を${res.learnN}つ覚えた`);if(res.up)notes.push(`★が上がって${colorCount(c)}色になった！`);(res.tup||[]).forEach((i,k)=>{const t=(res.tupT||[])[k]||[];notes.push(`エフェクトLv UP！「${esc(skName(c.sk[i]))}」Lv${t[0]}→Lv${t[1]}`)});if(res.absorb)notes.push(`技「${esc(skName(c.sk[res.absorb.i]))}」が${esc(res.absorb.from)}の${{c:'発動条件',r:'範囲',e:'効果',k:'代償'}[res.absorb.p]}を取り込んだ！`);if(res.mut)notes.push(`技「${esc(skName(c.sk[res.mut.i]))}」のパーツが突然変異した！`);if(res.atav)notes.push(`先祖返り：「${esc(res.atav.nm)}」（${REL(res.atav.d)}の${esc(res.atav.from)}から）・先祖の力でHP・攻・守・速が1割アップ！`);if(res.palM)notes.push('色がひとつ変異した');if(freed.length)notes.push(`親の装備（${freed.map(itemName).join('・')}）は外れて手元に戻った`);
+ const notes=[`Lv 1で生まれた`,`親から技を${res.inhN}つ受け継いだ`];if(res.learnN)notes.push(`Lv ${c.lv}なので、新しい技を${res.learnN}つ覚えた`);if(res.up)notes.push(`★が上がって${colorCount(c)}色になった！`);(res.tup||[]).forEach((i,k)=>{const t=(res.tupT||[])[k]||[];notes.push(`エフェクトLv UP！「${esc(skName(c.sk[i]))}」Lv${t[0]}→Lv${t[1]}`)});if(res.absorb)notes.push(`技「${esc(skName(c.sk[res.absorb.i]))}」が${esc(res.absorb.from)}の${{c:'発動条件',r:'範囲',e:'効果',k:'代償'}[res.absorb.p]}を取り込んだ！`);if(res.mut)notes.push(res.mut.p=='wk'?`技「${esc(skName(c.sk[res.mut.i]))}」の弱まり（×0.8）が突然変異で消えた！`:`技「${esc(skName(c.sk[res.mut.i]))}」のパーツが突然変異した！`);if(res.atav)notes.push(`先祖返り：「${esc(res.atav.nm)}」（${REL(res.atav.d)}の${esc(res.atav.from)}から）・先祖の力でHP・攻・守・速が1割アップ！`);if(res.palM)notes.push('色がひとつ変異した');if(freed.length)notes.push(`親の装備（${freed.map(itemName).join('・')}）は外れて手元に戻った`);
  app.innerHTML=`<h2>${c.name}が生まれた！</h2>${notes.map(n=>`<p style="color:var(--yel)">${n}</p>`).join('')}
  ${card(c,{sk:1,org:res.org})}
  <div class="legend"><span><i style="border-color:var(--org)"></i>親A ${A.name}から</span><span><i style="border-color:var(--cy)"></i>親B ${B.name}から</span><span><i style="border-color:var(--yel);border-style:dashed"></i>変異・新しい技</span></div>
