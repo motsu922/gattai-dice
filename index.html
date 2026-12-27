@@ -1183,10 +1183,10 @@ function prep(){
  const P=tmp.prep;if(!P){go('hub');return}
  const mine=S.roster.filter(c=>c.out);
  app.innerHTML=`<div class="top" style="flex-wrap:wrap"><h2>${P.dest.name}${tchip(P.dest.t)}</h2><span class="tag">${P.dest.visit?'訪問者の目線':P.dest.owner+'さんの星'}</span>${P.dest.visit?'<p style="color:var(--yel);flex-basis:100%">ほかのプレイヤーがあなたの星に来たら、こんな敵に出会います。あなたの子の野生と、星の系統に合った野生が半分ずつです。報酬は狩り場の中級と同じです。</p>':''}</div>
+ <div class="row"><button class="btn pri" id="go">戦う</button><button class="btn" id="bk">行き先を選び直す</button></div>
  <p class="sm mu">相手の技は半分だけ見えています。装備はダイスの目で発動するので、強い技が出そうな目に合わせて付け替えよう。</p>
  ${rarLegend()}<div class="lbl">てき</div><div class="list">${P.foes.map(foeCard).join('')}</div>
- <div class="lbl">なかま（タップで装備を変える）</div><div class="list">${mine.map(c=>card(c,{tap:1})).join('')}</div>
- <div class="row"><button class="btn pri" id="go">戦う</button><button class="btn" id="bk">行き先を選び直す</button></div>`;
+ <div class="lbl">なかま（タップで装備を変える）</div><div class="list">${mine.map(c=>card(c,{tap:1})).join('')}</div>`;
  app.querySelectorAll('button.card').forEach(b=>b.onclick=()=>equipSheet(S.roster.find(c=>c.id==b.dataset.id),prep));
  $('go').onclick=()=>{audioOn();const P2=tmp.prep;tmp={};startBattle(P2.dest,P2.foes)};
  $('bk').onclick=()=>{const v=P.dest.visit;tmp={};go(v?'hub':'explore')};
