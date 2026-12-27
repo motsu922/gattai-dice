@@ -1659,7 +1659,7 @@ async function actOne(u,allies,foes,roll,best){
   else if(s.e=='poison'){tt.po={d:Math.max(1,Math.round(pow*.3)),t:3};pop(tt,'毒','p')}
   else if(s.e=='heal'){const h=Math.round(pow*.9);tt.hp=Math.min(tt.max,tt.hp+h);num(tt,h,'heal')}
   else if(s.e=='shield'){const v=Math.round(pow*.8);tt.sh+=v;pop(tt,'バリア','s')}
-  else if(s.e=='buff'){tt.am=Math.min(2.5,tt.am+.15*p*rm);tt.bt=3;pop(tt,'力↑','s')}
+  else if(s.e=='buff'){/* 力アップの上がり幅：元の数字50%（仮）×条件の出にくさ×範囲（味方全体は0.55倍）、最大2.5倍 */tt.am=Math.min(2.5,tt.am+.5*p*rm);tt.bt=3;pop(tt,'力↑','s')}
   else if(s.e=='drain'){const d=hit(pow*.8);if(u.alive&&d){const h=Math.round(d*.5);u.hp=Math.min(u.max,u.hp+h);setTimeout(()=>num(u,h,'heal'),150)}}
   else if(s.e=='stun'){hit(pow*.45);if(tt.alive){tt.stn=true;setTimeout(()=>pop(tt,'しびれ','s'),150)}}
   else if(s.e=='brk'){hit(pow*.6);tt.dm=.5;tt.gt=2;setTimeout(()=>pop(tt,'守↓','p'),150)}
