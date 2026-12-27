@@ -1563,6 +1563,21 @@ function likeBtn(dest){
  return `<button class="btn" id="like" data-u="${esc(dest.real.uid)}" ${done?'disabled':''}>${done?'♥ いいね済み':'♥ '+esc(dest.name)+'にいいね'}</button>`;
 }
 function hookLike(){const b=$('like');if(!b)return;b.onclick=()=>{b.disabled=true;fbMark(b.dataset.u,'l').then(()=>{b.textContent='♥ いいね済み'}).catch(()=>{b.textContent='いいねできませんでした'})}}
+// --- ダミーのプレイヤー：ランキングが寂しくないように混ぜる。オン・オフは config.json の dummyPlayers だけで決まる（ゲーム内やURLでは変えられない）。
+// Firestoreには書かない。中身は端末ごとに一度だけ作って保存し、毎回同じ顔ぶれを出す
+let CFG={dummyPlayers:false};
+function cfgLoad(){if(!/^https?:/.test(location.protocol))return;fetch('config.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j=='object')CFG.dummyPlayers=j.dummyPlayers===true}).catch(()=>{})}
+const DUMMY_N=['ルナ','カケル','ミオ','ソウタ','ハルカ','リク','ユズ','アキラ'];
+let dmyCache=null;
+function dummyRows(){
+ if(!CFG.dummyPlayers)return[];
+ if(dmyCache)return dmyCache;
+ try{const j=JSON.parse(localStorage.getItem('astro-dmy')||'null');if(Array.isArray(j)&&j.length==DUMMY_N.length){dmyCache=j.map(r=>({...r,m:fbMon(r.m)})).filter(r=>r.m);if(dmyCache.length==DUMMY_N.length)return dmyCache}}catch(e){}
+ const lvs=[22,17,14,11,9,7,5,3],raw=DUMMY_N.map((n,i)=>{const t=pick(TK),c=enemy(lvs[i],t);c.name=randName();const pw=monPw(c),lc=ri(0,6-Math.floor(i/2)),vc=ri(1,14-i),ps=Math.round(pw/100);
+  return{pn:(n+pick(SYL)+'星').slice(0,10),t,m:{name:c.name,t:c.t,rar:c.rar,lv:c.lv,gen:1,g:{map:c.g.map,pal:c.g.pal,eye:c.g.eye},sk:c.sk.map(s=>({c:s.c,r:s.r,e:s.e,k:s.k}))},pw,lc,vc,ps,pop:lc*3+vc+ps,dc:Object.keys(DECO).sort(()=>rnd()-.5).slice(0,ri(1,4))}});
+ try{localStorage.setItem('astro-dmy',JSON.stringify(raw))}catch(e){}
+ dmyCache=raw.map(r=>({...r,m:fbMon(r.m)})).filter(r=>r.m);return dmyCache;
+}
 function rankSheet(tab='pw'){
  const b=bestMon();let mine=tab=='pw'?(b?monPw(b):0):0;
  const d=overlay(`<div class="top"><h2>ランキング</h2><button class="btn" id="rkx" style="min-height:40px;padding:2px 14px">閉じる</button></div>
@@ -1577,16 +1592,19 @@ function rankSheet(tab='pw'){
  fbPushPlanet();
  const col=FB.db.collection('planets');
  const go2=()=>col.orderBy(tab,'desc').limit(50).get().then(q=>{
-  const rows=q.docs.map((doc,i)=>{const x=doc.data(),me=doc.id===FB.uid,v=Math.max(0,x[tab]|0),pn=(fbClean(x.name)||'ななし').slice(0,10);
-   if(tab=='pw'){let m=null;try{m=fbMon(JSON.parse(x.best))}catch(e){}
-    return `<div class="rkr${me?' me':''}"><span class="rkn">${i+1}</span>${m?`<img class="spr r${m.rar}" src="${sprite(m)}" alt="">`:'<span class="rki"></span>'}<span class="rkt"><b>${m?esc(m.name):'？'}</b>${m?tchip(m.t):''}<small>${esc(pn)}</small></span><span class="rkv">${v}</span></div>`}
-   const dc=(Array.isArray(x.deco)?x.deco:[]).filter(k=>DECO[k]).slice(0,5);
-   return `<div class="rkr${me?' me':''}"><span class="rkn">${i+1}</span><span class="rkt"><b>${esc(pn)}</b>${tchip(x.t)}<small>♥${Math.max(0,x.lc|0)}・訪問${Math.max(0,x.vc|0)}・強さ${Math.max(0,x.ps|0)} ${dc.map(k=>`<img class="spr fri" src="${decoIcon(k)}" alt="">`).join('')}</small></span><span class="rkv">${v}</span></div>`});
+  // 本物のプレイヤーに、ダミーのプレイヤー（config.json の dummyPlayers が true のときだけ）を混ぜて並べる
+  const real=q.docs.map(doc=>{const x=doc.data();let m=null;if(tab=='pw'){try{m=fbMon(JSON.parse(x.best))}catch(e){}}
+   return{me:doc.id===FB.uid,v:Math.max(0,x[tab]|0),pn:(fbClean(x.name)||'ななし').slice(0,10),t:x.t,m,lc:Math.max(0,x.lc|0),vc:Math.max(0,x.vc|0),ps:Math.max(0,x.ps|0),dc:(Array.isArray(x.deco)?x.deco:[]).filter(k=>DECO[k]).slice(0,5)}});
+  const all=real.concat(dummyRows().map(r=>({...r,me:false,v:r[tab]}))).sort((a,b)=>b.v-a.v).slice(0,50);
+  const rows=all.map((r,i)=>{
+   if(tab=='pw'){const m=r.m;
+    return `<div class="rkr${r.me?' me':''}"><span class="rkn">${i+1}</span>${m?`<img class="spr r${m.rar}" src="${sprite(m)}" alt="">`:'<span class="rki"></span>'}<span class="rkt"><b>${m?esc(m.name):'？'}</b>${m?tchip(m.t):''}<small>${esc(r.pn)}</small></span><span class="rkv">${r.v}</span></div>`}
+   return `<div class="rkr${r.me?' me':''}"><span class="rkn">${i+1}</span><span class="rkt"><b>${esc(r.pn)}</b>${tchip(r.t)}<small>♥${r.lc}・訪問${r.vc}・強さ${r.ps} ${r.dc.map(k=>`<img class="spr fri" src="${decoIcon(k)}" alt="">`).join('')}</small></span><span class="rkv">${r.v}</span></div>`});
   const el=d.querySelector('#rkl');if(!el)return;
   el.innerHTML=rows.join('')||'<p class="sm mu">まだだれも載っていません。</p>';
-  const at=q.docs.findIndex(doc=>doc.id===FB.uid),pos=d.querySelector('#rkpos');
+  const at=all.findIndex(r=>r.me),pos=d.querySelector('#rkpos');
   if(at>=0)pos.textContent=`（${at+1}位）`;
-  else if(col.where(tab,'>',mine).count)col.where(tab,'>',mine).count().get().then(r=>{pos.textContent=`（${r.data().count+1}位）`}).catch(()=>{pos.textContent='（50位より下）'});
+  else if(col.where(tab,'>',mine).count)col.where(tab,'>',mine).count().get().then(r=>{pos.textContent=`（${r.data().count+1+dummyRows().filter(x=>x[tab]>mine).length}位）`}).catch(()=>{pos.textContent='（50位より下）'});
   else pos.textContent='（50位より下）';
  }).catch(()=>{const el=d.querySelector('#rkl');if(el)el.innerHTML='<p class="sm mu">ランキングを読み込めませんでした。</p>'});
  if(tab=='pop')col.doc(FB.uid).get().then(x=>{const v=x.exists?Math.max(0,x.data().pop|0):0;mine=v;const e=d.querySelector('#rkmine');if(e)e.textContent=v;go2()}).catch(go2);else go2();
@@ -2247,7 +2265,7 @@ function start(d){
 }
 window.claude?.hot?.snapshot?.(()=>({...S,scr:S.scr=='title'?'title':'hub'}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
-fbInit();newsLoad();
+fbInit();newsLoad();cfgLoad();
 }
 </script>
 </body>
