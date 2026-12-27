@@ -630,6 +630,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 .bt .mid .capr .btn{min-height:42px!important;padding:4px 8px!important;font-size:15px}
 .bt .mid .who{font-size:13px;line-height:1.3;margin:0}
 .bt .mid .reach:empty{display:none}
+
+/* 場の中のキャラ列とダイスの場は縮ませない（縮むと中身が見切れ、自動サイズ調整も気づけない） */
+.bt .arena>.side,.bt .arena>.mid{flex-shrink:0}
 </style>
 </head>
 <body>
@@ -896,7 +899,7 @@ function enemy(stage,t,o={}){
  const g=genShape(rnd);g.pal=randPal(rnd,t);fixEye(g);
  const n=Math.min(4,rar+ri(0,1)+(o.ace?1:0)),sk=[];while(sk.length<n){const s=randSkill(t);if(!o.ace&&isS(s)&&rnd()<.8)continue;sk.push(s)}
  if(o.ace&&!sk.some(isS)){for(let k=0;k<300;k++){const s=randSkill(t);if(isS(s)){sk[sk.length-1]=s;break}}}
- return setBase({id:nid(),name:o.ace?o.ace:randName(),t,ace:!!o.ace,rar,hp:44*sc*R(.9,1.1)*(o.ace?1.4:1),atk:10*sc*R(.9,1.1)*(o.ace?1.25:1),def:3*sc*R(.8,1.2)*(o.ace?1.2:1),spd:10*LVM(Math.max(1,stage))*R(.85,1.15),sk,g,gen:1},Math.max(1,stage));
+ return setBase({id:nid(),name:randName(),t,ace:!!o.ace,rar,hp:44*sc*R(.9,1.1)*(o.ace?1.4:1),atk:10*sc*R(.9,1.1)*(o.ace?1.25:1),def:3*sc*R(.8,1.2)*(o.ace?1.2:1),spd:10*LVM(Math.max(1,stage))*R(.85,1.15),sk,g,gen:1},Math.max(1,stage));
 }
 // 合体
 // ★が上がる確率：親の★の組み合わせで決まる。★の低い子だけでは高い★にならない
@@ -1760,7 +1763,7 @@ function wildCopy(src,n){
  fixEye(g);c.g=g;c.rar=1;
  const pool=src.sk.filter(s=>!isS(s)||rnd()<.2);
  c.sk=pool.length?[...pool].sort(()=>rnd()-.5).slice(0,Math.min(pool.length,ri(1,2))).map(s=>{const k={...s};delete k.nm;return k}):c.sk.slice(0,1);
- c.name=('ノラ'+src.name).slice(0,7);c.wildOf=src.name;
+ c.name=randName();c.wildOf=src.name;
  return c;
 }
 function huntres(){
