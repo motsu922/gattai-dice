@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>合体ダイスバトル 試作</title>
+<title>スペースブリーダー 試作</title>
 <meta name="claude:search" content="ドット絵の生き物を合体させて育て、ダイス2個で技が決まるオートバトルで戦うスマホ縦持ち向けのブラウザゲーム試作。最初に3体から1体を選び、自分の惑星を拠点に、3つの候補からほかのプレイヤーの星を選んで探索し、倒した生き物を連れて帰って合体させる。技は発動条件・範囲・効果・代償のパーツでできていて、子は親からパーツごとに受け継ぐ。8ビット風のレトロな見た目のモンスター育成とダイスゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -304,7 +304,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 </style>
 </head>
 <body>
-<div id="app"><h1>合体ダイスバトル</h1><p class="mu">読み込み中…</p></div>
+<div id="app"><h1>スペースブリーダー</h1><p class="mu">読み込み中…</p></div>
 <script>
 {
 // ---------- 基本 ----------
@@ -607,7 +607,7 @@ function render(){
 function title(){
  tmp.st=tmp.st||starters();
  const sv=load()&&S.roster.length;
- app.innerHTML=`<h1>合体ダイスバトル</h1><p class="mu">試作版・数値はすべて仮です</p>
+ app.innerHTML=`<h1>スペースブリーダー</h1><p class="mu">試作版・数値はすべて仮です</p>
  <div class="hero">${tmp.st.map(c=>`<img class="spr" src="${sprite(c)}" alt="${c.name}">`).join('')}</div>
  <p>敵も味方も共通のダイス2個の出目で技と装備が決まるオートバトル。ほかの星を探索して新しい種を連れて帰り、合体させて世界に一匹だけの子を育てよう。</p>
  <div class="row">${sv?`<button class="btn pri" id="cont">続きから（ステージ${S.stage}）</button>`:''}<button class="btn ${sv?'':'pri'}" id="new">はじめから</button></div>`;
