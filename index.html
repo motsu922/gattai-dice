@@ -436,6 +436,10 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 @keyframes vsX{from{transform:scale(3);opacity:0}}
 .vsk{font-size:11px;color:var(--mu)}
 @media (prefers-reduced-motion:reduce){.vf .vsc,.vm .vsc,.vsx{animation:none}}
+.nwr.hl{background:linear-gradient(90deg,#5e4708,#3a2a05);border:2px solid #fee761;color:#fff4a8;padding:4px 6px;font-size:14px;box-shadow:0 0 8px #fee76166;animation:nwg 1.8s steps(4) infinite}.nwr.hl span{color:#fee761}
+@keyframes nwg{50%{box-shadow:0 0 14px #fee761aa}}
+.gift{text-align:center}.gfi{font-size:48px;animation:vsX .5s cubic-bezier(.2,1.4,.4,1) both}.gift b{color:#fee761;font-size:20px;font-weight:400}
+@media (prefers-reduced-motion:reduce){.nwr.hl,.gfi{animation:none}}
 </style>
 </head>
 <body>
@@ -762,10 +766,10 @@ function render(){
 // お知らせ：公開版では同じ場所の news.json を読む（スマホのGitHubで書き換えると自動で反映）。読めないときはここに書いた内容を出す
 const NEWS0=[{d:'2026-12-27',t:'星の人気ランキングと、仲間の強さランキングができました。'},{d:'2026-12-27',t:'隊列ができました。前衛・中衛・後衛を決めると、敵の単体の技は前から当たります。'},{d:'2026-12-27',t:'星の飾りが18種類に。黄金像・お城・宝石の塔の豪華な飾りも登場。'}];
 let NEWS=NEWS0;
-function newsLoad(){if(!/^https?:/.test(location.protocol))return;fetch('news.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!Array.isArray(j))return;const n=j.filter(x=>x&&x.t).slice(0,10).map(x=>({d:String(x.d||'').slice(0,10),t:String(x.t).slice(0,120)}));if(n.length){NEWS=n;if(S.scr=='title')render()}}).catch(()=>{})}
+function newsLoad(){if(!/^https?:/.test(location.protocol))return;fetch('news.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!Array.isArray(j))return;const n=j.filter(x=>x&&x.t).slice(0,10).map(x=>({d:String(x.d||'').slice(0,10),t:String(x.t).slice(0,120),hl:!!x.hl}));if(n.length){NEWS=n;if(S.scr=='title')render()}}).catch(()=>{})}
 const newsKey=()=>NEWS.map(x=>x.d+x.t).join('|').length+':'+(NEWS[0]?NEWS[0].d+NEWS[0].t:'');
 function newsHTML(){let seen='';try{seen=localStorage.getItem('astro-news-seen')||''}catch(e){}const nu=seen!==newsKey();
- return `<div class="news"><div class="nwh">お知らせ${nu?'<span class="nwu">新着</span>':''}</div>${NEWS.slice(0,4).map(x=>`<div class="nwr"><span>${esc(x.d.slice(5).replace('-','/'))}</span>${esc(x.t)}</div>`).join('')}</div>`}
+ return `<div class="news"><div class="nwh">お知らせ${nu?'<span class="nwu">新着</span>':''}</div>${NEWS.slice(0,4).map(x=>`<div class="nwr${x.hl?' hl':''}"><span>${x.hl?'🎁':esc(x.d.slice(5).replace('-','/'))}</span>${esc(x.t)}</div>`).join('')}</div>`}
 function title(){
  tmp.st=tmp.st||starters();
  const sv=load()&&S.roster.length;
@@ -777,13 +781,17 @@ function title(){
  if(sv)$('cont').onclick=()=>go('hub');
  if($('new'))$('new').onclick=()=>{tmp.st=starters();go('pick')};
 }
+// 新規スタートのプレゼント：はじめからのデータを作ったときだけ、かけらを渡す。期間の終わりは until に 'YYYY-MM-DDTHH:MM:SS+09:00' で入れる（空のあいだは期限なし）
+const GIFT={frag:300,until:'2027-01-03T23:59:59+09:00'};
+const giftOn=()=>GIFT.frag>0&&(!GIFT.until||Date.now()<Date.parse(GIFT.until));
+function giftShow(){const d=overlay(`<div class="gift"><div class="gfi">🎁</div><h2>新規スタート記念</h2><p>プレゼントとして、かけらを<b>${GIFT.frag}個</b>受け取りました。</p><p class="sm mu">ショップで装備や飾りと交換できます。</p></div><button class="btn pri" id="gfok">受け取る</button>`);d.classList.add('ovc');d.querySelector('#gfok').onclick=()=>d.remove()}
 function pickScr(){
  // 最初の3体は直感で選べるように、ドット絵と特徴の一言だけを出す
  const tr=c=>{const[a,b]=(c.trait||'').split('：');return{a:a||'',b:(b||'').split('。')[0]}};
  app.innerHTML=`<h2>最初の1体を選んでね</h2><div class="pkg">${tmp.st.map(c=>{const t=tr(c);return`<button class="pkc${tmp.sel==c.id?' sel':''}" data-id="${c.id}"><img class="spr" src="${sprite(c)}" alt=""><span class="nm">${c.name}</span><span class="pkt">${t.a}</span><span class="sm mu">${t.b}</span></button>`}).join('')}</div>
  <button class="btn pri" id="ok" ${tmp.sel?'':'disabled'}>この子にする</button>`;
  app.querySelectorAll('.pkc').forEach(b=>b.onclick=()=>{tmp.sel=b.dataset.id;pickScr()});
- $('ok').onclick=()=>{const c=tmp.st.find(x=>x.id==tmp.sel);delete c.trait;c.out=true;S={scr:'hub',stage:1,roster:[c],best:S.best||1,home:{name:randName()+'星',t:c.t,seed:ri(1,1e6)},dest:null,items:[genItem(1,'shield'),genItem(1,'weight')],iv2:1,chips:3};tmp={};go('hub')};
+ $('ok').onclick=()=>{const c=tmp.st.find(x=>x.id==tmp.sel);delete c.trait;c.out=true;S={scr:'hub',stage:1,roster:[c],best:S.best||1,home:{name:randName()+'星',t:c.t,seed:ri(1,1e6)},dest:null,items:[genItem(1,'shield'),genItem(1,'weight')],iv2:1,chips:3};tmp={};const g=giftOn();if(g){S.frag=(S.frag||0)+GIFT.frag;S.gift1=1}save();go('hub');if(g)giftShow()};
 }
 
 // ---------- 画面：拠点 ----------
