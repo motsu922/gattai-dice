@@ -2026,7 +2026,9 @@ function startBattle(dest,foes){
  $('snd').onclick=()=>{SND=!SND;if(SND){audioOn();sfx.stop()}sndI()};
  [...B.me,...B.foe].forEach(draw);
  setupCap();
- requestAnimationFrame(fitBattle);setTimeout(fitBattle,400);
+ requestAnimationFrame(fitBattle);setTimeout(fitBattle,400);setTimeout(fitBattle,1700);setTimeout(fitBattle,3000);
+ // 中の大きさが変わったら（開始画面のあと・状態アイコンの増減など）もう一度大きさを合わせる
+ try{if(window.ResizeObserver){let q=0;const ro=new ResizeObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;if(!document.contains($('arena'))){ro.disconnect();return}fitBattle()})});ro.observe($('arena'));$('arena').querySelectorAll('.side,.mid').forEach(x=>ro.observe(x))}}catch(e){}
  if(!window.__fitB){window.__fitB=1;addEventListener('resize',()=>fitBattle())}
  vsSplash(dest,()=>runBattle());
 }
