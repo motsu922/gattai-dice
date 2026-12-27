@@ -340,6 +340,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 .bt .u .nm{font-size:12px;line-height:1.2}
 .hpw{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.bt .hpn{font-size:11px;line-height:1.2}
 .bt .logt{display:none}
+.rowb{position:absolute;top:1px;left:1px;z-index:2;font-size:10px;line-height:14px;padding:0 3px;background:#000b;color:#fff;border:1px solid var(--ln)}.rowb.r0{color:#ff9aa2;border-color:#ff6b78}.rowb.r1{color:#fee761;border-color:#c9a227}.rowb.r2{color:#9fe6ff;border-color:#0099db}
+.fmr{display:flex;align-items:center;gap:8px;padding:6px;background:var(--pn);border:2px solid var(--ln);margin-bottom:6px}.fmr img{width:44px;height:44px}.fmn{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:14px}.fmn small{width:100%;font-size:12px;color:var(--mu)}
+.fmb{display:flex;gap:4px}.fmb button{width:40px;height:40px;font:inherit;font-size:15px;background:var(--pn2);border:2px solid var(--ln);color:var(--mu);cursor:pointer}.fmb button.on{border-color:var(--yel);color:#2a2200;background:var(--yel)}
 </style>
 </head>
 <body>
@@ -671,13 +674,13 @@ function hub(){
  <div class="eco">${kinds.map(t=>`${tchip(t)}<span class="sm">${S.roster.filter(c=>c.t==t).length}</span>`).join('')}</div>
  <div class="sm mu">住んでいる系統 ${kinds.length}/${TK.length}。ほかの星から新しい系統を捕獲すると、星の色が増えます。</div></div></div>
  <p class="sm mu">緑の枠が出撃メンバー（3体まで）。タップで詳しく見る・入れ替え。</p>
- <div class="list mini">${S.roster.map(c=>card(c,{tap:1,cls:c.out?'out':'',badge:c.out?'<span class="badge">出撃</span>':''})).join('')}</div>
+ <div class="list mini">${S.roster.map(c=>card(c,{tap:1,cls:c.out?'out':'',badge:c.out?`<span class="badge">${ROWL[rowOf(c)]}</span>`:''})).join('')}</div>
  <p class="sm mu">仲間 ${S.roster.length}/${MAXN}${FB.on?'・クラウドに保存中':''}</p>${guideHTML()}
-  <div class="row bar"><button class="btn pri" id="fight" ${outN?'':'disabled'}>探索に出る</button><button class="btn" id="hunt" ${outN?'':'disabled'}>狩り場</button><button class="btn" id="mg" ${S.roster.length>=2?'':'disabled'}>合体する</button><button class="btn" id="shop">ショップ</button></div>
- <div class="row"><button class="btn" id="visit" ${outN?'':'disabled'}>自分の星を訪問者として見る</button><button class="btn" id="deco">星を飾る</button><button class="btn" id="zk">系統図鑑</button><button class="btn" id="rk">ランキング</button></div>
+  <div class="row bar"><button class="btn pri" id="fight" ${outN?'':'disabled'}>探索</button><button class="btn" id="hunt" ${outN?'':'disabled'}>狩り場</button><button class="btn" id="mg" ${S.roster.length>=2?'':'disabled'}>合体する</button><button class="btn" id="shop">ショップ</button></div>
+ <div class="row"><button class="btn" id="visit" ${outN?'':'disabled'}>自分の星を訪問者として見る</button><button class="btn" id="deco">星を飾る</button><button class="btn" id="zk">系統図鑑</button><button class="btn" id="fm" ${outN?'':'disabled'}>隊列</button><button class="btn" id="rk">ランキング</button></div>
  <button class="btn sm" id="rs" style="min-height:44px">最初からやり直す</button>`;
  app.querySelectorAll('.card').forEach(b=>b.onclick=()=>sheet(S.roster.find(c=>c.id==b.dataset.id)));
- $('hn').onclick=homeNameSheet;$('rk').onclick=()=>rankSheet();
+ $('hn').onclick=homeNameSheet;$('rk').onclick=()=>rankSheet();$('fm').onclick=formSheet;
  $('fight').onclick=()=>go('explore');
  $('hunt').onclick=()=>go('huntmap');
  $('mg').onclick=()=>{tmp.ms=[];go('merge')};
@@ -987,6 +990,15 @@ const bestMon=()=>S.roster.reduce((b,c)=>!b||monPw(c)>monPw(b)?c:b,null);
 function planetScore(){const sl=((S.deco&&S.deco.slots)||[]).filter(k=>k&&DECO[k]);const kinds=new Set(S.roster.map(c=>c.t)).size;
  return sl.reduce((a,k)=>a+DECO[k].p*10,0)+new Set(sl).size*15+kinds*20}
 function rankFields(){const b=bestMon();if(!b)return{};return{pw:Math.min(999999,monPw(b)),ps:Math.min(99999,planetScore()),best:JSON.stringify({name:b.name,t:b.t,rar:b.rar,lv:b.lv,gen:b.gen||1,g:{map:b.g.map,pal:b.g.pal,eye:b.g.eye},sk:b.sk.map(s=>({c:s.c,r:s.r,e:s.e,k:s.k}))})}}
+// 隊列を決める：出撃メンバーを前衛・中衛・後衛に。同じ列に何体いてもよい
+function formSheet(){
+ const d=overlay(`<div class="top"><h2>隊列</h2><button class="btn" id="fmx" style="min-height:40px;padding:2px 14px">閉じる</button></div>
+ <p class="sm mu">敵の単体の技は、前衛から順に当たります。前衛が全員倒れると中衛、その次に後衛がねらわれます。全体やランダムの技は今まで通りです。敵も先頭から前衛・中衛・後衛に並びます。</p><div id="fml"></div>`);
+ const draw=()=>{d.querySelector('#fml').innerHTML=S.roster.filter(c=>c.out).slice(0,3).map(c=>`<div class="fmr"><img class="spr r${c.rar}" src="${sprite(c)}" alt=""><span class="fmn">${esc(c.name)}${tchip(c.t)}<small>Lv${c.lv}・HP ${c.hp}・守 ${c.def}</small></span><span class="fmb">${ROWL.map((l,i)=>`<button class="${rowOf(c)==i?'on':''}" data-fr="${c.id}" data-r="${i}">${l.slice(0,1)}</button>`).join('')}</span></div>`).join('');
+  d.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{const c=S.roster.find(x=>x.id==b.dataset.fr);if(!c)return;c.row=+b.dataset.r;save();draw()})};
+ draw();
+ d.querySelector('#fmx').onclick=()=>{d.remove();hub()};
+}
 function rankSheet(tab='pw'){
  const b=bestMon(),mine=tab=='pw'?(b?monPw(b):0):planetScore();
  const d=overlay(`<div class="top"><h2>ランキング</h2><button class="btn" id="rkx" style="min-height:40px;padding:2px 14px">閉じる</button></div>
@@ -1255,10 +1267,10 @@ function genFoes(dest){
 function startBattle(dest,foes){
  dest=dest||makeDests()[0];foes=foes||genFoes(dest);
  const n=Math.max(1,baseLv()+dest.off);
- const mine=S.roster.filter(c=>c.out).slice(0,3);
- B={me:mine.map((c,i)=>unit(c,'me',i)),foe:foes.map((c,i)=>unit(c,'foe',i)),trump:{me:1,foe:1},round:0,foes,lvl:n,dest,wt:{me:0,foe:0},r:{me:[1,1],foe:[1,1]},caught:[],cap:null,picking:false};
+ const mine=S.roster.filter(c=>c.out).slice(0,3).sort((a,b)=>rowOf(a)-rowOf(b));
+ B={me:mine.map((c,i)=>Object.assign(unit(c,'me',i),{row:rowOf(c)})),foe:foes.map((c,i)=>Object.assign(unit(c,'foe',i),{row:Math.min(2,i)})),trump:{me:1,foe:1},round:0,foes,lvl:n,dest,wt:{me:0,foe:0},r:{me:[1,1],foe:[1,1]},caught:[],cap:null,picking:false};
  S.scr='battle';
- const slot=(u,k)=>u?`<div class="u${u.side=='foe'&&u.c.sk.some(isS)?' sfoe':''}${u.c.ace?' acef':''}" id="${k}"><div class="act"></div><div class="eqb"></div><div class="shb" title="バリア"></div><img class="spr r${u.c.rar}" src="${sprite(u.c)}" alt="" style="animation-delay:${(-rnd()).toFixed(2)}s"><div class="nm">${u.c.ace?'<span class="crn" title="星の持ち主の相棒">♛</span>':''}${u.side=='foe'&&u.c.sk.some(isS)?'<span class="srk" title="Sランクの技を持っている">S</span>':''}${u.c.name}</div><div class="hp"><i></i></div><div class="hpw"><span class="hpn"></span><span class="hpn">速 ${u.spd}</span></div><div class="stt"></div></div>`:`<div class="u empty"></div>`;
+ const slot=(u,k)=>u?`<div class="u${u.side=='foe'&&u.c.sk.some(isS)?' sfoe':''}${u.c.ace?' acef':''}" id="${k}"><div class="act"></div><span class="rowb r${u.row}">${ROWL[u.row]}</span><div class="eqb"></div><div class="shb" title="バリア"></div><img class="spr r${u.c.rar}" src="${sprite(u.c)}" alt="" style="animation-delay:${(-rnd()).toFixed(2)}s"><div class="nm">${u.c.ace?'<span class="crn" title="星の持ち主の相棒">♛</span>':''}${u.side=='foe'&&u.c.sk.some(isS)?'<span class="srk" title="Sランクの技を持っている">S</span>':''}${u.c.name}</div><div class="hp"><i></i></div><div class="hpw"><span class="hpn"></span><span class="hpn">速 ${u.spd}</span></div><div class="stt"></div></div>`:`<div class="u empty"></div>`;
  const slots=(arr,k)=>[0,1,2].map(i=>slot(arr[i],k+i)).join('');
  const die=id=>`<div class="die" id="${id}">${dieHTML(1)}</div>`;
  app.innerHTML=`<div class="bt">
@@ -1304,6 +1316,10 @@ function hitAnim(u){const e=el(u);if(!e)return;e.classList.remove('hit');void e.
 function pop(u,txt,cls){const m=/^([+-]?)(\d+)$/.exec(txt);if(m){num(u,+m[2],cls=='h'?'heal':cls=='p'?'poison':'dmg',false);if(cls=='d')hitAnim(u)}else note(u,txt,cls=='h'?'#7dff72':cls=='p'?'#d98aff':cls=='s'?'#9fe6ff':'#fee761')}
 function log(t){const l=$('log');if(!l)return;const d=document.createElement('div');d.textContent=t;l.append(d);while(l.children.length>4)l.firstChild.remove()}
 const alive=a=>a.filter(u=>u.alive);
+// 隊列：0=前衛 1=中衛 2=後衛。単体の技は、いちばん前の列に残っている相手に当たる
+const ROWL=['前衛','中衛','後衛'];
+const rowOf=c=>{if(c.row==null){const o=S.roster.filter(x=>x.out);c.row=Math.max(0,Math.min(2,o.indexOf(c)))}return c.row};
+const frontOf=a=>{const m=Math.min(...a.map(u=>u.row));return a.filter(u=>u.row==m)};
 function choose(u,roll,allies){
  let best=null;
  for(const s of u.c.sk){
@@ -1335,7 +1351,7 @@ async function act(u,allies,foes,roll){
  await wait(crit?520:280);
  const rm=RANGES[s.r].m;
  let tg=[];
- if(s.r=='single'||isFix)tg=[fs[0]];else if(s.r=='all')tg=fs;else if(s.r=='rand2')tg=[pick(fs),pick(fs)];else if(s.r=='self')tg=[u];else tg=alive(allies);
+ if(s.r=='single'||isFix)tg=[frontOf(fs)[0]];else if(s.r=='all')tg=fs;else if(s.r=='rand2')tg=[pick(fs),pick(fs)];else if(s.r=='self')tg=[u];else tg=alive(allies);
  if(s.e=='rev'){for(const t of allies.filter(x=>!x.alive&&!(B.caught||[]).includes(x.c))){t.alive=true;t.hp=Math.max(1,Math.round(t.max*Math.min(.6,.2+.1*p)));t.po=null;t.rg=null;t.ct=null;t.rest=false;t.stn=false;t.sh=0;t.am=1;t.dm=1;atkFx('spark',u,t,FXC.rev,crit);num(t,t.hp,'heal');note(t,'ふっかつ！','#fee761');log(`${t.c.name}がよみがえった！`);draw(t)}tg=[]}
  let stop=0;
  for(const t of tg){
