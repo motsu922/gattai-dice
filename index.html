@@ -885,8 +885,9 @@ function sheet(c){
  const d=overlay(`${card(c,{sk:1})}${c.par?`<p class="sm mu">親：${c.par[0]} × ${c.par[1]}</p>`:''}
  ${sIdx.length?`<p class="sm" style="color:#ff9aa2">Sランクの技には、自分で名前を付けられます。付けた名前は合体で受け継がれます。</p>${sIdx.map(i=>`<button class="btn" data-nm="${i}">「${esc(skName(c.sk[i]))}」に名前を付ける</button>`).join('')}`:''}
  <div class="row"><button class="btn pri" id="so">${c.out?'出撃から外す':outN>=3?'出撃させる（入れ替え）':'出撃させる'}</button>
- <button class="btn" id="sx" ${c.lv<MAXLV?'':'disabled'}>経験値パーツ（小${xpiN('s')}・大${xpiN('b')}）</button><button class="btn" id="sn">名前を変える</button><button class="btn" id="sf">家系図</button><button class="btn" id="se">装備を変える</button><button class="btn" id="sr" ${S.roster.length<2?'disabled':''}>逃がす</button><button class="btn" id="sc">閉じる</button></div>`);
+ <button class="btn" id="sx" ${c.lv<MAXLV?'':'disabled'}>経験値パーツ（小${xpiN('s')}・大${xpiN('b')}）</button><button class="btn" id="sn">名前を変える</button><button class="btn" id="sf">家系図</button><button class="btn" id="se">装備を変える</button><button class="btn" id="sr" ${S.roster.length<2?'disabled':''}>逃がす</button><button class="btn" id="shx">Xで共有</button><button class="btn" id="sc">閉じる</button></div>`);
  d.querySelector('#se').onclick=()=>{d.remove();equipSheet(c,hub)};
+ d.querySelector('#shx').onclick=()=>shareMon(c,false);
  d.querySelector('#sn').onclick=()=>{d.remove();monNameSheet(c)};
  d.querySelector('#sf').onclick=()=>{d.remove();famSheet(c)};
  d.querySelector('#sx').onclick=()=>{d.remove();xpUseSheet(c)};
@@ -956,6 +957,37 @@ function settingsSheet(){
    ok.onclick=()=>{if(e.querySelector('#stin').value.trim()!=='けす')return;e.remove();S.roster=[];S.stage=1;tmp={};save();go('title')};
   })};
 }
+// Xで共有：ドット絵・名前・★・系統・戦闘力の入った画像を作り、スマホの共有シート（画像つき）を開く。使えなければ画像を出してXの投稿画面を開く
+const SHARE_URL='https://astro-breeder.web.app';
+function shareCard(c){
+ const W=600,H=600,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+ const T=TYPES[c.t]||{col:'#888',l:''};
+ x.fillStyle='#0c0d16';x.fillRect(0,0,W,H);
+ for(let i=0;i<70;i++){x.fillStyle=i%7?'#2a2d45':'#fee761';const s=i%9?2:4;x.fillRect((i*137)%W,(i*271)%H,s,s)}
+ x.fillStyle=T.col;x.fillRect(0,0,W,10);x.fillRect(0,H-10,W,10);
+ x.fillStyle='#fee761';x.font='bold 34px monospace';x.textAlign='center';x.fillText('ASTRO BREEDER',W/2,58);
+ const img=new Image();
+ return new Promise(res=>{img.onload=()=>{
+  const sz=300;x.fillStyle='#191a2b';x.fillRect(W/2-sz/2-14,92,sz+28,sz+28);x.strokeStyle=T.col;x.lineWidth=6;x.strokeRect(W/2-sz/2-14,92,sz+28,sz+28);
+  x.drawImage(img,W/2-sz/2,106,sz,sz);
+  x.fillStyle='#ffffff';x.font='bold 44px sans-serif';x.fillText(c.name,W/2,474);
+  x.fillStyle='#fee761';x.font='34px sans-serif';x.fillText('★'.repeat(c.rar)+'☆'.repeat(5-c.rar),W/2,518);
+  x.fillStyle=T.col;const tl=T.l+'系';x.font='bold 24px sans-serif';const tw=x.measureText(tl).width+24;x.fillRect(W/2-tw-70,540,tw,36);x.fillStyle='#fff';x.fillText(tl,W/2-tw/2-70,566);
+  x.fillStyle='#9fe6ff';x.textAlign='left';x.fillText(`Lv${c.lv}・戦闘力 ${monPw(c)}`,W/2-50,566);
+  res(cv)};img.src=sprite(c)});
+}
+async function shareMon(c,born){
+ const text=`${c.name}（★${c.rar}）${born?'が生まれた！':'を育てています'} #ASTROBREEDER`;
+ const cv=await shareCard(c);
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+ const file=blob&&new File([blob],'astro-breeder.png',{type:'image/png'});
+ try{if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:text+' '+SHARE_URL});return}}catch(e){if(e&&e.name=='AbortError')return}
+ // 画像つきで共有できないとき：画像を表示して長押しで保存できるようにし、Xの投稿画面を開くボタンを出す
+ const u=cv.toDataURL('image/png');
+ const d=overlay(`<h2>Xで共有</h2><img src="${u}" alt="共有用の画像" style="width:100%;image-rendering:pixelated"><p class="sm mu">画像を長押しして保存すると、投稿に付けられます。</p>
+ <div class="row"><a class="btn pri" id="shtw" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(SHARE_URL)}" target="_blank" rel="noopener">Xの投稿画面を開く</a><a class="btn" href="${u}" download="astro-breeder.png">画像を保存</a><button class="btn" id="shc">閉じる</button></div>`);
+ d.classList.add('ovc');d.querySelector('#shc').onclick=()=>d.remove();
+}
 function confirmBox(msg,yes,fn){const d=overlay(`<p>${msg}</p><div class="row"><button class="btn pri" id="cy">${yes}</button><button class="btn" id="cn">やめる</button></div>`);d.querySelector('#cy').onclick=()=>{d.remove();fn()};d.querySelector('#cn').onclick=()=>d.remove()}
 
 // ---------- 画面：合体 ----------
@@ -1020,9 +1052,10 @@ async function doFuse(){
  ${card(c,{sk:1,org:res.org})}
  <div class="legend"><span><i style="border-color:var(--org)"></i>親A ${A.name}から</span><span><i style="border-color:var(--cy)"></i>親B ${B.name}から</span><span><i style="border-color:var(--yel);border-style:dashed"></i>変異・新しい技</span></div>
  <p class="sm mu">${cmp('hp')}<br>${cmp('atk')}<br>${cmp('def')}<br>${cmp('spd')}</p>
- <button class="btn pri" id="ok">拠点へ</button>`;
+ <div class="row"><button class="btn pri" id="ok">拠点へ</button><button class="btn" id="shx">Xで共有</button></div>`;
  window.scrollTo(0,0);
  $('ok').onclick=()=>{tmp={};go('hub')};
+ $('shx').onclick=()=>shareMon(c,true);
 }
 
 // ---------- 画面：勝ち / 負け ----------
