@@ -198,6 +198,9 @@ details>summary{cursor:pointer;min-height:32px;padding:4px 0;color:var(--cy)}
 .ovc .sheet:has(#dcp){gap:8px;padding:10px}
 #dcp{aspect-ratio:auto;height:min(42dvh,92vw)!important;min-height:0;max-height:none}
 #dcp .dsm{pointer-events:auto;min-width:30px;min-height:30px;font-size:14px;border-radius:0;background:#000a;border:2px dashed #fee761;color:#fff}#dcp .dsm.on{background:var(--yel);color:#2a2200;border-style:solid}
+.rkme{padding:6px 8px;border:2px solid var(--yel);background:var(--pn2);font-size:14px}.rkme b{color:var(--yel)}
+.rkl{display:flex;flex-direction:column;gap:4px;max-height:52dvh;overflow-y:auto}.rkr{display:flex;align-items:center;gap:6px;padding:4px 6px;background:var(--pn);border:2px solid var(--ln)}.rkr.me{border-color:var(--yel)}
+.rkn{width:26px;text-align:center;font-size:16px;color:var(--yel)}.rkr img.spr{width:36px;height:36px}.rki{width:36px}.rkt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:14px}.rkt small{width:100%;font-size:12px;color:var(--mu);display:flex;gap:2px;align-items:center}.rkt small img{width:18px;height:18px}.rkv{font-size:16px;color:var(--yel)}
 .dslots{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.dsl{flex:none;min-height:34px;padding:2px 8px;font-size:13px;background:var(--pn2);border:2px solid var(--ln)}.dsl.on{border-color:var(--yel);color:var(--yel)}
 .dpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dpk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;background:var(--pn);border:3px solid var(--ln);font-size:12px;min-height:64px}.dpk img{width:32px;height:32px}.dpk b{font-size:22px;line-height:32px;font-weight:400;color:var(--mu)}.dpk.on{border-color:var(--yel);box-shadow:0 0 0 2px var(--yel) inset}
 .dsm{position:absolute;transform:translateX(-50%);font-size:12px;line-height:16px;color:#fff;background:#000a;border:1px dashed #fee761;padding:0 5px;z-index:1}
@@ -658,10 +661,10 @@ function hub(){
  <div class="list mini">${S.roster.map(c=>card(c,{tap:1,cls:c.out?'out':'',badge:c.out?'<span class="badge">出撃</span>':''})).join('')}</div>
  <p class="sm mu">仲間 ${S.roster.length}/${MAXN}${FB.on?'・クラウドに保存中':''}</p>${guideHTML()}
   <div class="row bar"><button class="btn pri" id="fight" ${outN?'':'disabled'}>探索に出る</button><button class="btn" id="hunt" ${outN?'':'disabled'}>狩り場</button><button class="btn" id="mg" ${S.roster.length>=2?'':'disabled'}>合体する</button><button class="btn" id="shop">ショップ</button></div>
- <div class="row"><button class="btn" id="visit" ${outN?'':'disabled'}>自分の星を訪問者として見る</button><button class="btn" id="deco">星を飾る</button><button class="btn" id="zk">系統図鑑</button></div>
+ <div class="row"><button class="btn" id="visit" ${outN?'':'disabled'}>自分の星を訪問者として見る</button><button class="btn" id="deco">星を飾る</button><button class="btn" id="zk">系統図鑑</button><button class="btn" id="rk">ランキング</button></div>
  <button class="btn sm" id="rs" style="min-height:44px">最初からやり直す</button>`;
  app.querySelectorAll('.card').forEach(b=>b.onclick=()=>sheet(S.roster.find(c=>c.id==b.dataset.id)));
- $('hn').onclick=homeNameSheet;
+ $('hn').onclick=homeNameSheet;$('rk').onclick=()=>rankSheet();
  $('fight').onclick=()=>go('explore');
  $('hunt').onclick=()=>go('huntmap');
  $('mg').onclick=()=>{tmp.ms=[];go('merge')};
@@ -958,12 +961,45 @@ function fbSaveSoon(){if(!FB.on)return;clearTimeout(fbT);fbT=setTimeout(()=>{con
 function fbPushPlanet(){
  if(!FB.on||!S.home||!S.roster.length)return;
  const team=S.roster.filter(c=>c.out).slice(0,3).map(c=>({name:c.name,t:c.t,rar:c.rar,lv:c.lv,gen:c.gen||1,g:{map:c.g.map,pal:c.g.pal,eye:c.g.eye},sk:c.sk.map(s=>({c:s.c,r:s.r,e:s.e,k:s.k,...(s.nm?{nm:s.nm}:{})}))}));
- FB.db.collection('planets').doc(FB.uid).set({name:String(S.home.name).slice(0,20),t:S.home.t,seed:S.home.seed|0,stage:S.stage|0,team:JSON.stringify(team),deco:((S.deco&&S.deco.slots)||[]).slice(0,5).map(k=>k||''),at:Date.now()}).catch(()=>{});
+ FB.db.collection('planets').doc(FB.uid).set({name:String(S.home.name).slice(0,20),t:S.home.t,seed:S.home.seed|0,stage:S.stage|0,team:JSON.stringify(team),deco:((S.deco&&S.deco.slots)||[]).slice(0,5).map(k=>k||''),...rankFields(),at:Date.now()}).catch(()=>{});
 }
 // ほかのプレイヤーの星を読む（新しい順に40件。中身は全部ここで安全な形に直す）
 function fbFetchOthers(){
  if(!FB.on)return;
  FB.db.collection('planets').orderBy('at','desc').limit(40).get().then(q=>{FB.others=q.docs.filter(d=>d.id!==FB.uid).map(d=>{const x=d.data();let team=[];try{team=JSON.parse(x.team)}catch(e){}team=(Array.isArray(team)?team:[]).slice(0,3).map(fbMon).filter(Boolean);return{name:(fbClean(x.name)||'ななし').slice(0,10),t:x.t,seed:(x.seed|0)%1e6,team}}).filter(x=>TYPES[x.t]&&x.team.length)}).catch(()=>{});
+}
+// --- ランキング：いちばん強い仲間の戦闘力と、星の評価（飾り＋住んでいる系統）。数字は仮 ---
+const monPw=c=>Math.round(c.hp/4+c.atk*2+c.def*2+(c.spd||0)+c.sk.reduce((a,s)=>a+skScore(s)*15,0));
+const bestMon=()=>S.roster.reduce((b,c)=>!b||monPw(c)>monPw(b)?c:b,null);
+function planetScore(){const sl=((S.deco&&S.deco.slots)||[]).filter(k=>k&&DECO[k]);const kinds=new Set(S.roster.map(c=>c.t)).size;
+ return sl.reduce((a,k)=>a+DECO[k].p*10,0)+new Set(sl).size*15+kinds*20}
+function rankFields(){const b=bestMon();if(!b)return{};return{pw:Math.min(999999,monPw(b)),ps:Math.min(99999,planetScore()),best:JSON.stringify({name:b.name,t:b.t,rar:b.rar,lv:b.lv,gen:b.gen||1,g:{map:b.g.map,pal:b.g.pal,eye:b.g.eye},sk:b.sk.map(s=>({c:s.c,r:s.r,e:s.e,k:s.k}))})}}
+function rankSheet(tab='pw'){
+ const b=bestMon(),mine=tab=='pw'?(b?monPw(b):0):planetScore();
+ const d=overlay(`<div class="top"><h2>ランキング</h2><button class="btn" id="rkx" style="min-height:40px;padding:2px 14px">閉じる</button></div>
+ <div class="row"><button class="btn ${tab=='pw'?'pri':''}" id="rk1">仲間の強さ</button><button class="btn ${tab=='ps'?'pri':''}" id="rk2">星の評価</button></div>
+ <p class="sm mu">${tab=='pw'?'いちばん強い仲間の戦闘力（HP・攻撃・守り・速さと技の強さから計算）で並びます。':'星に置いた飾りと、住んでいる系統の数から計算した評価で並びます。'}</p>
+ <div class="rkme">あなた：${tab=='pw'?(b?`${esc(b.name)} 戦闘力 <b>${mine}</b>`:'仲間がいません'):`${esc(S.home?S.home.name:'')} 評価 <b>${mine}</b>`}<span id="rkpos"></span></div>
+ <div class="rkl" id="rkl"><p class="sm mu">${FB.on?'読み込み中…':'ランキングは公開版（astro-breeder.web.app）で、ほかのプレイヤーと比べられます。'}</p></div>`);
+ d.querySelector('#rkx').onclick=()=>d.remove();
+ d.querySelector('#rk1').onclick=()=>{d.remove();rankSheet('pw')};
+ d.querySelector('#rk2').onclick=()=>{d.remove();rankSheet('ps')};
+ if(!FB.on)return;
+ fbPushPlanet();
+ const col=FB.db.collection('planets');
+ col.orderBy(tab,'desc').limit(50).get().then(q=>{
+  const rows=q.docs.map((doc,i)=>{const x=doc.data(),me=doc.id===FB.uid,v=Math.max(0,x[tab]|0),pn=(fbClean(x.name)||'ななし').slice(0,10);
+   if(tab=='pw'){let m=null;try{m=fbMon(JSON.parse(x.best))}catch(e){}
+    return `<div class="rkr${me?' me':''}"><span class="rkn">${i+1}</span>${m?`<img class="spr r${m.rar}" src="${sprite(m)}" alt="">`:'<span class="rki"></span>'}<span class="rkt"><b>${m?esc(m.name):'？'}</b>${m?tchip(m.t):''}<small>${esc(pn)}</small></span><span class="rkv">${v}</span></div>`}
+   const dc=(Array.isArray(x.deco)?x.deco:[]).filter(k=>DECO[k]).slice(0,5);
+   return `<div class="rkr${me?' me':''}"><span class="rkn">${i+1}</span><span class="rkt"><b>${esc(pn)}</b>${tchip(x.t)}<small>${dc.map(k=>`<img class="spr fri" src="${decoIcon(k)}" alt="">`).join('')||'飾りなし'}</small></span><span class="rkv">${v}</span></div>`});
+  const el=d.querySelector('#rkl');if(!el)return;
+  el.innerHTML=rows.join('')||'<p class="sm mu">まだだれも載っていません。</p>';
+  const at=q.docs.findIndex(doc=>doc.id===FB.uid),pos=d.querySelector('#rkpos');
+  if(at>=0)pos.textContent=`（${at+1}位）`;
+  else if(col.where(tab,'>',mine).count)col.where(tab,'>',mine).count().get().then(r=>{pos.textContent=`（${r.data().count+1}位）`}).catch(()=>{pos.textContent='（50位より下）'});
+  else pos.textContent='（50位より下）';
+ }).catch(()=>{const el=d.querySelector('#rkl');if(el)el.innerHTML='<p class="sm mu">ランキングを読み込めませんでした。</p>'});
 }
 // 本物の星の敵：先頭の子が王冠の相棒（見た目と技はその子のまま、強さはあなたのレベル基準）、ほかはその星の子の野生か普通の野生
 function realFoes(dest){
