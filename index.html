@@ -405,6 +405,23 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 .cnd .wc.fire{animation:bfire .9s ease-out;position:relative;z-index:5}
 @keyframes bfire{0%{transform:scale(1);box-shadow:0 0 0 #fff}15%{transform:scale(1.7);background:#fff;color:#2a2200;box-shadow:0 0 12px #fff,0 0 22px #fee761}45%{transform:scale(1.35);box-shadow:0 0 10px #fee761}100%{transform:scale(1);box-shadow:0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.cnd .wc.fire{animation:none;outline:2px solid #fff}}
+/* 技名の文字：強さの段階1〜10で 白→灰緑→緑→青→紫→ピンク→橙→金（光る）→赤金（揺らめく）→虹色（キラキラ） */
+.skn.t2{color:#a8c8a0}.skn.t3{color:#63c74d}.skn.t4{color:#3f9cff}.skn.t5{color:#b07cff}.skn.t6{color:#ff7ac8}.skn.t7{color:#ff9f3a}
+.skn.t8{color:#fee761;text-shadow:0 0 6px #feae34}
+.skn.t9{color:#ffb347;text-shadow:0 0 6px #ff4d5a,0 0 10px #feae34;animation:flk 1.4s steps(4) infinite}
+@keyframes flk{50%{text-shadow:0 0 10px #ff4d5a,0 0 16px #fee761;color:#ffe08a}}
+.skn.t10{position:relative;background:linear-gradient(90deg,#ff6b78,#fee761,#63c74d,#2ce8f5,#b55088,#ff6b78);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rbw 2s linear infinite;filter:drop-shadow(0 0 4px #ffffffcc)}
+.skn.t10::after{content:'✦';position:absolute;right:-10px;top:-6px;font-size:10px;color:#fff;-webkit-text-fill-color:#fff;animation:twk 1.6s steps(6) infinite}
+@keyframes rbw{to{background-position:200% 0}}
+.bt .act.t2{color:#a8c8a0!important}.bt .act.t3{color:#63c74d!important}.bt .act.t4{color:#5fb0ff!important}.bt .act.t5{color:#c49aff!important}.bt .act.t6{color:#ff8fd2!important}.bt .act.t7{color:#ffab55!important}
+.bt .act.t8{color:#fee761!important;filter:drop-shadow(0 0 4px #feae34)}
+.bt .act.t9{color:#ffb347!important;filter:drop-shadow(0 0 5px #ff4d5a);animation:pls .5s steps(2) infinite}
+.bt .act.t10{font-size:16px!important;filter:drop-shadow(0 0 6px #fff);animation:rbc 1s steps(6) infinite,pls .4s steps(2) infinite}
+@keyframes pls{50%{transform:translate(-50%,-50%) scale(1.12)}}
+@keyframes rbc{0%{color:#ff6b78}20%{color:#fee761}40%{color:#63c74d}60%{color:#2ce8f5}80%{color:#d98aff}100%{color:#ff6b78}}
+.sk.tup{animation:tup 1.4s ease-out 2}
+@keyframes tup{0%{box-shadow:0 0 0 #fee761}30%{box-shadow:0 0 0 3px #fee761,0 0 18px #fee761;background:#3a3410}100%{box-shadow:0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.skn.t9,.skn.t10,.skn.t10::after,.bt .act.t9,.bt .act.t10,.sk.tup{animation:none}}
 </style>
 </head>
 <body>
@@ -659,6 +676,7 @@ function fuse(A,B,picks,upF){
   for(const src of[a,b])if(src.nm&&src.c==s.c&&src.e==s.e){s.nm=src.nm;break}
   sk.push(s);org.push(o);
  }
+ const t0=sk.map(skTier);
  // 取り込み：30%で、受け継いだ技1つのパーツ1か所が、その技をくれた親とは反対の親の技のパーツに置き換わる
  let absorb=null;
  {const cand=sk.map((_,i)=>i).filter(i=>org[i].c=='A'||org[i].c=='B');
@@ -680,7 +698,8 @@ function fuse(A,B,picks,upF){
  let k=Math.floor(B.name.length/2);while(k>0&&'ャュョッンァィゥェォー'.includes(B.name[k]))k--;const name=(A.name.slice(0,Math.ceil(A.name.length/2))+B.name.slice(k)).slice(0,7);
  sk.forEach(fixSk);
  const c={id:nid(),name,t:ct,rar,b:{hp:st('hp'),atk:st('atk'),def:st('def'),spd:(A.b.spd+B.b.spd)/2*1.08*R(.96,1.06)},lv:1,xp:0,sk,g,gen:Math.max(A.gen,B.gen)+1,par:[A.name,B.name],tree:{a:famSnap(A),b:famSnap(B)},atav:atav?{nm:skName(sk[atav.i]),from:atav.from,d:atav.d}:null,out:A.out||B.out};if(atav)for(const k of['hp','atk','def','spd'])c.b[k]*=1.1;refresh(c);
- return{c,org,up,mut,absorb,palM,A,B,inhN,learnN,atav:c.atav};
+ const tup=c.sk.map((x,i)=>i<t0.length&&skTier(x)>t0[i]?i:-1).filter(i=>i>=0);
+ return{c,org,up,mut,absorb,palM,A,B,inhN,learnN,atav:c.atav,tup};
 }
 
 // ---------- 状態 ----------
@@ -696,9 +715,13 @@ const SC={even:'出目の合計が偶数なら',odd:'出目の合計が奇数な
 const SR={single:'敵1体',all:'敵全体',rand2:'ランダムな敵（2回）',self:'自分',team:'味方全体'};
 const SE={atk:'を攻撃する',poison:'に毒をあびせる',heal:'のHPを回復する',shield:'にバリアを張る',buff:'の力を上げる',drain:'を攻撃してHPを吸いとる',stun:'を攻撃してしびれさせる',brk:'を攻撃して守りをくだく',weak:'の力をうばう',exe:'にとどめの一撃（弱っていると大ダメージ）',dice:'を出目の合計に応じた力で攻撃する',ctr:'に反撃の構えをつける',regen:'にじわじわ回復をつける',rev:'のたおれた仲間をよみがえらせる',fix:'を攻撃して、次のダイスを1個「1」に固定する',fix6:'を攻撃して、次のダイスを1個「6」に固定する'};
 const SKT={none:'代償なし',hp:'代わりにHPが1割へる',rest:'代わりに次のターンは休み',guard:'代わりに守りが下がる'};
+// 技の強さの段階 1〜10（Sランクと同じ skScore で判定・境目は仮）。8〜10がSランク、10は上位約4%
+const TIERB=[1.15,1.3,1.45,1.6,1.8,2.05,2.4,3.2,4.5];
+const TCOL=['','#ffffff','#a8c8a0','#63c74d','#3f9cff','#b07cff','#ff7ac8','#ff9f3a','#fee761','#ffb347','#ffffff'];
+const skTier=s=>{const v=skScore(s);let t=1;for(const b of TIERB)if(v>=b)t++;return t};
 function skillHTML(s,o){
  const ph=(p,t)=>`<span class="ph${QR[p]?' q'+QR[p][s[p]]:''}${o?' o'+o[p]:''}">${t}</span>`;
- return `<div class="sk${isS(s)?' srank':''}"><div class="skh"><span>${isS(s)?'<span class="srk">S</span>':''}${esc(skName(s))}${skIcons(s)}</span><span class="sm"><span class="mu">${CONDS[s.c].n}/36・</span><span class="pwr q${QR.c[s.c]}">威力${pw(s).toFixed(1)}</span></span></div><div class="skt">${ph('c',SC[s.c])}、${ph('r',SR[s.r])}${ph('e',SE[s.e])}。${ph('k',SKT[s.k])}。</div></div>`;
+ return `<div class="sk${isS(s)?' srank':''}"><div class="skh"><span>${isS(s)?'<span class="srk">S</span>':''}<span class="skn t${skTier(s)}">${esc(skName(s))}</span>${skIcons(s)}</span><span class="sm"><span class="mu">${CONDS[s.c].n}/36・</span><span class="pwr q${QR.c[s.c]}">威力${pw(s).toFixed(1)}</span></span></div><div class="skt">${ph('c',SC[s.c])}、${ph('r',SR[s.r])}${ph('e',SE[s.e])}。${ph('k',SKT[s.k])}。</div></div>`;
 }
 function eqRow(it,foe){
  const cl=ECOND[it.q.k].l(it.q),cond=cl,n=Math.round(ECOND[it.q.k].p(it.q)*36);
@@ -992,7 +1015,10 @@ function shareCard(c){
    x.fillStyle=KC[CKIND(s)];x.fillRect(486,y+14,bw,40);let tx=498;
    if(isS(s)){x.fillStyle='#fee761';x.fillText('S',tx,y+44);tx+=28}
    x.fillStyle='#fff';x.fillText(lb,tx,y+44);
-   x.fillStyle='#ffffff';x.font='bold 32px sans-serif';x.fillText(skName(s),486+bw+16,y+46);
+   {const tr=skTier(s),nx=486+bw+16;x.font='bold 32px sans-serif';
+    if(tr>=10){const g=x.createLinearGradient(nx,0,nx+x.measureText(skName(s)).width,0);['#ff6b78','#fee761','#63c74d','#2ce8f5','#b55088'].forEach((cc,k)=>g.addColorStop(k/4,cc));x.fillStyle=g;x.shadowColor='#fff';x.shadowBlur=10}
+    else if(tr>=8){x.fillStyle=tr==9?'#ffb347':'#fee761';x.shadowColor=tr==9?'#ff4d5a':'#feae34';x.shadowBlur=12}else x.fillStyle=TCOL[tr];
+    x.fillText(skName(s),nx,y+46);x.shadowBlur=0}
    x.fillStyle='#c2c3c7';x.font='25px sans-serif';
    const line=`${CONDS[s.c].l}で ${SR[s.r]}${SE[s.e]}・${COSTS[s.k].l}`;
    let t=line;while(x.measureText(t).width>W-540&&t.length>4)t=t.slice(0,-1);if(t!==line)t=t.slice(0,-1)+'…';
@@ -1070,13 +1096,14 @@ async function doFuse(){
  await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:1500));
  f.remove();
  const c=res.c,cmp=k=>`${{hp:'HP',atk:'攻',def:'守',spd:'速'}[k]} ${c[k]}（A ${A[k]} / B ${B[k]}）`;
- const notes=[`Lv 1で生まれた`,`親から技を${res.inhN}つ受け継いだ`];if(res.learnN)notes.push(`Lv ${c.lv}なので、新しい技を${res.learnN}つ覚えた`);if(res.up)notes.push(`★が上がって${colorCount(c)}色になった！`);if(res.absorb)notes.push(`技「${esc(skName(c.sk[res.absorb.i]))}」が${esc(res.absorb.from)}の${{c:'発動条件',r:'範囲',e:'効果',k:'代償'}[res.absorb.p]}を取り込んだ！`);if(res.mut)notes.push(`技「${esc(skName(c.sk[res.mut.i]))}」のパーツが突然変異した！`);if(res.atav)notes.push(`先祖返り：「${esc(res.atav.nm)}」（${REL(res.atav.d)}の${esc(res.atav.from)}から）・先祖の力でHP・攻・守・速が1割アップ！`);if(res.palM)notes.push('色がひとつ変異した');if(freed.length)notes.push(`親の装備（${freed.map(itemName).join('・')}）は外れて手元に戻った`);
+ const notes=[`Lv 1で生まれた`,`親から技を${res.inhN}つ受け継いだ`];if(res.learnN)notes.push(`Lv ${c.lv}なので、新しい技を${res.learnN}つ覚えた`);if(res.up)notes.push(`★が上がって${colorCount(c)}色になった！`);(res.tup||[]).forEach(i=>notes.push(`技「${esc(skName(c.sk[i]))}」が磨かれて強くなった！`));if(res.absorb)notes.push(`技「${esc(skName(c.sk[res.absorb.i]))}」が${esc(res.absorb.from)}の${{c:'発動条件',r:'範囲',e:'効果',k:'代償'}[res.absorb.p]}を取り込んだ！`);if(res.mut)notes.push(`技「${esc(skName(c.sk[res.mut.i]))}」のパーツが突然変異した！`);if(res.atav)notes.push(`先祖返り：「${esc(res.atav.nm)}」（${REL(res.atav.d)}の${esc(res.atav.from)}から）・先祖の力でHP・攻・守・速が1割アップ！`);if(res.palM)notes.push('色がひとつ変異した');if(freed.length)notes.push(`親の装備（${freed.map(itemName).join('・')}）は外れて手元に戻った`);
  app.innerHTML=`<h2>${c.name}が生まれた！</h2>${notes.map(n=>`<p style="color:var(--yel)">${n}</p>`).join('')}
  ${card(c,{sk:1,org:res.org})}
  <div class="legend"><span><i style="border-color:var(--org)"></i>親A ${A.name}から</span><span><i style="border-color:var(--cy)"></i>親B ${B.name}から</span><span><i style="border-color:var(--yel);border-style:dashed"></i>変異・新しい技</span></div>
  <p class="sm mu">${cmp('hp')}<br>${cmp('atk')}<br>${cmp('def')}<br>${cmp('spd')}</p>
  <div class="row"><button class="btn pri" id="ok">拠点へ</button><button class="btn" id="shx">Xで共有</button></div>`;
  window.scrollTo(0,0);
+ {const rows=app.querySelectorAll('.card .sk');(res.tup||[]).forEach(i=>{const r=rows[i];if(r)r.classList.add('tup')})}
  $('ok').onclick=()=>{tmp={};go('hub')};
  $('shx').onclick=()=>shareMon(c,true);
 }
@@ -1546,7 +1573,7 @@ async function actOne(u,allies,foes,roll,best){
  const s=best?best.s:{c:'even',r:'single',e:'atk',k:'none'},p=best?best.p:.5;
  const name=best?skName(s):'たいあたり';
  const crit=p>=2.4;
- const a=e.querySelector('.act');a.textContent=name;a.classList.add('on');e.classList.add('go');
+ const a=e.querySelector('.act');a.textContent=name;for(let k=1;k<=10;k++)a.classList.remove('t'+k);if(best)a.classList.add('t'+skTier(s));a.classList.add('on');e.classList.add('go');
  const isFix=s.e=='fix'||s.e=='fix6',ally=(s.r=='self'||s.r=='team')&&!isFix;
  e.style.setProperty('--dy',u.side=='me'?'-1':'1');
  const mv=ally?'mv-sup':['poison','stun','weak','dice'].includes(s.e)?'mv-cast':s.r=='rand2'?'mv-rush':s.r=='all'?'mv-big':(u.side=='me'?'lu':'ld');
