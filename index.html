@@ -380,6 +380,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 .cnd{position:absolute;left:0;right:0;bottom:1px;display:flex;flex-wrap:wrap;gap:1px;justify-content:center;line-height:1;pointer-events:none;z-index:3}
 .cnd .wc{font-size:10px;line-height:13px;padding:0 3px;background:#0c0d16d9;color:#9fe6ff;border:1px solid #000;border-radius:0}
 .cnd .wc.on{background:var(--yel);color:#2a2200}
+.cnd .wc.ka{background:#8a1c26e6;color:#fff}.cnd .wc.kh{background:#2a6b30e6;color:#fff}.cnd .wc.kb{background:#1d4f9ee6;color:#fff}.cnd .wc.kd{background:#6b2d8fe6;color:#fff}.cnd .wc.ko{background:#4a4f63e6;color:#fff}
+.cnd .wc em{font-style:normal;color:#fee761;margin-right:2px;text-shadow:0 0 3px #feae34}
+.cnd .wc.on{background:var(--yel)!important;color:#2a2200!important;box-shadow:0 0 6px #fee761}.cnd .wc.on em{color:#a33}
 </style>
 </head>
 <body>
@@ -1362,7 +1365,7 @@ function startBattle(dest,foes){
  const mine=S.roster.filter(c=>c.out).slice(0,3).sort((a,b)=>rowOf(a)-rowOf(b));
  B={me:mine.map((c,i)=>Object.assign(unit(c,'me',i),{row:rowOf(c)})),foe:foes.map((c,i)=>Object.assign(unit(c,'foe',i),{row:Math.min(2,i)})),trump:{me:1,foe:1},round:0,foes,lvl:n,dest,wt:{me:0,foe:0},r:{me:[1,1],foe:[1,1]},caught:[],cap:null,picking:false};
  S.scr='battle';
- const slot=(u,k)=>u?`<div class="u${u.side=='foe'&&u.c.sk.some(isS)?' sfoe':''}${u.c.ace?' acef':''}" id="${k}"><div class="act"></div><span class="rowb r${u.row}">${ROWL[u.row]}</span><span class="zap"><i></i><i></i><i></i></span><div class="eqb"></div><div class="shb" title="バリア"></div><span class="sprw"><img class="spr r${u.c.rar}" src="${sprite(u.c)}" alt="" style="animation-delay:${(-rnd()).toFixed(2)}s"><span class="cnd">${u.c.sk.map((s,j)=>u.side=='me'?`<span class="wc" data-u="${u.i}" data-s="${j}">${CBG[s.c]||CONDS[s.c].l}</span>`:`<span class="wc">${!u.c.vis||u.c.vis[j]?CBG[s.c]||CONDS[s.c].l:'？'}</span>`).join('')}</span></span><div class="nm">${u.c.ace?'<span class="crn" title="星の持ち主の相棒">♛</span>':''}${u.side=='foe'&&u.c.sk.some(isS)?'<span class="srk" title="Sランクの技を持っている">S</span>':''}${u.c.name}</div><div class="hp"><i></i></div><div class="hpw"><span class="hpn"></span><span class="hpn">速 ${u.spd}</span></div><div class="stt"></div></div>`:`<div class="u empty"></div>`;
+ const slot=(u,k)=>u?`<div class="u${u.side=='foe'&&u.c.sk.some(isS)?' sfoe':''}${u.c.ace?' acef':''}" id="${k}"><div class="act"></div><span class="rowb r${u.row}">${ROWL[u.row]}</span><span class="zap"><i></i><i></i><i></i></span><div class="eqb"></div><div class="shb" title="バリア"></div><span class="sprw"><img class="spr r${u.c.rar}" src="${sprite(u.c)}" alt="" style="animation-delay:${(-rnd()).toFixed(2)}s"><span class="cnd">${u.c.sk.map((s,j)=>u.side=='me'?`<span class="wc k${CKIND(s)}" data-u="${u.i}" data-s="${j}">${isS(s)?'<em>S</em>':''}${CBG[s.c]||CONDS[s.c].l}</span>`:(!u.c.vis||u.c.vis[j]?`<span class="wc k${CKIND(s)}">${isS(s)?'<em>S</em>':''}${CBG[s.c]||CONDS[s.c].l}</span>`:'<span class="wc">？</span>')).join('')}</span></span><div class="nm">${u.c.ace?'<span class="crn" title="星の持ち主の相棒">♛</span>':''}${u.side=='foe'&&u.c.sk.some(isS)?'<span class="srk" title="Sランクの技を持っている">S</span>':''}${u.c.name}</div><div class="hp"><i></i></div><div class="hpw"><span class="hpn"></span><span class="hpn">速 ${u.spd}</span></div><div class="stt"></div></div>`:`<div class="u empty"></div>`;
  const slots=(arr,k)=>[0,1,2].map(i=>slot(arr[i],k+i)).join('');
  const die=id=>`<div class="die" id="${id}">${dieHTML(1)}</div>`;
  app.innerHTML=`<div class="bt">
@@ -1409,6 +1412,8 @@ function pop(u,txt,cls){const m=/^([+-]?)(\d+)$/.exec(txt);if(m){num(u,+m[2],cls
 function log(t){const l=$('log');if(!l)return;const d=document.createElement('div');d.textContent=t;l.append(d);while(l.children.length>4)l.firstChild.remove()}
 const alive=a=>a.filter(u=>u.alive);
 // 戦闘中のキャラに重ねる、発動条件の短いバッジ
+// バッジの色は技の性質：攻撃=赤 回復=緑 強化・守り=青 妨害=紫（仮）。Sランクの技には S を付ける
+const CKIND=s=>['heal','regen','rev'].includes(s.e)?'h':['buff','shield','ctr'].includes(s.e)?'b':['poison','stun','weak','fix','fix6'].includes(s.e)?'d':['atk','exe','brk','dice','drain'].includes(s.e)?'a':'o';
 const CBG={even:'偶数',odd:'奇数',low:'6以下',one:'1あり',six:'6あり',seq:'連番',seven:'7',zoro:'ゾロ目',hi:'11以上',twelve:'12',pin:'ピンゾロ'};
 // 隊列：0=前衛 1=中衛 2=後衛。単体の技は、いちばん前の列に残っている相手に当たる
 const ROWL=['前衛','中衛','後衛'];
