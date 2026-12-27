@@ -633,6 +633,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 
 /* 場の中のキャラ列とダイスの場は縮ませない（縮むと中身が見切れ、自動サイズ調整も気づけない） */
 .bt .arena>.side,.bt .arena>.mid{flex-shrink:0}
+
+/* ダイスの下の「あと何が出れば」の案内は出さない（有輝さんの指定）。捕獲の目標は捕獲ボタンに出る */
+.bt .reach{display:none!important}
 </style>
 </head>
 <body>
@@ -1289,8 +1292,11 @@ function fitBattle(){
  const parts=[...ar.querySelectorAll('.side'),ar.querySelector('.mid')].filter(Boolean);
  const need=()=>parts.reduce((a,e)=>a+e.offsetHeight,0)+30;
  let sz=Math.max(32,Math.min(170,Math.floor((ar.clientWidth-16)/3)-6));bt.style.setProperty('--sz',sz+'px');
- // 中身が場からはみ出していないか（見切れ）も見て、はみ出すあいだは小さくする
- const over=()=>need()>ar.clientHeight||ar.scrollHeight>ar.clientHeight+1||parts.some(p=>p.getBoundingClientRect().bottom>ar.getBoundingClientRect().bottom-2);
+ // 高さから直接決める：場の高さ −（ダイスの場）−（上下の帯：名前・状態・発動条件・HP・速さ）×2 − すき間。見切れないように少し余裕をとる
+ const u=ar.querySelector('.side .u'),sp=u&&u.querySelector('.sprw'),mid=ar.querySelector('.mid');
+ if(u&&sp&&mid){const band=Math.max(0,u.offsetHeight-sp.offsetHeight),cs=getComputedStyle(ar),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),gap=parseFloat(cs.rowGap||cs.gap)||6;
+  const byH=Math.floor((ar.clientHeight-pad-mid.offsetHeight-band*2-gap*2-12)/2);sz=Math.max(28,Math.min(sz,byH));bt.style.setProperty('--sz',sz+'px')}
+ const over=()=>need()>ar.clientHeight||parts.some(p=>p.getBoundingClientRect().bottom>ar.getBoundingClientRect().bottom-2);
  for(let g=0;g<60&&over()&&sz>28;g++){sz-=3;bt.style.setProperty('--sz',sz+'px')}
 }
 let fragU;
