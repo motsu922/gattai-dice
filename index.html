@@ -978,7 +978,8 @@ function eqRow(it,foe){
 }
 const tchip=t=>t&&TYPES[t]?`<span class="ty" style="--tc:${TYPES[t].col}">${TYPES[t].l}</span>`:'';
 // 装備している子のアイコンに、装備の小さな印を重ねる。枠と背景の色が装備のレア度（青・紫・金・赤）
-const eqDot=it=>it&&IR[it.rar]?`<span class="eqd" style="border-color:${IR[it.rar].col};background:${IR[it.rar].col}44" title="装備：${IR[it.rar].l}"><img src="${icon(it)}" alt=""></span>`:'';
+// 装備の印（キャラ左上の盾・指輪・人形など）は有輝さんの指定で出さない。装備は詳しい画面で見る
+const eqDot=it=>'';const eqDotOld=it=>it&&IR[it.rar]?`<span class="eqd" style="border-color:${IR[it.rar].col};background:${IR[it.rar].col}44" title="装備：${IR[it.rar].l}"><img src="${icon(it)}" alt=""></span>`:'';
 function card(c,o={}){
  return `<${o.tap?'button':'div'} class="card ${o.cls||''}" ${o.tap?`data-id="${c.id}"`:''}>
  <img class="spr r${c.rar}" src="${sprite(c)}" alt="">${eqDot(itemOf(c))}
