@@ -327,6 +327,19 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 .badge.s{background:var(--red);color:#fff}
 @media(prefers-reduced-motion:reduce){.arena.shk,.arena.shk2{animation:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* 戦闘画面：ログ欄なし、上のボタンはアイコン、下の技の欄は必ず全部見せる、キャラを大きく */
+.bt{display:flex;flex-direction:column;overflow:hidden}
+.bt>.top{flex:none;gap:4px}.bt>.top .tag{padding:2px 6px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ibs{display:flex;gap:4px;flex:none}.ib{width:36px;height:32px;min-height:0;padding:0;font:inherit;font-size:14px;line-height:1;letter-spacing:-2px;background:var(--pn2);border:2px solid var(--ln);color:var(--ink);cursor:pointer}
+.bt .arena{flex:1 1 0;min-height:0;padding:4px;gap:4px}
+.bt .wait{flex:none}.bt .wait .aml{font-size:10px;flex-wrap:wrap;row-gap:0;white-space:normal}
+.bt .side{gap:4px}
+.bt .u{padding:2px 2px;border-width:2px}
+.bt .u img{width:calc(var(--sz,56px)*min(var(--s,1),1.1));height:auto;max-width:none!important;image-rendering:pixelated}
+.bt .u .nm{font-size:12px;line-height:1.2}
+.hpw{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.bt .hpn{font-size:11px;line-height:1.2}
+.bt .logt{display:none}
 </style>
 </head>
 <body>
@@ -737,8 +750,8 @@ function fitBattle(){
  const bt=app.querySelector('.bt'),ar=$('arena');if(!bt||!ar)return;
  const parts=[...ar.querySelectorAll('.side'),ar.querySelector('.mid')].filter(Boolean);
  const need=()=>parts.reduce((a,e)=>a+e.offsetHeight,0)+30;
- let sz=Math.max(32,Math.min(120,Math.floor(ar.clientWidth/3)-18));bt.style.setProperty('--sz',sz+'px');
- for(let g=0;g<50&&need()>ar.clientHeight&&sz>28;g++){sz-=3;bt.style.setProperty('--sz',sz+'px')}
+ let sz=Math.max(32,Math.min(160,Math.floor((ar.clientWidth-20)/3)-12));bt.style.setProperty('--sz',sz+'px');
+ for(let g=0;g<60&&need()>ar.clientHeight&&sz>28;g++){sz-=3;bt.style.setProperty('--sz',sz+'px')}
 }
 let fragU;
 function fragIcon(){if(fragU)return fragU;const rows=['...#....','..#W#...','.#WCC#..','.#CCCP#.','#CCCPP#.','.#CPPP#.','..#PP#..','...##...'];const cv=document.createElement('canvas');cv.width=cv.height=10;const x=cv.getContext('2d');rows.forEach((row,y)=>[...row].forEach((ch,xx)=>{if(ch=='.')return;x.fillStyle=ch=='#'?'#1b1b2f':ch=='W'?'#ffffff':ch=='C'?'#2ce8f5':'#b55088';x.fillRect(xx+1,y+1,1,1)}));return fragU=cv.toDataURL()}
@@ -1245,11 +1258,11 @@ function startBattle(dest,foes){
  const mine=S.roster.filter(c=>c.out).slice(0,3);
  B={me:mine.map((c,i)=>unit(c,'me',i)),foe:foes.map((c,i)=>unit(c,'foe',i)),trump:{me:1,foe:1},round:0,foes,lvl:n,dest,wt:{me:0,foe:0},r:{me:[1,1],foe:[1,1]},caught:[],cap:null,picking:false};
  S.scr='battle';
- const slot=(u,k)=>u?`<div class="u${u.side=='foe'&&u.c.sk.some(isS)?' sfoe':''}${u.c.ace?' acef':''}" id="${k}"><div class="act"></div><div class="eqb"></div><div class="shb" title="バリア"></div><img class="spr r${u.c.rar}" src="${sprite(u.c)}" alt="" style="animation-delay:${(-rnd()).toFixed(2)}s"><div class="nm">${u.c.ace?'<span class="crn" title="星の持ち主の相棒">♛</span>':''}${u.side=='foe'&&u.c.sk.some(isS)?'<span class="srk" title="Sランクの技を持っている">S</span>':''}${u.c.name}</div><div class="hp"><i></i></div><div class="hpn"></div><div class="hpn">速 ${u.spd}</div><div class="stt"></div></div>`:`<div class="u empty"></div>`;
+ const slot=(u,k)=>u?`<div class="u${u.side=='foe'&&u.c.sk.some(isS)?' sfoe':''}${u.c.ace?' acef':''}" id="${k}"><div class="act"></div><div class="eqb"></div><div class="shb" title="バリア"></div><img class="spr r${u.c.rar}" src="${sprite(u.c)}" alt="" style="animation-delay:${(-rnd()).toFixed(2)}s"><div class="nm">${u.c.ace?'<span class="crn" title="星の持ち主の相棒">♛</span>':''}${u.side=='foe'&&u.c.sk.some(isS)?'<span class="srk" title="Sランクの技を持っている">S</span>':''}${u.c.name}</div><div class="hp"><i></i></div><div class="hpw"><span class="hpn"></span><span class="hpn">速 ${u.spd}</span></div><div class="stt"></div></div>`:`<div class="u empty"></div>`;
  const slots=(arr,k)=>[0,1,2].map(i=>slot(arr[i],k+i)).join('');
  const die=id=>`<div class="die" id="${id}">${dieHTML(1)}</div>`;
  app.innerHTML=`<div class="bt">
- <div class="top"><span class="tag">${dest.name}${tchip(dest.t)}</span><span class="tag" id="rnd">ラウンド 1/${MAXR}</span><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn" id="snd" style="min-height:44px;padding:4px 10px">音 オン</button><button class="btn" id="spd" style="min-height:44px;padding:4px 12px">速さ ×1</button></span></div>
+ <div class="top"><span class="tag">${dest.name}${tchip(dest.t)}</span><span class="tag" id="rnd">ラウンド 1/${MAXR}</span><span class="ibs"><button class="ib" id="snd" aria-label="音のオンオフ">🔊</button><button class="ib" id="spd" aria-label="速さ">▶</button></span></div>
  <div class="wait"><div class="wr" id="faim"></div></div>
  <div class="arena" id="arena" style="background-image:url(${arenaBG(dest.t,dest.seed%997)})">${decoLayer(dest.visit||(dest.hunt&&S.home&&dest.t==S.home.t))}
   <div class="side foe">${slots(B.foe,'f')}</div>
@@ -1263,12 +1276,11 @@ function startBattle(dest,foes){
   <canvas id="fxc"></canvas><div id="flash"></div><div id="banner"></div>
  </div>
  <div class="wait" id="wait"><div class="wr" id="aim"></div><div class="wr aml"><span><i class="am g2"></i>大技が出る</span><span><i class="am g1"></i>技が出る</span><span><i class="am f2"></i>てきの大技</span><span><i class="am f1"></i>てきの技</span><span><i class="am now"></i>今の合計</span><span><img class="spr aq" src="${icon({e:'shield',rar:1})}" alt="">装備が発動</span></div>${B.me.map(u=>`<div class="wr" id="wr${u.i}"><span class="wn">${u.c.name}</span>${u.c.sk.map((s,j)=>`<span class="wc" data-u="${u.i}" data-s="${j}"><b>${CONDS[s.c].l}</b>${esc(skName(s))}</span>`).join('')}</div>`).join('')}</div>
- <button class="logt" id="logt">${S.showLog?'ログを閉じる':'ログを見る'}</button><div class="log" id="log"></div></div>`;
- {const bt=app.querySelector('.bt');bt.classList.toggle('logon',!!S.showLog);$('logt').onclick=()=>{S.showLog=!S.showLog;save();bt.classList.toggle('logon',S.showLog);$('logt').textContent=S.showLog?'ログを閉じる':'ログを見る';fitBattle()}}
- $('spd').onclick=()=>{spd=spd==1?2:spd==2?4:1;$('spd').textContent='速さ ×'+spd};
- $('spd').textContent='速さ ×'+spd;
- $('snd').textContent=SND?'音 オン':'音 オフ';
- $('snd').onclick=()=>{SND=!SND;if(SND){audioOn();sfx.stop()}$('snd').textContent=SND?'音 オン':'音 オフ'};
+ <div class="log" id="log"></div></div>`;
+ app.querySelector('.bt').classList.remove('logon');
+ const spdI=()=>{$('spd').textContent='▶'.repeat(spd==4?3:spd);$('spd').setAttribute('aria-label','速さ ×'+spd)},sndI=()=>{$('snd').textContent=SND?'🔊':'🔇';$('snd').setAttribute('aria-label',SND?'音 オン':'音 オフ')};
+ $('spd').onclick=()=>{spd=spd==1?2:spd==2?4:1;spdI()};spdI();sndI();
+ $('snd').onclick=()=>{SND=!SND;if(SND){audioOn();sfx.stop()}sndI()};
  [...B.me,...B.foe].forEach(draw);
  setupCap();
  requestAnimationFrame(fitBattle);setTimeout(fitBattle,400);
