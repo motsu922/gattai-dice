@@ -599,6 +599,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
  .bt .hpw{gap:3px}
  .cnd .wc{padding:0 1px}
 }
+.lbl.nora{color:var(--yel);animation:noraIn .6s ease-out}@keyframes noraIn{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -913,7 +914,7 @@ const TCOL=['','#ffffff','#a8c8a0','#63c74d','#3f9cff','#b07cff','#ff7ac8','#ff9
 const skTier=s=>{const v=skScore(s);let t=1;for(const b of TIERB)if(v>=b)t++;return t};
 function skillHTML(s,o){
  const ph=(p,t)=>`<span class="ph${QR[p]?' q'+QR[p][s[p]]:''}${o?' o'+o[p]:''}">${t}</span>`;
- return `<div class="sk${isS(s)?' srank':''}"><div class="skh"><span>${isS(s)?'<span class="srk">S</span>':''}<span class="skn t${skTier(s)}">${esc(skName(s))}</span>${skIcons(s)}${s.wk?`<span class="wkt">抽出×${(+s.wk).toFixed(2).replace(/0$/,'')}</span>`:''}</span><span class="sm"><span class="mu">${CONDS[s.c].n}/36・</span><span class="pwr q${QR.c[s.c]}">威力${pw(s).toFixed(1)}</span></span></div><div class="skt">${ph('c',SC[s.c])}、${ph('r',SR[s.r])}${ph('e',SE[s.e])}。${ph('k',SKT[s.k])}。</div></div>`;
+ return `<div class="sk${isS(s)?' srank':''}"><div class="skh"><span>${isS(s)?'<span class="srk">S</span>':''}<span class="skn t${skTier(s)}">${esc(skName(s))}</span>${skIcons(s)}${s.wk?`<span class="wkt">力×${(+s.wk).toFixed(2).replace(/0$/,'')}</span>`:''}</span><span class="sm"><span class="mu">${CONDS[s.c].n}/36・</span><span class="pwr q${QR.c[s.c]}">威力${pw(s).toFixed(1)}</span></span></div><div class="skt">${ph('c',SC[s.c])}、${ph('r',SR[s.r])}${ph('e',SE[s.e])}。${ph('k',SKT[s.k])}。</div></div>`;
 }
 function eqRow(it,foe){
  const cl=ECOND[it.q.k].l(it.q),cond=cl,n=Math.round(ECOND[it.q.k].p(it.q)*36);
@@ -1569,26 +1570,28 @@ function rankSheet(tab='pw'){
  }).catch(()=>{const el=d.querySelector('#rkl');if(el)el.innerHTML='<p class="sm mu">ランキングを読み込めませんでした。</p>'});
  if(tab=='pop')col.doc(FB.uid).get().then(x=>{const v=x.exists?Math.max(0,x.data().pop|0):0;mine=v;const e=d.querySelector('#rkmine');if(e)e.textContent=v;go2()}).catch(go2);else go2();
 }
-// 本物の星の敵：先頭の子が王冠の相棒（見た目と技はその子のまま、強さはあなたのレベル基準）、ほかはその星の子の野生か普通の野生
+// 本物の星の敵：持ち主のパーティー（出撃メンバー最大3体、隊列の順）。見た目・技・★はその子のまま、強さはあなたのレベル基準（仮）。
+// 先頭の子は王冠の相棒。探索の星では捕獲はできない（勝つと、パーティーの子を元にした野良が1体もらえる）
 function realFoes(dest){
- const p=dest.real,n=Math.max(1,baseLv()+dest.off),sn=Math.max(1,S.stage+dest.off),cnt=Math.min(3,Math.ceil(sn/3)+1),lead=p.team[0];
- return [...Array(cnt)].map((_,i)=>{let c;
-  if(i==0){c=enemy(n+((S.stage||1)<=2?1:2),lead.t,{ace:dest.owner+'の相棒'});c.g=lead.g;c.sk=lead.sk.map(s=>({...s}));c.rar=Math.max(c.rar,lead.rar);c.name=lead.name;c.eqItem=genItem((S.stage||1)>=5?3:2)}
-  else{const src=p.team[i]||pick(p.team);c=rnd()<.6?wildCopy(src,n):enemy(n,rnd()<.75?dest.t:pick(TK))}
+ const p=dest.real,n=Math.max(1,baseLv()+dest.off);
+ return p.team.slice(0,3).map((m,i)=>{let c;
+  if(i==0){c=enemy(n+((S.stage||1)<=2?1:2),m.t,{ace:dest.owner+'の相棒'});c.eqItem=genItem((S.stage||1)>=5?3:2)}
+  else{c=enemy(n,m.t);c.pt=dest.owner}
+  c.g=m.g;c.sk=m.sk.map(s=>({...s}));c.rar=Math.max(c.rar,m.rar);c.name=m.name;
   const idx=c.sk.map((_,j)=>j).sort(()=>rnd()-.5);c.vis=c.sk.map((_,j)=>idx.indexOf(j)<Math.ceil(c.sk.length/2));return c});
 }
 const OWNERS=['ソラ','ミナト','カイ','ハル','リン','トウマ','ユイ','レン','ナギ','アオイ','サク','ヒナ'];
 function makeDests(){
  const ts=[...TK].sort(()=>rnd()-.5),used=new Set();
  const mk=(t,off,rare,ace)=>{let o;do o=pick(OWNERS);while(used.has(o));used.add(o);
-  const h=[TYPES[t].l+'系が多い・'+TYPES[t].hint];if(off<0)h.push('敵は弱め');if(off==0)h.push('あなたと同じくらいの強さ');if(rare)h.push('レア度高め、でも敵が強い');if(ace)h.push('持ち主の子がいる（対戦）');
+  const h=[TYPES[t].l+'系が多い・'+TYPES[t].hint];if(off<0)h.push('敵は弱め');if(off==0)h.push('あなたと同じくらいの強さ');if(rare)h.push('レア度高め、でも敵が強い');if(ace)h.push('持ち主のパーティーと対戦（捕獲なし・勝つと野良が1体もらえる）');
   return{name:pick(SYL)+pick(SYL)+pick(['','ル','ン','ア'])+'星',owner:o,t,off,rare,ace,hint:h.join('・'),seed:ri(1,1e6)}};
  // どの星にも持ち主の相棒が必ずいる
  const d=[mk(ts[0],0,false,true)];
  d.push(rnd()<.5?mk(ts[1],2,true,true):mk(ts[1],-1,false,true));
  d.push(mk(ts[2],ri(0,1),false,true));
  // Firebaseにつながっていれば、本物のプレイヤーの星を優先して入れる（足りない分はコンピューターの星）
- [...FB.others].sort(()=>rnd()-.5).slice(0,3).forEach((p,i)=>{const own=p.name.replace(/星$/,'')||'だれか';d[i]={name:p.name,owner:own,t:p.t,off:0,rare:false,ace:true,real:p,hint:TYPES[p.t].l+'系・本物のプレイヤーの星・持ち主の子がいる（対戦）',seed:p.seed||ri(1,1e6)}});
+ [...FB.others].sort(()=>rnd()-.5).slice(0,3).forEach((p,i)=>{const own=p.name.replace(/星$/,'')||'だれか';d[i]={name:p.name,owner:own,t:p.t,off:0,rare:false,ace:true,real:p,hint:TYPES[p.t].l+'系・本物のプレイヤーの星・持ち主のパーティーと対戦（捕獲なし・勝つと野良が1体もらえる）',seed:p.seed||ri(1,1e6)}});
  return d.sort(()=>rnd()-.5);
 }
 function explore(){
@@ -1610,7 +1613,7 @@ function explore(){
 function foeCard(c){
  const sk=c.sk.some(isS);return `<div class="card foeC${sk?' sfoe':''}${c.ace?' acef':''}"><img class="spr r${c.rar}" src="${sprite(c)}" alt="">${eqDot(c.eqItem)}<div class="nm">${c.ace?'<span class="crn" title="星の持ち主の相棒">♛</span>':''}${c.name}<span class="rar s${c.rar}">${'★'.repeat(c.rar)}</span>${tchip(c.t)}${sk?'<span class="badge s">S技あり</span>':''}</div>
  <div class="sm"><span class="lv">Lv ${c.lv}</span> HP ${c.hp}・攻 ${c.atk}・守 ${c.def}・速 ${c.spd}</div>
- <div class="sm mu">${c.ace?'持ち主の相棒（捕獲できない）':c.wildOf?`${esc(c.wildOf)}の野生（見た目も力も少し落ちる）`:'野生'}</div>
+ <div class="sm mu">${c.ace?'持ち主の相棒（捕獲できない）':c.pt?`${esc(c.pt)}のパーティー（捕獲できない）`:c.wildOf?`${esc(c.wildOf)}の野生（見た目も力も少し落ちる）`:'野生'}</div>
  <div class="sks">${c.sk.map((s,i)=>c.vis[i]?skillHTML(s):'<div class="sk hid"><div class="skh"><span>？？？</span><span class="mu sm">見えない技</span></div></div>').join('')}${c.eqItem?eqRow(c.eqItem,1):''}</div></div>`;
 }
 function prep(){
@@ -1653,6 +1656,17 @@ function huntmap(){
 }
 function huntFoes(d){const n=Math.max(1,baseLv()+(d.off??-2)),cnt=d.hd==2?ri(2,3):d.hd==1?2:ri(1,2);const own=S.home&&d.t==S.home.t&&S.roster.length;return[...Array(cnt)].map(()=>{const c=own&&rnd()<.5?wildCopy(pick(S.roster),n):enemy(n,rnd()<.85?d.t:pick(TK));c.vis=c.sk.map(()=>true);return c})}
 // 自分の星と同じ系統の狩り場では、仲間の弱いコピーが野生として出る（約半分）。★1・4色、形も少し崩れ、技は元の子から1〜2つ
+// 探索の星で勝ったごほうび：相手パーティーから1体を選び、その見た目と系統、★（同じ・最大5）、技を1つ（力は0.8倍に弱まる）受け継いだレベル1の野良を1体もらう（仮）
+function noraReward(dest,foes){
+ const pool=(dest.real&&dest.real.team&&dest.real.team.length?dest.real.team:foes||[]).filter(x=>x&&x.g&&x.sk&&x.sk.length);
+ if(!pool.length)return null;
+ if(S.roster.length>=MAXN)return{full:true};
+ const src=pick(pool),c=wildCopy(src,1);
+ c.rar=Math.max(1,Math.min(5,src.rar|0||1));
+ const k={...pick(src.sk)};delete k.nm;k.wk=+((k.wk||1)*.8).toFixed(3);c.sk=[fixSk(k)];
+ c.xp=0;delete c.ace;delete c.pt;delete c.vis;delete c.eqItem;c.from=dest.name;
+ c.out=S.roster.filter(x=>x.out).length<3;S.roster.push(c);return{c,src:src.name};
+}
 function wildCopy(src,n){
  const c=enemy(n,src.t);
  const g={map:src.g.map.map(r=>r.map(v=>v?Math.min(6,Math.max(2,Math.round(v/2)*2)):0)),pal:[...src.g.pal],eye:{...src.g.eye}};
@@ -1670,7 +1684,7 @@ function huntres(){
  $('hb').onclick=()=>{tmp={};go('hub')};
 }
 function recruit(){
- app.innerHTML=`<h2>勝った！${tmp.dest?tmp.dest.name+'の探索成功':''}</h2>${xpHTML()}${tmp.drop?`<div class="lbl">装備を手に入れた！</div>${itemCard(tmp.drop)}`:''}${tmp.chipG?`<p>捕獲カプセルを${tmp.chipG}個手に入れた（残り${S.chips}個）</p>`:''}${caughtHTML()||'<p class="sm mu">仲間にするには、バトル中に「捕まえる」を押します（捕獲カプセルを1個使います）。HPを削るほど捕まえやすくなります。</p>'}
+ app.innerHTML=`<h2>勝った！${tmp.dest?tmp.dest.name+'の探索成功':''}</h2>${xpHTML()}${tmp.drop?`<div class="lbl">装備を手に入れた！</div>${itemCard(tmp.drop)}`:''}${tmp.chipG?`<p>捕獲カプセルを${tmp.chipG}個手に入れた（残り${S.chips}個）</p>`:''}${noraHTML()}${tmp.dest&&!tmp.dest.hunt?'':(caughtHTML()||'<p class="sm mu">仲間にするには、バトル中に「捕まえる」を押します（捕獲カプセルを1個使います）。HPを削るほど捕まえやすくなります。</p>')}
  ${likeBtn(tmp.dest)}<button class="btn pri" id="hb">自分の星へ</button>`;hookLike();
  $('hb').onclick=()=>{tmp={};go('hub')};
 }
@@ -1816,11 +1830,14 @@ function discSheet(c){
   e.querySelectorAll('[data-r]').forEach(bb=>bb.onclick=()=>{const j=+bb.dataset.r;e.remove();confirmBox(`「${esc(skName(c.sk[j]))}」は消えて、「${esc(skName(x.s))}」と入れ替わります。よろしいですか？`,'入れ替える',()=>learn(j))})});
 }
 function chipIcon(){if(chipU)return chipU;const rows=['.#.##.#.','########','#CCCCCC#','#CWWWWC#','#CWCCWC#','#CCCCCC#','########','.#.##.#.'];const cv=document.createElement('canvas');cv.width=cv.height=10;const x=cv.getContext('2d');rows.forEach((row,y)=>[...row].forEach((ch,xx)=>{if(ch=='.')return;x.fillStyle=ch=='#'?'#0b3a44':ch=='W'?'#ffffff':'#2ce8f5';x.fillRect(xx+1,y+1,1,1)}));return chipU=cv.toDataURL()}
+function noraHTML(){const r=tmp.nora;if(!r)return'';if(r.full)return`<p style="color:var(--yel)">${esc((tmp.dest&&tmp.dest.name)||'この星')}の野良がついてきたがったけど、仲間が${MAXN}体でいっぱいでした。</p>`;
+ return`<div class="lbl nora">${esc((tmp.dest&&tmp.dest.name)||'この星')}の野良を手に入れた！</div><p class="sm mu">${esc(r.src)}の見た目と技を1つ受け継いでいます（技の力は0.8倍に弱まっています）。合体の材料にもできます。</p><div class="list">${card(r.c,{sk:1,badge:'<span class="badge b">新しい仲間</span>'})}</div>`}
 function caughtHTML(){const c=tmp.caught||[];return c.length?`<div class="lbl">捕まえた子（あなたの星へ）</div><div class="list">${c.map(x=>card(x,{sk:1,badge:'<span class="badge b">新しい仲間</span>'})).join('')}</div>`:''}
 // 捕獲の目標：★1は満タンなら11、半分なら7、ほぼ0なら3。★が1つ上がるごとに+1。13以上はまだ届かない
 const capT=u=>Math.max(2,3+Math.round(8*Math.max(0,u.hp)/u.max)+(u.c.rar-1));
 function setupCap(){
- const b=$('cap');if(!b)return;
+ // 捕獲は狩り場だけ。探索の星（ほかのプレイヤーの星）では捕獲ボタンを出さない
+ const b=$('cap');if(!b){[...B.me,...B.foe].forEach(u=>{const e=el(u);if(e)e.onclick=()=>unitSheet(u)});return}
  const upd=()=>{
   const n=S.chips||0,full=S.roster.length+B.caught.length>=MAXN;
   const label=B.cap?`${esc(B.cap.c.name)}へ・合計${capT(B.cap)}以上で捕獲（やめる）`:
@@ -1848,7 +1865,7 @@ function stOf(u){const a=[];
  return a}
 const stIcons=u=>stOf(u).map(([l,c,n])=>`<span class="sti" style="background:${c}">${l}${n!==''&&n!=null?`<small>${n}</small>`:''}</span>`).join('');
 const stList=u=>{const a=stOf(u);return a.length?`<div class="stl">${a.map(([l,c,n,x])=>`<div><span class="sti" style="background:${c}">${l}${n!==''&&n!=null?`<small>${n}</small>`:''}</span>${x}</div>`).join('')}</div>`:''};
-function unitSheet(u){const d=overlay(`${u.side=='foe'?foeCard(u.c):card(u.c,{sk:1})}<p class="sm mu">いまのHP ${Math.max(0,u.hp)}/${u.max}${u.side=='foe'&&!u.c.ace&&u.alive?`・捕獲カプセルは合計${capT(u)}以上で捕獲`:''}</p>${stList(u)}<button class="btn pri" id="usc">閉じる</button>`);d.classList.add('ovc');d.querySelector('#usc').onclick=()=>d.remove()}
+function unitSheet(u){const d=overlay(`${u.side=='foe'?foeCard(u.c):card(u.c,{sk:1})}<p class="sm mu">いまのHP ${Math.max(0,u.hp)}/${u.max}${u.side=='foe'&&!u.c.ace&&u.alive&&B&&B.dest&&B.dest.hunt?`・捕獲カプセルは合計${capT(u)}以上で捕獲`:''}</p>${stList(u)}<button class="btn pri" id="usc">閉じる</button>`);d.classList.add('ovc');d.querySelector('#usc').onclick=()=>d.remove()}
 function choiceWait(){return new Promise(res=>{const b=$('rollb');if(!b){res();return}B.waiting=res;b.disabled=false;b.onclick=()=>{audioOn();B.picking=false;B.mark&&B.mark();B.updCap&&B.updCap();endWait()}})}
 function endWait(){const r=B&&B.waiting;if(!r)return;B.waiting=null;const b=$('rollb');if(b){b.disabled=true;b.onclick=null}r()}
 async function doCapture(u){
@@ -1901,7 +1918,7 @@ function startBattle(dest,foes){
    <div class="drow"><span class="dl">ダイス</span>${die('dm0')}${die('dm1')}<span class="ds" id="dsm"></span></div>
    <div class="reach" id="reach"></div>
    <div class="who" id="who">バトル開始！</div>
-   <div class="row capr"><button class="btn pri" id="rollb" disabled>ダイスを振る</button><button class="btn caprow" id="cap"></button></div>
+   <div class="row capr"><button class="btn pri" id="rollb" disabled>ダイスを振る</button>${B.dest&&B.dest.hunt?'<button class="btn caprow" id="cap"></button>':''}</div>
   </div>
   <div class="side me">${slots(B.me,'m')}</div>
   <canvas id="fxc"></canvas><div id="flash"></div><div id="banner"></div>
@@ -2194,7 +2211,8 @@ async function runBattle(){
  await wait(1300);
  if(win){S.tut=S.tut||{};if(B.dest.hunt)S.tut.hunt=1;else S.tut.explore=1}
  if(B.dest.hunt){const HD=HDIFF[B.dest.hd||0],fr=win?ri(HD.fr[0],HD.fr[1]):0;S.frag=(S.frag||0)+fr;save();tmp={xp,win,fr,caught,chipG,drop,ht:B.dest.t};B=null;go('huntres');return}
- const dest=B.dest;if(win){S.stage++;S.best=Math.max(S.best||1,S.stage);S.dest=null;tmp={xp,dest,drop,caught,chipG};B=null;go('recruit')}
+ const nora=win&&!B.dest.hunt?noraReward(B.dest,B.foes):null;
+ const dest=B.dest;if(win){S.stage++;S.best=Math.max(S.best||1,S.stage);S.dest=null;tmp={xp,dest,drop,caught,chipG,nora};B=null;go('recruit')}
  else{tmp={xp,dest,caught};B=null;go('lose')}
 }
 
