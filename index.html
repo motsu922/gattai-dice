@@ -364,6 +364,16 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 .bt .act.on{opacity:1}
 .bt .stt{top:17px!important}.bt .eqb{z-index:5}
 .bt .hpw{flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+
+/* しびれ：黄色い電気がバチバチ走り、絵が小刻みに震える */
+.zap{display:none;position:absolute;left:8%;right:8%;top:14%;height:58%;pointer-events:none;z-index:2}
+.u.stn .zap{display:block}
+.zap i{position:absolute;width:30%;height:60%;background:#fee761;box-shadow:0 0 6px #fee761;clip-path:polygon(40% 0,70% 0,52% 38%,78% 38%,30% 100%,44% 52%,20% 52%);opacity:0;animation:zap .9s steps(1) infinite}
+.zap i:nth-child(1){left:2%;top:0}.zap i:nth-child(2){left:62%;top:18%;transform:scaleX(-1);animation-delay:.3s}.zap i:nth-child(3){left:34%;top:42%;animation-delay:.6s;width:24%;height:48%}
+@keyframes zap{0%{opacity:1}12%{opacity:0}24%{opacity:.85}36%,100%{opacity:0}}
+.u.stn img{animation:jit .18s steps(2) infinite!important;filter:drop-shadow(0 0 3px #fee761) drop-shadow(0 0 6px #c9a227aa) brightness(1.1)!important}
+@keyframes jit{0%{transform:translateX(-2px)}50%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){.zap i{animation:none;opacity:.8}.u.stn img{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1346,7 +1356,7 @@ function startBattle(dest,foes){
  const mine=S.roster.filter(c=>c.out).slice(0,3).sort((a,b)=>rowOf(a)-rowOf(b));
  B={me:mine.map((c,i)=>Object.assign(unit(c,'me',i),{row:rowOf(c)})),foe:foes.map((c,i)=>Object.assign(unit(c,'foe',i),{row:Math.min(2,i)})),trump:{me:1,foe:1},round:0,foes,lvl:n,dest,wt:{me:0,foe:0},r:{me:[1,1],foe:[1,1]},caught:[],cap:null,picking:false};
  S.scr='battle';
- const slot=(u,k)=>u?`<div class="u${u.side=='foe'&&u.c.sk.some(isS)?' sfoe':''}${u.c.ace?' acef':''}" id="${k}"><div class="act"></div><span class="rowb r${u.row}">${ROWL[u.row]}</span><div class="eqb"></div><div class="shb" title="バリア"></div><img class="spr r${u.c.rar}" src="${sprite(u.c)}" alt="" style="animation-delay:${(-rnd()).toFixed(2)}s"><div class="nm">${u.c.ace?'<span class="crn" title="星の持ち主の相棒">♛</span>':''}${u.side=='foe'&&u.c.sk.some(isS)?'<span class="srk" title="Sランクの技を持っている">S</span>':''}${u.c.name}</div><div class="hp"><i></i></div><div class="hpw"><span class="hpn"></span><span class="hpn">速 ${u.spd}</span></div><div class="stt"></div></div>`:`<div class="u empty"></div>`;
+ const slot=(u,k)=>u?`<div class="u${u.side=='foe'&&u.c.sk.some(isS)?' sfoe':''}${u.c.ace?' acef':''}" id="${k}"><div class="act"></div><span class="rowb r${u.row}">${ROWL[u.row]}</span><span class="zap"><i></i><i></i><i></i></span><div class="eqb"></div><div class="shb" title="バリア"></div><img class="spr r${u.c.rar}" src="${sprite(u.c)}" alt="" style="animation-delay:${(-rnd()).toFixed(2)}s"><div class="nm">${u.c.ace?'<span class="crn" title="星の持ち主の相棒">♛</span>':''}${u.side=='foe'&&u.c.sk.some(isS)?'<span class="srk" title="Sランクの技を持っている">S</span>':''}${u.c.name}</div><div class="hp"><i></i></div><div class="hpw"><span class="hpn"></span><span class="hpn">速 ${u.spd}</span></div><div class="stt"></div></div>`:`<div class="u empty"></div>`;
  const slots=(arr,k)=>[0,1,2].map(i=>slot(arr[i],k+i)).join('');
  const die=id=>`<div class="die" id="${id}">${dieHTML(1)}</div>`;
  app.innerHTML=`<div class="bt">
@@ -1386,7 +1396,7 @@ function draw(u){
  const sb=e.querySelector('.shb');if(sb){const on=u.alive&&u.sh>0;sb.classList.toggle('on',on);sb.innerHTML=on?`<img class="spr" src="${icon({e:'shield',rar:1})}" alt="盾">${u.sh}`:''}
  const b=e.querySelector('.eqb');b.textContent=u.eqOn?ITEMS[u.eqOn.e].s+'!':'';b.classList.toggle('on',!!u.eqOn);
  e.classList.toggle('dead',!u.alive);
- e.classList.toggle('buf',u.alive&&u.am>1);e.classList.toggle('psn',u.alive&&!!u.po);e.classList.toggle('deb',u.alive&&(u.am<1||u.dm<1||u.stn));
+ e.classList.toggle('buf',u.alive&&u.am>1);e.classList.toggle('psn',u.alive&&!!u.po);e.classList.toggle('stn',u.alive&&!!u.stn);e.classList.toggle('deb',u.alive&&(u.am<1||u.dm<1||u.stn));
 }
 function hitAnim(u){const e=el(u);if(!e)return;e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}
 function pop(u,txt,cls){const m=/^([+-]?)(\d+)$/.exec(txt);if(m){num(u,+m[2],cls=='h'?'heal':cls=='p'?'poison':'dmg',false);if(cls=='d')hitAnim(u)}else note(u,txt,cls=='h'?'#7dff72':cls=='p'?'#d98aff':cls=='s'?'#9fe6ff':'#fee761')}
