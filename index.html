@@ -746,7 +746,7 @@ function guideStep(){
  const T=S.tut||(S.tut={});
  if(!T.init){T.init=1;if((S.frag||0)>0)T.hunt=1;if(S.stage>1)T.explore=1;if(S.roster.some(c=>(c.gen||1)>1))T.fuse=1}
  if(!T.hunt)return{id:'hunt',t:'まずは狩り場でレベルを上げよう'};
- if(!T.fuse)return S.roster.length>=2?{id:'mg',t:'2体そろったら、合体してみよう'}:{id:'hunt',t:'狩り場でメモリーチップを投げて、仲間を増やそう'};
+ if(!T.fuse)return S.roster.length>=2?{id:'mg',t:'2体そろったら、合体してみよう'}:{id:'hunt',t:'狩り場で敵を捕まえて、仲間を増やそう'};
  if(!T.explore)return{id:'fight',t:'ほかの星を探索してみよう'};
  return null;
 }
@@ -1051,7 +1051,7 @@ function huntres(){
  $('hb').onclick=()=>{tmp={};go('hub')};
 }
 function recruit(){
- app.innerHTML=`<h2>勝った！${tmp.dest?tmp.dest.name+'の探索成功':''}</h2>${xpHTML()}${tmp.drop?`<div class="lbl">装備を手に入れた！</div>${itemCard(tmp.drop)}`:''}${tmp.chipG?`<p>メモリーチップを${tmp.chipG}枚手に入れた（残り${S.chips}枚）</p>`:''}${caughtHTML()||'<p class="sm mu">仲間にするには、バトル中にメモリーチップを投げて捕まえます。HPを削るほど捕まえやすくなります。</p>'}
+ app.innerHTML=`<h2>勝った！${tmp.dest?tmp.dest.name+'の探索成功':''}</h2>${xpHTML()}${tmp.drop?`<div class="lbl">装備を手に入れた！</div>${itemCard(tmp.drop)}`:''}${tmp.chipG?`<p>メモリーチップを${tmp.chipG}枚手に入れた（残り${S.chips}枚）</p>`:''}${caughtHTML()||'<p class="sm mu">仲間にするには、バトル中に「捕まえる」を押します（メモリーチップを1枚使います）。HPを削るほど捕まえやすくなります。</p>'}
  <button class="btn pri" id="hb">自分の星へ</button>`;
  $('hb').onclick=()=>{tmp={};go('hub')};
 }
@@ -1147,7 +1147,7 @@ function caughtHTML(){const c=tmp.caught||[];return c.length?`<div class="lbl">�
 const capT=u=>Math.max(2,3+Math.round(8*Math.max(0,u.hp)/u.max)+(u.c.rar-1));
 function setupCap(){
  const b=$('cap');if(!b)return;
- const upd=()=>{const n=S.chips||0;b.innerHTML=`<img class="spr chipi" src="${chipIcon()}" alt="">${B.cap?`${esc(B.cap.c.name)}へ・合計${capT(B.cap)}以上で捕獲（やめる）`:B.picking?'投げる相手をタップ':`チップを投げる（${n}枚）`}`;b.disabled=(!n&&!B.cap)||S.roster.length+B.caught.length>=MAXN};
+ const upd=()=>{const n=S.chips||0;b.innerHTML=`<img class="spr chipi" src="${chipIcon()}" alt="">${B.cap?`${esc(B.cap.c.name)}へ・合計${capT(B.cap)}以上で捕獲（やめる）`:B.picking?'捕まえる相手をタップ':`捕まえる（チップ${n}枚）`}`;b.disabled=(!n&&!B.cap)||S.roster.length+B.caught.length>=MAXN};
  B.updCap=upd;upd();
  const mark=()=>document.querySelectorAll('.side.foe .u').forEach(x=>x.classList.toggle('pickable',B.picking));B.mark=mark;
  b.onclick=()=>{audioOn();if(B.cap){B.cap=null;B.picking=false}else B.picking=!B.picking;mark();upd()};
@@ -1419,7 +1419,7 @@ async function runBattle(){
  await wait(500);
  while(B===my){
   B.round++;$('rnd').textContent='ラウンド '+B.round+'/'+MAXR;{const left=MAXR-B.round;$('rnd').style.color=left<3?'var(--red)':left<5?'var(--yel)':'';if(left>0&&left<=3)log(`時間切れまであと${left}ラウンド`)}
-  drawAim(0);if(!B.cap){$('who').textContent='ダイスを振るか、チップを投げるか選んでね';await choiceWait();if(B!==my)return}
+  drawAim(0);if(!B.cap){$('who').textContent='ダイスを振るか、捕まえるか選んでね';await choiceWait();if(B!==my)return}
   if(B.cap){const cu=B.cap;B.cap=null;await doCapture(cu);if(B!==my)return;if(!alive(B.foe).length)break}
   $('who').textContent='ダイスを振る…';
   await rollDice();if(B!==my)return;
