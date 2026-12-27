@@ -1348,6 +1348,9 @@ const sfx={
  capOk:()=>arp([523,659,784,1047],.06,'square',.025),
  throw:()=>tone(400,.08,'square',.02,0,1200),
  fuse:()=>{arp([523,587,659,784,880,1047,1175,1319],.05,'square',.02);tone(1568,.2,'triangle',.05,.42)},
+ // 勝ったときの短いファンファーレ（約1.2秒）と、負けたときの下がる3音
+ win:()=>{arp([523,659,784],.09,'square',.02);tone(1047,.12,'square',.02,.27);tone(784,.1,'square',.02,.42);tone(1047,.5,'square',.02,.54);tone(262,.3,'triangle',.045,0);tone(392,.6,'triangle',.045,.54)},
+ lose:()=>arp([392,330,262],.14,'triangle',.04),
  skill:e=>{(SKS[SKMAP[e]]||SKS.slash)()},
  hit:(w,crit)=>{if(crit||w>=.3){tone(170,.12,'square',.03,0,60);nz(.12,.035);if(crit)tone(220,.08,'square',.02,.08,80)}else if(w>=.12){tone(200,.07,'square',.025,0,110);nz(.06,.025)}else{tone(260,.04,'square',.018,0,180)}}
 };
@@ -1442,7 +1445,7 @@ async function runBattle(){
   if(B.round>=MAXR){const f=a=>a.reduce((s,u)=>s+u.hp/u.max,0)/a.length;log('時間切れ！残りHPで判定');banner('時間切れ！','#fee761');await wait(1100);if(f(B.me)>=f(B.foe))B.foe.forEach(u=>u.alive=false);else B.me.forEach(u=>u.alive=false);break}
  }
  const win=!alive(B.foe).length&&alive(B.me).length;document.querySelectorAll('.ov').forEach(x=>x.remove());
- $('who').textContent=win?'勝った！':'負けた…';banner(win?'勝利！':'敗北…',win?'#fee761':'#a8acc8');
+ $('who').textContent=win?'勝った！':'負けた…';banner(win?'勝利！':'敗北…',win?'#fee761':'#a8acc8');win?sfx.win():sfx.lose();
  const xp=B.me.map(u=>{const c=u.c,from=c.lv;let g=Math.round((win?12+6*B.lvl:4+2*B.lvl)*(u.alive?1:.5)*(B.dest.hunt?HDIFF[B.dest.hd||0].xpm:1));const gain=g;
   if(c.lv>=MAXLV)g=0;c.xp+=g;while(c.lv<MAXLV&&c.xp>=need(c.lv)){c.xp-=need(c.lv);c.lv++}if(c.lv>=MAXLV)c.xp=0;
   const old={hp:c.hp,atk:c.atk,def:c.def};refresh(c);if(c.lv>from)note(u,'レベルアップ！','#7dff72');
