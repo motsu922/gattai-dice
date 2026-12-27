@@ -449,6 +449,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 .bt .u .shb img,.bt .u .eqd img{width:12px!important;height:12px!important;max-width:none!important;scale:none!important;animation:none!important;background:none!important;border:0!important;box-shadow:none!important;filter:none!important}
 .bt .u .shb{top:18px;right:2px;font-size:11px;padding:1px 3px;border-width:1px;background:#0a1a58cc}
 .bt .u .eqd{top:36px}
+.wkt{margin-left:4px;font-size:10px;padding:0 3px;background:#3a2a4a;color:#d9b3ff;border:1px solid #6b2d8f;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -510,7 +511,8 @@ const EFF={
 const COSTS={none:{l:'代償なし',m:1,w:50},hp:{l:'HPを1割けずる',m:1.35,w:17},rest:{l:'次のターン休み',m:1.6,w:16},guard:{l:'守りが下がる',m:1.25,w:17}};
 const NOUN={atk:{single:'ストライク',all:'ウェーブ',rand2:'ラッシュ'},poison:{single:'どくばり',all:'どくぎり',rand2:'どくのつぶて'},heal:{self:'いやし',team:'いのりの雨'},shield:{self:'かたいから',team:'まもりの輪'},buff:{self:'ためる',team:'ときのこえ'},drain:{single:'かみつき',all:'すいこみ',rand2:'ちすい'},stun:{single:'でんげき',rand2:'しびれごな'},brk:{single:'くだき',all:'じしん'},weak:{single:'にらみ',all:'おたけび'},exe:{single:'とどめばり',rand2:'かりとり'},dice:{single:'サイコロだま',all:'サイコロのあらし'},ctr:{self:'かまえ',team:'じんけい'},regen:{self:'ねむり草',team:'めぐみの雨'},rev:{team:'よみがえり'},fix:{single:'さいのめあやつり'},fix6:{single:'さいのめあやつり'}};
 const wpick=o=>{let s=0;for(const k in o)s+=o[k];let x=rnd()*s;for(const k in o){x-=o[k];if(x<0)return k}return Object.keys(o)[0]};
-const pw=s=>CONDS[s.c].p*COSTS[s.k].m;
+// wk は抽出キットで抜き出した技の弱まり（1回で0.8倍・仮）。効果量と強さの点数の両方にかかる
+const pw=s=>CONDS[s.c].p*COSTS[s.k].m*(s.wk||1);
 // 技名：条件の語＋効果の語の二語。範囲と代償は名前の横の小さな印で見せる
 const W1={even:'イーブン',odd:'オッド',low:'ロー',one:'ワン',six:'シックス',seq:'チェイン',seven:'ラッキー',zoro:'ツイン',hi:'ハイ',twelve:'マックス',pin:'ピンゾロ'};
 const W2={atk:'ブレイズ',poison:'ヴェノム',heal:'ヒール',shield:'ガード',buff:'ブースト',drain:'ドレイン',stun:'ボルト',brk:'ブレイク',weak:'ダウン',exe:'スレイ',dice:'ダイス',ctr:'カウンター',regen:'リジェネ',rev:'リバイブ',fix:'ワンロック',fix6:'シックスロック'};
@@ -519,7 +521,7 @@ const skName=s=>s.nm||W1[s.c]+W2[s.e];
 const RV={single:1,self:1,rand2:1.2,all:1.5,team:1.4};
 const EV={atk:1,poison:1,heal:.9,shield:.9,buff:1,drain:1.1,stun:1.25,brk:1.1,weak:1.1,exe:1.15,dice:1.05,ctr:1.05,regen:1,rev:1.3,fix:1.3,fix6:1.3};
 const KV={none:1,hp:.8,rest:.65,guard:.8};
-const skScore=s=>Math.sqrt(CONDS[s.c].p)*(RV[s.r]||1)*(EV[s.e]||1)*COSTS[s.k].m*(KV[s.k]||1);
+const skScore=s=>Math.sqrt(CONDS[s.c].p)*(RV[s.r]||1)*(EV[s.e]||1)*COSTS[s.k].m*(KV[s.k]||1)*(s.wk||1);
 const isS=s=>skScore(s)>=2.4;
 const esc=t=>String(t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const RIC={all:'全',rand2:'×2',team:'味全',self:'自'},KIC={hp:'滴',rest:'Zz',guard:'守↓'};
@@ -752,7 +754,7 @@ const TCOL=['','#ffffff','#a8c8a0','#63c74d','#3f9cff','#b07cff','#ff7ac8','#ff9
 const skTier=s=>{const v=skScore(s);let t=1;for(const b of TIERB)if(v>=b)t++;return t};
 function skillHTML(s,o){
  const ph=(p,t)=>`<span class="ph${QR[p]?' q'+QR[p][s[p]]:''}${o?' o'+o[p]:''}">${t}</span>`;
- return `<div class="sk${isS(s)?' srank':''}"><div class="skh"><span>${isS(s)?'<span class="srk">S</span>':''}<span class="skn t${skTier(s)}">${esc(skName(s))}</span>${skIcons(s)}</span><span class="sm"><span class="mu">${CONDS[s.c].n}/36・</span><span class="pwr q${QR.c[s.c]}">威力${pw(s).toFixed(1)}</span></span></div><div class="skt">${ph('c',SC[s.c])}、${ph('r',SR[s.r])}${ph('e',SE[s.e])}。${ph('k',SKT[s.k])}。</div></div>`;
+ return `<div class="sk${isS(s)?' srank':''}"><div class="skh"><span>${isS(s)?'<span class="srk">S</span>':''}<span class="skn t${skTier(s)}">${esc(skName(s))}</span>${skIcons(s)}${s.wk?`<span class="wkt">抽出×${(+s.wk).toFixed(2).replace(/0$/,'')}</span>`:''}</span><span class="sm"><span class="mu">${CONDS[s.c].n}/36・</span><span class="pwr q${QR.c[s.c]}">威力${pw(s).toFixed(1)}</span></span></div><div class="skt">${ph('c',SC[s.c])}、${ph('r',SR[s.r])}${ph('e',SE[s.e])}。${ph('k',SKT[s.k])}。</div></div>`;
 }
 function eqRow(it,foe){
  const cl=ECOND[it.q.k].l(it.q),cond=cl,n=Math.round(ECOND[it.q.k].p(it.q)*36);
@@ -1170,7 +1172,7 @@ function fbMon(m){
  const map=m.g.map.map(r=>Array.isArray(r)&&r.length==5?r.map(v=>Math.max(0,Math.min(6,v|0))):[0,0,0,0,0]);
  const pal=(Array.isArray(m.g.pal)?m.g.pal:[]).slice(0,6).map(v=>Math.max(0,Math.min(15,v|0)));while(pal.length<6)pal.push(pick(BODY));
  const eye={r:Math.max(0,Math.min(8,(m.g.eye&&m.g.eye.r)|0)),c:Math.max(1,Math.min(3,(m.g.eye&&m.g.eye.c)|0))};
- const sk=(Array.isArray(m.sk)?m.sk:[]).slice(0,4).filter(s=>s&&CONDS[s.c]&&RANGES[s.r]&&EFF[s.e]&&COSTS[s.k]&&EFF[s.e].rg.includes(s.r)).map(s=>fixSk({c:s.c,r:s.r,e:s.e,k:s.k,...(s.nm?{nm:fbClean(s.nm).slice(0,10)}:{})}));
+ const sk=(Array.isArray(m.sk)?m.sk:[]).slice(0,4).filter(s=>s&&CONDS[s.c]&&RANGES[s.r]&&EFF[s.e]&&COSTS[s.k]&&EFF[s.e].rg.includes(s.r)).map(s=>fixSk({c:s.c,r:s.r,e:s.e,k:s.k,...(+s.wk>0&&+s.wk<1?{wk:Math.max(.3,+s.wk)}:{}),...(s.nm?{nm:fbClean(s.nm).slice(0,10)}:{})}));
  if(!sk.length)return null;
  return{name:fbClean(m.name).replace(/[^ァ-ヶー]/g,'').slice(0,7)||'ナナシ',t:m.t,rar:Math.max(1,Math.min(5,m.rar|0)),lv:Math.max(1,Math.min(MAXLV,m.lv|0)),gen:Math.max(1,m.gen|0),g:{map,pal,eye},sk};
 }
@@ -1195,7 +1197,7 @@ function fbSaveSoon(){if(!FB.on)return;clearTimeout(fbT);fbT=setTimeout(()=>{con
 // 自分の星を公開：星の名前・系統・出撃メンバー3体（先頭が相棒）・飾り
 function fbPushPlanet(){
  if(!FB.on||!S.home||!S.roster.length)return;
- const team=S.roster.filter(c=>c.out).slice(0,3).map(c=>({name:c.name,t:c.t,rar:c.rar,lv:c.lv,gen:c.gen||1,g:{map:c.g.map,pal:c.g.pal,eye:c.g.eye},sk:c.sk.map(s=>({c:s.c,r:s.r,e:s.e,k:s.k,...(s.nm?{nm:s.nm}:{})}))}));
+ const team=S.roster.filter(c=>c.out).slice(0,3).map(c=>({name:c.name,t:c.t,rar:c.rar,lv:c.lv,gen:c.gen||1,g:{map:c.g.map,pal:c.g.pal,eye:c.g.eye},sk:c.sk.map(s=>({c:s.c,r:s.r,e:s.e,k:s.k,...(s.wk?{wk:s.wk}:{}),...(s.nm?{nm:s.nm}:{})}))}));
  const ref=FB.db.collection('planets').doc(FB.uid);
  // 星の人気 = いいね×3 + 訪問 + 強さ（いちばん強い仲間の戦闘力100ごとに1点）。いいねと訪問の数は自分では変えられない
  ref.get().then(x=>{const o=x.exists?x.data():{},rf=rankFields();ref.set({name:String(S.home.name).slice(0,20),t:S.home.t,seed:S.home.seed|0,stage:S.stage|0,team:JSON.stringify(team),deco:((S.deco&&S.deco.slots)||[]).slice(0,5).map(k=>k||''),...rf,pop:Math.max(0,o.lc|0)*3+Math.max(0,o.vc|0)+(rf.ps||0),at:Date.now()},{merge:true})}).catch(()=>{});
@@ -1210,7 +1212,7 @@ const monPw=c=>Math.round(c.hp/4+c.atk*2+c.def*2+(c.spd||0)+c.sk.reduce((a,s)=>a
 const bestMon=()=>S.roster.reduce((b,c)=>!b||monPw(c)>monPw(b)?c:b,null);
 function planetScore(){const sl=((S.deco&&S.deco.slots)||[]).filter(k=>k&&DECO[k]);const kinds=new Set(S.roster.map(c=>c.t)).size;
  return sl.reduce((a,k)=>a+DECO[k].p*10,0)+new Set(sl).size*15+kinds*20}
-function rankFields(){const b=bestMon();if(!b)return{};return{pw:Math.min(999999,monPw(b)),ps:Math.min(9999,Math.round(monPw(b)/100)),best:JSON.stringify({name:b.name,t:b.t,rar:b.rar,lv:b.lv,gen:b.gen||1,g:{map:b.g.map,pal:b.g.pal,eye:b.g.eye},sk:b.sk.map(s=>({c:s.c,r:s.r,e:s.e,k:s.k}))})}}
+function rankFields(){const b=bestMon();if(!b)return{};return{pw:Math.min(999999,monPw(b)),ps:Math.min(9999,Math.round(monPw(b)/100)),best:JSON.stringify({name:b.name,t:b.t,rar:b.rar,lv:b.lv,gen:b.gen||1,g:{map:b.g.map,pal:b.g.pal,eye:b.g.eye},sk:b.sk.map(s=>({c:s.c,r:s.r,e:s.e,k:s.k,...(s.wk?{wk:s.wk}:{})}))})}}
 // 隊列を決める：出撃メンバーを前衛・中衛・後衛に。同じ列に何体いてもよい
 function formSheet(back){
  const d=overlay(`<div class="top"><h2>隊列</h2><button class="btn" id="fmx" style="min-height:40px;padding:2px 14px">閉じる</button></div>
@@ -1461,11 +1463,11 @@ let discU={};
 function discIcon(k){if(discU[k])return discU[k];const rows=['..####..','.#CCCC#.','#CCWWCC#','#CW##WC#','#CW##WC#','#CCWWCC#','.#CCCC#.','..####..'];const cv=document.createElement('canvas');cv.width=cv.height=10;const x=cv.getContext('2d');rows.forEach((row,y)=>[...row].forEach((ch,xx)=>{if(ch=='.')return;x.fillStyle=ch=='#'?'#1b1b2f':ch=='W'?'#ffffff':k?'#feae34':'#b55088';x.fillRect(xx+1,y+1,1,1)}));return discU[k]=cv.toDataURL()}
 function extractSheet(c){
  if(c.sk.length<2||(S.ext||0)<1){sheet(c);return}
- const d=overlay(`<h2>技を抜き出す</h2><p class="sm mu">抜き出した技は「技メモリー」になり、この子からは消えます。抽出キットを1個使います（残り${S.ext}個）。</p><div class="list">${c.sk.map((s,i)=>`<button class="pk" data-x="${i}">${skillHTML(s)}</button>`).join('')}</div><button class="btn" id="exc">やめる</button>`);
+ const d=overlay(`<h2>技を抜き出す</h2><p class="sm mu">抜き出した技は「技メモリー」になり、この子からは消えます。抜き出すと技の力は0.8倍に弱まります。抽出キットを1個使います（残り${S.ext}個）。</p><div class="list">${c.sk.map((s,i)=>`<button class="pk" data-x="${i}">${skillHTML(s)}</button>`).join('')}</div><button class="btn" id="exc">やめる</button>`);
  d.querySelector('#exc').onclick=()=>{d.remove();sheet(c)};
  d.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const i=+b.dataset.x,s=c.sk[i];d.remove();
-  confirmBox(`「${esc(skName(s))}」を抜き出しますか？${esc(c.name)}からはこの技が消えます。`,'抜き出す',()=>{if(c.sk.length<2||(S.ext||0)<1)return;c.sk.splice(i,1);S.ext--;S.skd=S.skd||[];S.skd.push({id:nid(),s:{...s},from:c.name});save();
-   const r=overlay(`<h2>技メモリーに保存した</h2>${skillHTML(s)}<p class="sm mu">ほかの子の詳しい画面の「技メモリーを使う」から覚えさせられます。</p><button class="btn pri" id="exok">閉じる</button>`);r.querySelector('#exok').onclick=()=>{r.remove();hub()}})});
+  confirmBox(`「${esc(skName(s))}」を抜き出しますか？${esc(c.name)}からはこの技が消え、技メモリーでは力が0.8倍に弱まります（威力${pw(s).toFixed(1)}→${(pw(s)*.8).toFixed(1)}）。`,'抜き出す',()=>{if(c.sk.length<2||(S.ext||0)<1)return;const ws={...s,wk:+((s.wk||1)*.8).toFixed(3)};c.sk.splice(i,1);S.ext--;S.skd=S.skd||[];S.skd.push({id:nid(),s:ws,from:c.name});save();
+   const r=overlay(`<h2>技メモリーに保存した</h2>${skillHTML(ws)}<p style="color:var(--yel)">抜き出したので、技の力が0.8倍に弱まりました（威力${pw(s).toFixed(1)}→${pw(ws).toFixed(1)}・エフェクトLv${skTier(s)}→Lv${skTier(ws)}）。</p><p class="sm mu">ほかの子の詳しい画面の「技メモリーを使う」から覚えさせられます。</p><button class="btn pri" id="exok">閉じる</button>`);r.querySelector('#exok').onclick=()=>{r.remove();hub()}})});
 }
 function discSheet(c){
  const L=S.skd||[];if(!L.length){sheet(c);return}
@@ -1474,7 +1476,7 @@ function discSheet(c){
  d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const k=+b.dataset.d,x=L[k];d.remove();
   const learn=j=>{const s=fixSk({...x.s});if(j==null)c.sk.push(s);else c.sk[j]=s;S.skd.splice(S.skd.indexOf(x),1);save();
    const r=overlay(`<h2>${esc(c.name)}が技を覚えた！</h2>${skillHTML(s)}<button class="btn pri" id="dsok">閉じる</button>`);r.querySelector('#dsok').onclick=()=>{r.remove();hub()}};
-  if(c.sk.length<4){confirmBox(`「${esc(skName(x.s))}」を${esc(c.name)}に覚えさせますか？技メモリーはなくなります。`,'覚えさせる',()=>learn(null));return}
+  if(c.sk.length<4){confirmBox(`「${esc(skName(x.s))}」（抽出で弱まった後：威力${pw(x.s).toFixed(1)}・エフェクトLv${skTier(x.s)}）を${esc(c.name)}に覚えさせますか？技メモリーはなくなります。`,'覚えさせる',()=>learn(null));return}
   const e=overlay(`<h2>入れ替える技を選ぶ</h2><p class="sm mu">選んだ技は消えて、「${esc(skName(x.s))}」と入れ替わります。</p><div class="list">${c.sk.map((s,i)=>`<button class="pk" data-r="${i}">${skillHTML(s)}</button>`).join('')}</div><button class="btn" id="rpc">やめる</button>`);
   e.querySelector('#rpc').onclick=()=>{e.remove();sheet(c)};
   e.querySelectorAll('[data-r]').forEach(bb=>bb.onclick=()=>{const j=+bb.dataset.r;e.remove();confirmBox(`「${esc(skName(c.sk[j]))}」は消えて、「${esc(skName(x.s))}」と入れ替わります。よろしいですか？`,'入れ替える',()=>learn(j))})});
