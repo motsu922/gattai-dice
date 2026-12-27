@@ -687,7 +687,7 @@ function fuse(A,B,picks,upF){
  const ix=rnd(),inh=ix<.05?3:ix<.40?2:1;
  const n=Math.max(A.sk.length,B.sk.length),slots=picks?[]:[...Array(n).keys()].sort(()=>rnd()-.5).slice(0,Math.min(inh,n)).sort((a,b)=>a-b);
  const sk=[],org=[];
- // 自分で選んだ技は、親の技をそのまま受け継ぐ。そのあと30%でもう片方の親のパーツを1か所取り込み（同じか強くなる場合だけ）、20%で突然変異する（数値は仮）
+ // 自分で選んだ技は、親の技をそのまま受け継ぐ。そのあと1回の抽選で、取り込み・突然変異・先祖返りのどれか1つが起こることがある（数値は仮）
  if(picks)picks.forEach(p=>{sk.push({...p.s});org.push({c:p.from,r:p.from,e:p.from,k:p.from})});
  for(const i of slots){
   const sa=A.sk[i],sb=B.sk[i];
@@ -701,23 +701,24 @@ function fuse(A,B,picks,upF){
  }
  const t0=sk.map(skTier);
  // 取り込み：30%で、受け継いだ技1つのパーツ1か所が、その技をくれた親とは反対の親の技のパーツに置き換わる
- let absorb=null,xa=null;
+ // 取り込み・突然変異・先祖返りは1回の抽選でどれか1つだけ（取り込み30%・突然変異20%・先祖返り5%・なし45%。数値は仮）
+ const xr=rnd(),hitK=xr<.3?'ab':xr<.5?'mu':xr<.55?'at':'';
+ let absorb=null,abEl=false;
  {const cand=sk.map((_,i)=>i).filter(i=>org[i].c=='A'||org[i].c=='B');
-  xa=cand.length?rnd():null;
-  if(cand.length&&xa<.3){const i=pick(cand),fromA=org[i].c=='A',O=fromA?B:A,src=O.sk.length?pick(O.sk):null;
+  abEl=cand.length>0;
+  if(cand.length&&hitK=='ab'){const i=pick(cand),fromA=org[i].c=='A',O=fromA?B:A,src=O.sk.length?pick(O.sk):null;
    // 取り込むのは、技の強さの点数（Sランクの判定と同じ skScore）が元と同じか上がるパーツだけ。なければ取り込みは起きない
    if(src){const s0=sk[i],trial=p=>{const t={...s0,[p]:src[p]};if(p=='e'&&!EFF[t.e].rg.includes(t.r))t.r=EFF[t.e].rg.includes(src.r)?src.r:EFF[t.e].rg[0];return fixSk(t)},
     ps=['c','r','e','k'].filter(p=>src[p]!==s0[p]&&(p!='r'||EFF[s0.e].rg.includes(src.r))&&skScore(trial(p))>=skScore(s0)-1e-9);
     if(ps.length){const p=pick(ps),t=trial(p);if(t.r!==s0.r)org[i].r=t.r==src.r?(fromA?'B':'A'):'M';Object.assign(s0,{c:t.c,r:t.r,e:t.e,k:t.k});org[i][p]=fromA?'B':'A';
      if(p=='c'||p=='e')delete s0.nm;absorb={i,p,from:O.name}}}}}
  let mut=null;
- const xm=rnd();
- if(xm<.2){const i=ri(0,sk.length-1),p=pick(['c','r','e','k']);randPart(sk[i],p);if(p=='c'||p=='e')delete sk[i].nm;org[i][p]='M';if(p=='e'&&org[i].r!=='M')org[i].r=EFF[sk[i].e].rg.includes(sk[i].r)?org[i].r:'M';mut={i,p}}
+ if(hitK=='mu'&&sk.length){const i=ri(0,sk.length-1),p=pick(['c','r','e','k']);randPart(sk[i],p);if(p=='c'||p=='e')delete sk[i].nm;org[i][p]='M';if(p=='e'&&org[i].r!=='M')org[i].r=EFF[sk[i].e].rg.includes(sk[i].r)?org[i].r:'M';mut={i,p}}
  // 先祖返り：5%で、祖父母より前の先祖が持っていた技が1つ戻る（家系の記録がある子だけ）
- let atav=null,xt=null;
+ let atav=null,atEl=false;
  {const anc=[],walk=(t,d)=>{if(!t)return;for(const x of[t.a,t.b]){if(!x)continue;if(x.sk&&x.sk.length)anc.push({x,d});walk(x.tree,d+1)}};walk(A.tree,2);walk(B.tree,2);
-  const elig=anc.length&&sk.length<4;xt=elig?rnd():null;
-  if(elig&&xt<.05){const{x,d}=pick(anc),same=s=>sk.some(k=>k.c==s.c&&k.r==s.r&&k.e==s.e&&k.k==s.k),cand=x.sk.filter(s=>!same(s));if(cand.length){sk.push({...pick(cand)});org.push({c:'M',r:'M',e:'M',k:'M'});atav={i:sk.length-1,from:x.name,d}}}}
+  const elig=anc.length&&sk.length<4;atEl=!!elig;
+  if(elig&&hitK=='at'){const{x,d}=pick(anc),same=s=>sk.some(k=>k.c==s.c&&k.r==s.r&&k.e==s.e&&k.k==s.k),cand=x.sk.filter(s=>!same(s));if(cand.length){sk.push({...pick(cand)});org.push({c:'M',r:'M',e:'M',k:'M'});atav={i:sk.length-1,from:x.name,d}}}}
  // 子のレベルが10以上なら、10ごとに1つ、系統に合った技をすぐ覚える（最大4つ）
  const ct=(rnd()<.5?A:B).t,lv0=1,inhN=sk.length-(atav?1:0);let learnN=0;
  for(let L=10;L<=lv0&&sk.length<4;L+=10){sk.push(randSkill(ct));org.push({c:'M',r:'M',e:'M',k:'M'});learnN++}
@@ -725,7 +726,7 @@ function fuse(A,B,picks,upF){
  sk.forEach(fixSk);
  const c={id:nid(),name,t:ct,rar,b:{hp:st('hp'),atk:st('atk'),def:st('def'),spd:(A.b.spd+B.b.spd)/2*1.08*R(.96,1.06)},lv:1,xp:0,sk,g,gen:Math.max(A.gen,B.gen)+1,par:[A.name,B.name],tree:{a:famSnap(A),b:famSnap(B)},atav:atav?{nm:skName(sk[atav.i]),from:atav.from,d:atav.d}:null,out:A.out||B.out};if(atav)for(const k of['hp','atk','def','spd'])c.b[k]*=1.1;refresh(c);
  const tup=c.sk.map((x,i)=>i<t0.length&&skTier(x)>t0[i]?i:-1).filter(i=>i>=0),tupT=tup.map(i=>[t0[i],skTier(c.sk[i])]);
- return{c,org,up,mut,absorb,palM,A,B,inhN,learnN,atav:c.atav,tup,tupT,rolls:{xa,xm,xt}};
+ return{c,org,up,mut,absorb,palM,A,B,inhN,learnN,atav:c.atav,tup,tupT,rolls:{xr,hitK,abEl,atEl}};
 }
 
 // ---------- 状態 ----------
@@ -1072,7 +1073,7 @@ function confirmBox(msg,yes,fn){const d=overlay(`<p>${msg}</p><div class="row"><
 // ---------- 画面：合体 ----------
 function merge(){
  const ms=tmp.ms||(tmp.ms=[]);
- app.innerHTML=`<h2>合体する2体を選ぶ</h2><details class="sm mu"><summary>合体のしくみ</summary><p>2体はいなくなり、1体の子が生まれます。強さは2体の平均より少し上（レベルは1から）、装備は外れて手元に戻り、技は基本1つだけ受け継ぎ（35%で2つ、5%で3つ）、どの技を残すかは自分で選べて、ときどき突然変異します。足りない分はレベル10ごとに覚えます。★が上がる確率は親の組み合わせで決まります（★1どうし・★2どうし 30%、★2と★3 25%、★3どうし 50%、★3と★4 12.5%、★4どうし 25%、それ以外は上がらない）。</p>${rarLegend()}</details><p class="sm mu">2体をタップ。くわしい能力と技は、選んだあとの画面で見られます。</p>
+ app.innerHTML=`<h2>合体する2体を選ぶ</h2><details class="sm mu"><summary>合体のしくみ</summary><p>2体はいなくなり、1体の子が生まれます。強さは2体の平均より少し上（レベルは1から）、装備は外れて手元に戻り、技は基本1つだけ受け継ぎ（35%で2つ、5%で3つ）、どの技を残すかは自分で選べます。そのあと抽選で、取り込み30%・突然変異20%・先祖返り5%のどれか1つが起こることがあります。足りない分はレベル10ごとに覚えます。★が上がる確率は親の組み合わせで決まります（★1どうし・★2どうし 30%、★2と★3 25%、★3どうし 50%、★3と★4 12.5%、★4どうし 25%、それ以外は上がらない）。</p>${rarLegend()}</details><p class="sm mu">2体をタップ。くわしい能力と技は、選んだあとの画面で見られます。</p>
  <div class="list mini">${S.roster.map(c=>{const i=ms.indexOf(c.id);return card(c,{tap:1,cls:i>=0?'sel':'',badge:i==0?'<span class="badge a">親A</span>':i==1?'<span class="badge b">親B</span>':''})}).join('')}</div>
  <div class="row bar"><button class="btn pri" id="fz" ${ms.length==2?'':'disabled'}>この2体を合体</button><button class="btn" id="bk">もどる</button></div>`;
  app.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const id=b.dataset.id,i=ms.indexOf(id);if(i>=0)ms.splice(i,1);else if(ms.length<2)ms.push(id);else{ms[1]=id}merge()});
@@ -1083,7 +1084,7 @@ function merge(){
 function skillPickSheet(A,B,n){
  const all=[...A.sk.map(s=>({s,from:'A'})),...B.sk.map(s=>({s,from:'B'}))];n=Math.min(n,all.length);
  const sel=[];
- const d=overlay(`<h2>残す技を選ぶ</h2><p>今回は<b style="color:var(--yel);font-weight:400">${n}つ</b>受け継げます。残したい技を${n}つタップしてください。</p><p class="sm mu">受け継げる数は基本1つ、35%で2つ、5%で3つです。選んだ技はそのまま子に入ります。そのあと30%で、もう片方の親の技から、同じか強くなるパーツを1か所取り込み、20%でパーツが突然変異します。足りない分はレベル10ごとに覚えます。</p>
+ const d=overlay(`<h2>残す技を選ぶ</h2><p>今回は<b style="color:var(--yel);font-weight:400">${n}つ</b>受け継げます。残したい技を${n}つタップしてください。</p><p class="sm mu">受け継げる数は基本1つ、35%で2つ、5%で3つです。選んだ技はそのまま子に入ります。そのあと抽選で、もう片方の親から強くなるパーツを取り込む（30%）、パーツが突然変異する（20%）、先祖の技が戻る（5%）のどれか1つが起こることがあります。足りない分はレベル10ごとに覚えます。</p>
  <div class="list">${all.map((x,i)=>`<button class="pk" data-k="${i}"><span class="badge ${x.from=='A'?'a':'b'}" style="margin:0 0 4px">親${x.from} ${x.from=='A'?A.name:B.name}</span>${skillHTML(x.s)}</button>`).join('')}</div>
  <div class="row"><button class="btn pri" id="pkok" disabled>この技で合体</button><button class="btn" id="pkc">やめる</button></div>`);
  const upd=()=>{d.querySelectorAll('.pk').forEach(b=>b.classList.toggle('sel',sel.includes(+b.dataset.k)));const ok=d.querySelector('#pkok');ok.disabled=sel.length!==n;ok.textContent=sel.length===n?'この技で合体':`あと${n-sel.length}つ選ぶ`};
@@ -1125,11 +1126,13 @@ async function doFuse(){
  save();
  await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:1500));
  f.remove();
- // 取り込み・突然変異・先祖返りの抽選を、確率つきのルーレットで順に見せる（結果はもう決まっている。見せ方だけ）
+ // 取り込み・突然変異・先祖返りを1つのルーレットで見せる（結果はもう決まっている。見せ方だけ）。先祖返りの対象外なら、その枠は「なし」
  {const PN={c:'発動条件',r:'範囲',e:'効果',k:'代償'},R0=res.rolls||{},nm=i=>esc(skName(res.c.sk[i]));
-  if(R0.xa!=null)await roulette('取り込み','もう片方の親の技から、同じか強くなるパーツを1か所取り込む：30%',[{l:'取り込み',p:.3,col:'#2ce8f5'},{l:'なし',p:.7,col:'#8b9bb4'}],R0.xa,res.absorb?`「${nm(res.absorb.i)}」が${esc(res.absorb.from)}の${PN[res.absorb.p]}を取り込んだ！`:R0.xa<.3?'当たり！でも強くなるパーツがなかった':'はずれ');
-  if(R0.xm!=null)await roulette('突然変異','技のどれか1つのパーツが1か所ランダムに変わる：20%',[{l:'突然変異',p:.2,col:'#ff4df0'},{l:'なし',p:.8,col:'#8b9bb4'}],R0.xm,res.mut?`「${nm(res.mut.i)}」の${PN[res.mut.p]}が変異した！`:'はずれ');
-  if(R0.xt!=null)await roulette('先祖返り','祖父母より前の先祖の技が1つ戻る：5%',[{l:'先祖返り',p:.05,col:'#fee761'},{l:'なし',p:.95,col:'#8b9bb4'}],R0.xt,res.atav?`先祖返り！${esc(res.atav.from)}の「${esc(res.atav.nm)}」が戻った！`:R0.xt<.05?'当たり！でも戻せる技がなかった':'はずれ');}
+  if(R0.xr!=null){const segs=[{l:'取り込み',p:.3,col:'#2ce8f5'},{l:'突然変異',p:.2,col:'#ff4df0'}];if(R0.atEl)segs.push({l:'先祖返り',p:.05,col:'#fee761'},{l:'なし',p:.45,col:'#8b9bb4'});else segs.push({l:'なし',p:.5,col:'#8b9bb4'});
+   const msg=R0.hitK=='ab'?(res.absorb?`取り込み！「${nm(res.absorb.i)}」が${esc(res.absorb.from)}の${PN[res.absorb.p]}を取り込んだ`:'取り込み！でも強くなるパーツがなかった')
+    :R0.hitK=='mu'?(res.mut?`突然変異！「${nm(res.mut.i)}」の${PN[res.mut.p]}が変わった`:'突然変異！でも変わる技がなかった')
+    :R0.hitK=='at'&&R0.atEl?(res.atav?`先祖返り！${esc(res.atav.from)}の「${esc(res.atav.nm)}」が戻った`:'先祖返り！でも戻せる技がなかった'):'なし';
+   await roulette('合体の抽選',R0.atEl?'取り込み30%・突然変異20%・先祖返り5%・なし45%（どれか1つ）':'取り込み30%・突然変異20%・なし50%（先祖返りは技が4つのため対象外）',segs,R0.xr,msg)}}
  const c=res.c,cmp=k=>`${{hp:'HP',atk:'攻',def:'守',spd:'速'}[k]} ${c[k]}（A ${A[k]} / B ${B[k]}）`;
  const notes=[`Lv 1で生まれた`,`親から技を${res.inhN}つ受け継いだ`];if(res.learnN)notes.push(`Lv ${c.lv}なので、新しい技を${res.learnN}つ覚えた`);if(res.up)notes.push(`★が上がって${colorCount(c)}色になった！`);(res.tup||[]).forEach((i,k)=>{const t=(res.tupT||[])[k]||[];notes.push(`エフェクトLv UP！「${esc(skName(c.sk[i]))}」Lv${t[0]}→Lv${t[1]}`)});if(res.absorb)notes.push(`技「${esc(skName(c.sk[res.absorb.i]))}」が${esc(res.absorb.from)}の${{c:'発動条件',r:'範囲',e:'効果',k:'代償'}[res.absorb.p]}を取り込んだ！`);if(res.mut)notes.push(`技「${esc(skName(c.sk[res.mut.i]))}」のパーツが突然変異した！`);if(res.atav)notes.push(`先祖返り：「${esc(res.atav.nm)}」（${REL(res.atav.d)}の${esc(res.atav.from)}から）・先祖の力でHP・攻・守・速が1割アップ！`);if(res.palM)notes.push('色がひとつ変異した');if(freed.length)notes.push(`親の装備（${freed.map(itemName).join('・')}）は外れて手元に戻った`);
  app.innerHTML=`<h2>${c.name}が生まれた！</h2>${notes.map(n=>`<p style="color:var(--yel)">${n}</p>`).join('')}
