@@ -903,10 +903,8 @@ function shop(){
  <button class="sht" id="frc" aria-label="メモリーチップをかけら20個で交換" ${fr>=20?'':'disabled'}><img class="spr" src="${chipIcon()}" alt=""><span class="shn">チップ<small>所持 ${S.chips||0}枚</small></span><span class="shp">${fi}20</span></button>
  ${['s','b'].map(k=>`<button class="sht" id="xb${k}" aria-label="${XPI[k].l}をかけら${XPI[k].cost}個で交換" ${fr>=XPI[k].cost?'':'disabled'}><img class="spr" src="${xpIcon(k)}" alt=""><span class="shn">経験値${k=='s'?'小':'大'}<small>+${XPI[k].xp}・所持 ${xpiN(k)}</small></span><span class="shp">${fi}${XPI[k].cost}</span></button>`).join('')}
  ${Object.keys(DECO).map(k=>{const own=deco().own.includes(k),p=DECO[k].p;return`<button class="sht" id="dc_${k}" aria-label="星の飾り「${DECO[k].l}」をかけら${p}個で交換" ${own||fr<p?'disabled':''}><img class="spr${DECO[k].lux?' lux':''}" src="${decoIcon(k)}" alt=""><span class="shn">${DECO[k].l}<small>${own?'持っている':DECO[k].lux?'豪華な飾り':'星の飾り'}</small></span><span class="shp">${fi}${p}</span></button>`}).join('')}</div><p class="sm mu">経験値パーツは、自分の星で仲間をタップして使います。星の飾りは「星を飾る」で置けます。</p>
- <button class="btn sm" id="tfr" style="min-height:44px;border-style:dashed;border-color:var(--mu);background:transparent;color:var(--mu)">テスト用：かけら+1000</button>
  <div class="row"><button class="btn" id="bk">自分の星へ</button></div>`;
  $('bk').onclick=()=>go('hub');
- $('tfr').onclick=()=>{S.frag=(S.frag||0)+1000;save();shop()};
  Object.keys(DECO).forEach(k=>{const b=$('dc_'+k);if(b)b.onclick=()=>{const D=deco();if(D.own.includes(k)||(S.frag||0)<DECO[k].p)return;S.frag-=DECO[k].p;D.own.push(k);save();shop()}});
  ['s','b'].forEach(k=>{$('xb'+k).onclick=()=>{if((S.frag||0)<XPI[k].cost)return;S.frag-=XPI[k].cost;S.xpi=S.xpi||{};S.xpi[k]=(S.xpi[k]||0)+1;save();shop()}});
  $('frc').onclick=()=>{if((S.frag||0)<20)return;S.frag-=20;S.chips=(S.chips||0)+1;save();shop()};
