@@ -691,6 +691,16 @@ I18N.push(
  ['開けない場合は、Safariなどのブラウザでお試しください。','If the game does not open, try Safari or another browser.','若无法打开，请尝试使用 Safari 等浏览器。','게임이 열리지 않으면 Safari 등 다른 브라우저에서 시도해 주세요.'],
  ['ブラウザを変えると、セーブが表示されない場合があります。','Your save may be unavailable in another browser.','更换浏览器后可能无法看到原存档。','브라우저를 바꾸면 저장한 게임이 보이지 않을 수 있습니다.']
 );
+I18N.push(
+ ['出目トラップ','Dice Trap','点数陷阱','주사위 함정'],
+ ['トラップ','Trap','陷阱','함정'],
+ ['罠','T','陷','덫'],
+ ['罠を設置','Trap set','已设陷阱','함정 설치'],
+ ['出目トラップ発動！','Dice Trap triggered!','点数陷阱触发！','주사위 함정 발동!'],
+ ['に出目トラップを仕掛ける。次のターンに1か6が出ると威力2倍の攻撃が1回命中（重複なし）',' gets a Dice Trap. Roll a 1 or 6 next turn to hit once at double power. Does not stack','被设下点数陷阱。下回合若掷出1或6，造成一次双倍威力的攻击（不可叠加）','에게 주사위 함정을 설치한다. 다음 턴에 1이나 6이 나오면 위력 2배로 한 번 공격한다 (중첩 불가)'],
+ ['次のターンに1か6が出ると大ダメージ','Heavy damage if either die shows 1 or 6 next turn','下回合任一骰子掷出1或6时受到重创','다음 턴에 1이나 6이 나오면 큰 피해를 받는다'],
+ ['ゾロ目・カウンター・出目トラップの技が多い','Often has doubles, counters and Dice Traps','常见对子、反击和点数陷阱技能','같은 눈, 반격, 주사위 함정 기술이 많다']
+);
 let I18M=null,I18R=null;
 function i18nPrep(){const li={en:1,zh:2,ko:3}[LANG];I18M=new Map();I18N.forEach(r=>{if(r[li]!=null)I18M.set(r[0],r[li])});
  const ks=[...I18M.keys()].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));I18R=new RegExp(ks.join('|'),'g')}
@@ -771,6 +781,7 @@ const EFF={
  atk:{l:'こうげき',rg:['single','all','rand2'],w:28},
  fix:{l:'出目あやつり（1）',rg:['single'],w:4},
  fix6:{l:'出目あやつり（6）',rg:['single'],w:4},
+ trap:{l:'出目トラップ',rg:['single'],w:4},
  poison:{l:'どく',rg:['single','all','rand2'],w:9},
  heal:{l:'かいふく',rg:['self','team'],w:10},
  shield:{l:'バリア',rg:['self','team'],w:9},
@@ -808,17 +819,17 @@ const EFF={
 };
 const rbHas=e=>!!(B&&B.me&&B.me.some(u=>u.c.sk.some(s=>s.e==e)));
 const COSTS={none:{l:'代償なし',m:1,w:50},hp:{l:'HPを1割けずる',m:1.35,w:17},rest:{l:'次のターン休み',m:1.6,w:16},guard:{l:'守りが下がる',m:1.25,w:17}};
-const NOUN={atk:{single:'ストライク',all:'ウェーブ',rand2:'ラッシュ'},poison:{single:'どくばり',all:'どくぎり',rand2:'どくのつぶて'},heal:{self:'いやし',team:'いのりの雨'},shield:{self:'かたいから',team:'まもりの輪'},buff:{self:'ためる',team:'ときのこえ'},drain:{single:'かみつき',all:'すいこみ',rand2:'ちすい'},stun:{single:'でんげき',rand2:'しびれごな'},brk:{single:'くだき',all:'じしん'},weak:{single:'にらみ',all:'おたけび'},exe:{single:'とどめばり',rand2:'かりとり'},dice:{single:'サイコロだま',all:'サイコロのあらし'},ctr:{self:'かまえ',team:'じんけい'},regen:{self:'ねむり草',team:'めぐみの雨'},rev:{team:'よみがえり'},fix:{single:'さいのめあやつり'},fix6:{single:'さいのめあやつり'},multi:{single:'れんぞくパンチ'},taunt:{self:'ちょうはつ'},sleep:{single:'こもりうた',rand2:'ねむりごな'},conf:{single:'まどわし',all:'ゆらめき'},slow:{single:'ねばねば',all:'どろあめ'},cure:{self:'みそぎ',team:'きよめの風'},pierce:{single:'つらぬき',rand2:'みだれづき'},vpsn:{single:'どくえぐり',all:'どくしぶき'},vstn:{single:'しびれうち',rand2:'らいめい'},vdbf:{single:'よわみうち',all:'おいうち'},nova:{all:'ほしくだき'},phoenix:{self:'ふしちょう',team:'ふしちょうのはね'},halo:{team:'ひかりのかご'},hunter:{single:'ハンター'},learn:{self:'ラーニング'},treasure:{single:'トレジャー'},shard:{single:'コレクター'}};
+const NOUN={atk:{single:'ストライク',all:'ウェーブ',rand2:'ラッシュ'},poison:{single:'どくばり',all:'どくぎり',rand2:'どくのつぶて'},heal:{self:'いやし',team:'いのりの雨'},shield:{self:'かたいから',team:'まもりの輪'},buff:{self:'ためる',team:'ときのこえ'},drain:{single:'かみつき',all:'すいこみ',rand2:'ちすい'},stun:{single:'でんげき',rand2:'しびれごな'},brk:{single:'くだき',all:'じしん'},weak:{single:'にらみ',all:'おたけび'},exe:{single:'とどめばり',rand2:'かりとり'},dice:{single:'サイコロだま',all:'サイコロのあらし'},ctr:{self:'かまえ',team:'じんけい'},regen:{self:'ねむり草',team:'めぐみの雨'},rev:{team:'よみがえり'},fix:{single:'さいのめあやつり'},fix6:{single:'さいのめあやつり'},trap:{single:'出目トラップ'},multi:{single:'れんぞくパンチ'},taunt:{self:'ちょうはつ'},sleep:{single:'こもりうた',rand2:'ねむりごな'},conf:{single:'まどわし',all:'ゆらめき'},slow:{single:'ねばねば',all:'どろあめ'},cure:{self:'みそぎ',team:'きよめの風'},pierce:{single:'つらぬき',rand2:'みだれづき'},vpsn:{single:'どくえぐり',all:'どくしぶき'},vstn:{single:'しびれうち',rand2:'らいめい'},vdbf:{single:'よわみうち',all:'おいうち'},nova:{all:'ほしくだき'},phoenix:{self:'ふしちょう',team:'ふしちょうのはね'},halo:{team:'ひかりのかご'},hunter:{single:'ハンター'},learn:{self:'ラーニング'},treasure:{single:'トレジャー'},shard:{single:'コレクター'}};
 const wpick=o=>{let s=0;for(const k in o)s+=o[k];let x=rnd()*s;for(const k in o){x-=o[k];if(x<0)return k}return Object.keys(o)[0]};
 // wk は抽出キットで抜き出した技の弱まり（1回で0.8倍・仮）。効果量と強さの点数の両方にかかる
 const pw=s=>CONDS[s.c].p*COSTS[s.k].m*(s.wk||1);
 // 技名：条件の語＋効果の語の二語。範囲と代償は名前の横の小さな印で見せる
 const W1={even:'イーブン',odd:'オッド',low:'ロー',one:'ワン',six:'シックス',seq:'チェイン',seven:'ラッキー',zoro:'ツイン',hi:'ハイ',twelve:'マックス',pin:'ピンゾロ'};
-const W2={atk:'ブレイズ',poison:'ヴェノム',heal:'ヒール',shield:'ガード',buff:'ブースト',drain:'ドレイン',stun:'ボルト',brk:'ブレイク',weak:'ダウン',exe:'スレイ',dice:'ダイス',ctr:'カウンター',regen:'リジェネ',rev:'リバイブ',fix:'ワンロック',fix6:'シックスロック',multi:'コンボ',taunt:'タウント',sleep:'スリープ',conf:'カオス',slow:'スロウ',cure:'ピュア',pierce:'ピアス',vpsn:'エグリ',vstn:'ショック',vdbf:'ハント',nova:'ノヴァ',phoenix:'フェニックス',halo:'ヘイロー',hunter:'ハンター',learn:'ラーニング',treasure:'トレジャー',shard:'コレクター'};
+const W2={atk:'ブレイズ',poison:'ヴェノム',heal:'ヒール',shield:'ガード',buff:'ブースト',drain:'ドレイン',stun:'ボルト',brk:'ブレイク',weak:'ダウン',exe:'スレイ',dice:'ダイス',ctr:'カウンター',regen:'リジェネ',rev:'リバイブ',fix:'ワンロック',fix6:'シックスロック',trap:'トラップ',multi:'コンボ',taunt:'タウント',sleep:'スリープ',conf:'カオス',slow:'スロウ',cure:'ピュア',pierce:'ピアス',vpsn:'エグリ',vstn:'ショック',vdbf:'ハント',nova:'ノヴァ',phoenix:'フェニックス',halo:'ヘイロー',hunter:'ハンター',learn:'ラーニング',treasure:'トレジャー',shard:'コレクター'};
 const skName=s=>s.nm||W1[s.c]+W2[s.e];
 // Sランクは「総合点」で決める：期待値（威力×出る確率。出にくい条件は威力が高い分だけ出にくいので、どの条件もほぼ同じ1になる）×範囲×効果×代償（威力が上がる分とマイナスの差し引き）。合計1.56以上がS（仮。12/27に、出にくいだけでSになっていたのを直した）。以前の説明：合計2.4以上がS
 const RV={single:1,self:1,rand2:1.2,all:1.5,team:1.4};
-const EV={atk:1,poison:1,heal:.9,shield:.9,buff:1,drain:1.1,stun:1.25,brk:1.1,weak:1.1,exe:1.15,dice:1.05,ctr:1.05,regen:1,rev:1.3,fix:1.3,fix6:1.3,multi:1.1,taunt:1,sleep:1.25,conf:1.2,slow:1.05,cure:1,pierce:1.1,vpsn:1.15,vstn:1.15,vdbf:1.1,nova:1.6,phoenix:1.5,halo:1.4,hunter:1.5,learn:1.5,treasure:1.5,shard:1.5};
+const EV={atk:1,poison:1,heal:.9,shield:.9,buff:1,drain:1.1,stun:1.25,brk:1.1,weak:1.1,exe:1.15,dice:1.05,ctr:1.05,regen:1,rev:1.3,fix:1.3,fix6:1.3,trap:1.1,multi:1.1,taunt:1,sleep:1.25,conf:1.2,slow:1.05,cure:1,pierce:1.1,vpsn:1.15,vstn:1.15,vdbf:1.1,nova:1.6,phoenix:1.5,halo:1.4,hunter:1.5,learn:1.5,treasure:1.5,shard:1.5};
 const KV={none:1,hp:.8,rest:.65,guard:.8};
 const skScore=s=>(CONDS[s.c].p*CONDS[s.c].n/18)*(RV[s.r]||1)*(EV[s.e]||1)*COSTS[s.k].m*(KV[s.k]||1)*(s.wk||1);
 const isS=s=>skScore(s)>=1.56;
@@ -829,7 +840,7 @@ const TYPES={
  org:{l:'有機',col:'#63c74d',pal:[6,7,5,13,4],cw:{even:4,seq:4,low:3},ew:{poison:20,drain:15,weak:10,vpsn:10,slow:6},hint:'毒と吸いとりの技が多い'},
  fire:{l:'炎',col:'#e43b44',pal:[2,3,4,5,15],cw:{six:4,hi:3,seven:3},ew:{atk:20,buff:12,exe:12,dice:8,multi:10,pierce:8},hint:'攻めととどめの技が多い'},
  water:{l:'水',col:'#0099db',pal:[9,8,10,14,11],cw:{odd:4,one:4,low:3},ew:{heal:15,regen:15,shield:10,rev:8,cure:10,sleep:8},hint:'回復と蘇生の技が多い'},
- ore:{l:'鉱石',col:'#feae34',pal:[14,13,4,10,5],cw:{zoro:5,even:3},ew:{shield:15,ctr:15,brk:12,taunt:10,slow:6},hint:'ゾロ目とカウンターの技が多い'},
+ ore:{l:'鉱石',col:'#feae34',pal:[14,13,4,10,5],cw:{zoro:5,even:3},ew:{shield:15,ctr:15,brk:12,taunt:10,slow:6,trap:10},hint:'ゾロ目・カウンター・出目トラップの技が多い'},
  void:{l:'虚空',col:'#b55088',pal:[11,15,12,10,8],cw:{twelve:3,hi:4,seq:3},ew:{stun:15,dice:15,weak:8,vstn:10,vdbf:6,slow:6},hint:'出にくい大技としびれが多い'}
 };
 const TK=Object.keys(TYPES);
@@ -887,7 +898,7 @@ const ECOND={
 };
 const IR=[null,{l:'ノーマル',b:10,col:'#6f9bff'},{l:'レア',b:15,col:'#b77dff'},{l:'エピック',b:20,col:'#ffd23c'},{l:'レジェンダリー',b:26,col:'#ff4d5a'}];
 // パーツのレア度：1青 2紫 3黄 4赤
-const QR={c:{even:1,odd:1,low:1,one:2,six:2,seq:2,seven:3,zoro:3,hi:4,twelve:4,pin:4},r:{single:1,self:1,rand2:2,all:3,team:3},e:{atk:1,heal:1,shield:1,poison:1,buff:1,drain:2,weak:2,brk:2,regen:2,stun:3,ctr:3,exe:3,dice:3,fix:3,fix6:3,rev:3,multi:2,taunt:2,sleep:3,conf:3,slow:2,cure:2,pierce:2,vpsn:3,vstn:3,vdbf:2,nova:4,phoenix:4,halo:4,hunter:3,learn:3,treasure:3,shard:3}};
+const QR={c:{even:1,odd:1,low:1,one:2,six:2,seq:2,seven:3,zoro:3,hi:4,twelve:4,pin:4},r:{single:1,self:1,rand2:2,all:3,team:3},e:{atk:1,heal:1,shield:1,poison:1,buff:1,drain:2,weak:2,brk:2,regen:2,stun:3,ctr:3,exe:3,dice:3,fix:3,fix6:3,trap:3,rev:3,multi:2,taunt:2,sleep:3,conf:3,slow:2,cure:2,pierce:2,vpsn:3,vstn:3,vdbf:2,nova:4,phoenix:4,halo:4,hunter:3,learn:3,treasure:3,shard:3}};
 const QN=['','青','紫','黄','赤'];
 const rarLegend=()=>`<div class="rlg">パーツのレア度：${[1,2,3,4].map(i=>`<span><i style="background:${IR[i].col}"></i>${QN[i]}</span>`).join('')}<span>（赤が最上級）</span></div>`;
 function genItem(rar,e){
@@ -1058,7 +1069,7 @@ const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'null');return
 const PN={c:'c',r:'r',e:'e',k:'k'};
 const SC={even:'出目の合計が偶数なら',odd:'出目の合計が奇数なら',low:'合計6以下なら',one:'どちらかが1なら',six:'どちらかが6なら',seq:'となりあう数なら',seven:'合計7なら',zoro:'ゾロ目なら',hi:'合計11以上なら',twelve:'合計12なら',pin:'ピンゾロ（1と1）なら'};
 const SR={single:'敵1体',all:'敵全体',rand2:'ランダムな敵（2回）',self:'自分',team:'味方全体'};
-const SE={atk:'を攻撃する',poison:'に毒をあびせる',heal:'のHPを回復する',shield:'にバリアを張る',buff:'の力を上げる',drain:'を攻撃してHPを吸いとる',stun:'を攻撃してしびれさせる',brk:'を攻撃して守りをくだく',weak:'の力をうばう',exe:'にとどめの一撃（弱っていると大ダメージ）',dice:'を出目の合計に応じた力で攻撃する',ctr:'に反撃の構えをつける',regen:'にじわじわ回復をつける',rev:'のたおれた仲間をよみがえらせる',fix:'を攻撃して、次のダイスを1個「1」に固定する',fix6:'を攻撃して、次のダイスを1個「6」に固定する',multi:'を3回つづけて攻撃する',taunt:'に敵の単体攻撃を2ターン引きつける',sleep:'を攻撃して眠らせる（2ターン動けない、攻撃を受けると起きる）',conf:'を混乱させる（2ターン、半分の確率で味方を攻撃）',slow:'を攻撃して速さを下げる（3ターン）',cure:'の毒・しびれ・眠り・混乱・弱体をなおし、少し回復する',pierce:'を守りとバリアを無視して攻撃する',vpsn:'を攻撃する（毒の相手には大ダメージ）',vstn:'を攻撃する（しびれ・眠りの相手には大ダメージ）',vdbf:'を攻撃する（力・守り・速さが下がった相手には大ダメージ）',nova:'を星の力で大きく攻撃し、与えたダメージの2割を回復する',phoenix:'に「一度だけ倒れてもよみがえる」力をつける',halo:'のHPを回復し、バリアを張る',hunter:'を攻撃する（パーティーにいると捕獲の目標が2下がる）',learn:'のHPを少し回復する（パーティーにいると、もらえる経験値が1.5倍）',treasure:'を攻撃する（パーティーにいると、装備・チップ・経験値パーツが出やすい）',shard:'を攻撃する（パーティーにいると、もらえるかけらが1.5倍）'};
+const SE={atk:'を攻撃する',poison:'に毒をあびせる',heal:'のHPを回復する',shield:'にバリアを張る',buff:'の力を上げる',drain:'を攻撃してHPを吸いとる',stun:'を攻撃してしびれさせる',brk:'を攻撃して守りをくだく',weak:'の力をうばう',exe:'にとどめの一撃（弱っていると大ダメージ）',dice:'を出目の合計に応じた力で攻撃する',ctr:'に反撃の構えをつける',regen:'にじわじわ回復をつける',rev:'のたおれた仲間をよみがえらせる',fix:'を攻撃して、次のダイスを1個「1」に固定する',fix6:'を攻撃して、次のダイスを1個「6」に固定する',trap:'に出目トラップを仕掛ける。次のターンに1か6が出ると威力2倍の攻撃が1回命中（重複なし）',multi:'を3回つづけて攻撃する',taunt:'に敵の単体攻撃を2ターン引きつける',sleep:'を攻撃して眠らせる（2ターン動けない、攻撃を受けると起きる）',conf:'を混乱させる（2ターン、半分の確率で味方を攻撃）',slow:'を攻撃して速さを下げる（3ターン）',cure:'の毒・しびれ・眠り・混乱・弱体をなおし、少し回復する',pierce:'を守りとバリアを無視して攻撃する',vpsn:'を攻撃する（毒の相手には大ダメージ）',vstn:'を攻撃する（しびれ・眠りの相手には大ダメージ）',vdbf:'を攻撃する（力・守り・速さが下がった相手には大ダメージ）',nova:'を星の力で大きく攻撃し、与えたダメージの2割を回復する',phoenix:'に「一度だけ倒れてもよみがえる」力をつける',halo:'のHPを回復し、バリアを張る',hunter:'を攻撃する（パーティーにいると捕獲の目標が2下がる）',learn:'のHPを少し回復する（パーティーにいると、もらえる経験値が1.5倍）',treasure:'を攻撃する（パーティーにいると、装備・チップ・経験値パーツが出やすい）',shard:'を攻撃する（パーティーにいると、もらえるかけらが1.5倍）'};
 const SKT={none:'代償なし',hp:'代わりにHPが1割へる',rest:'代わりに次のターンは休み',guard:'代わりに守りが下がる'};
 // 技の強さの段階 1〜10（Sランクと同じ skScore で判定・境目は仮）。8〜10がSランク、10は上位約4%
 const TIERB=[1.01,1.08,1.15,1.24,1.35,1.48,1.56,1.65,1.72];
@@ -1952,7 +1963,7 @@ function lose(){
 // ---------- バトル（同時ターン） ----------
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const dieHTML=n=>[...Array(9)].map((_,i)=>`<b class="${PIPS[n].includes(i)?'on':''}"></b>`).join('');
-function unit(c,side,i){const it=side=='me'?itemOf(c):c.eqItem||null;return{c,side,i,hp:c.hp,max:c.hp,atk:c.atk,def:c.def,spd:c.spd||10,am:1,bt:0,dm:1,gt:0,sh:0,po:null,rest:false,stn:false,ct:null,rg:null,alive:true,it,eqOn:null,doll:it&&it.e=='doll'?it.v:0,dollUsed:false}}
+function unit(c,side,i){const it=side=='me'?itemOf(c):c.eqItem||null;return{c,side,i,hp:c.hp,max:c.hp,atk:c.atk,def:c.def,spd:c.spd||10,am:1,bt:0,dm:1,gt:0,sh:0,po:null,trap:0,rest:false,stn:false,ct:null,rg:null,alive:true,it,eqOn:null,doll:it&&it.e=='doll'?it.v:0,dollUsed:false}}
 let B=null;
 const MAXR=20;
 
@@ -1966,7 +1977,7 @@ let star;
 function burst(c,u){if(!star){star=document.createElement('canvas');star.width=44;star.height=32;const s=star.getContext('2d');for(const[k,ink]of[[1,'#2a0610'],[.88,'#d8301c'],[.7,'#ffc832'],[.42,'#fff4a8']]){s.fillStyle=ink;for(let y=0;y<32;y++)for(let x=0;x<44;x++){const dx=(x+.5-22)/22,dy=(y+.5-16)/16,wave=Math.abs(((Math.atan2(dy,dx)/Math.PI*7+14)%1)*2-1);if(Math.hypot(dx,dy)<k*(.62+.38*wave))s.fillRect(x,y,1,1)}}}c.imageSmoothingEnabled=false;c.drawImage(star,-22*u,-16*u,44*u,32*u)}
 const FX={pops:[],notes:[],fx:[],raf:0,last:0};
 // 攻撃エフェクト：斬撃・飛び道具・着弾の輪・支援のきらめき（ドット）
-const FXC={atk:'#fff4a8',poison:'#d98aff',drain:'#ff5c44',stun:'#fee761',brk:'#feae34',weak:'#c98cff',exe:'#ff4d5a',dice:'#2ce8f5',fix:'#ff4df0',fix6:'#ff4df0',heal:'#7dff72',regen:'#7dff72',rev:'#fff4a8',shield:'#9fe6ff',buff:'#feae34',ctr:'#9fe6ff',multi:'#fff4a8',taunt:'#ff9a3a',sleep:'#8fa8ff',conf:'#ff7ae0',slow:'#7ad1ff',cure:'#bfffe0',pierce:'#ffffff',vpsn:'#d98aff',vstn:'#fee761',vdbf:'#ff8a5c',nova:'#e8f4ff',phoenix:'#ff9a3a',halo:'#fff4a8',hunter:'#9fe870',learn:'#7df0ff',treasure:'#ffd24a',shard:'#b8a6ff'};
+const FXC={atk:'#fff4a8',poison:'#d98aff',drain:'#ff5c44',stun:'#fee761',brk:'#feae34',weak:'#c98cff',exe:'#ff4d5a',dice:'#2ce8f5',fix:'#ff4df0',fix6:'#ff4df0',trap:'#ff72be',heal:'#7dff72',regen:'#7dff72',rev:'#fff4a8',shield:'#9fe6ff',buff:'#feae34',ctr:'#9fe6ff',multi:'#fff4a8',taunt:'#ff9a3a',sleep:'#8fa8ff',conf:'#ff7ae0',slow:'#7ad1ff',cure:'#bfffe0',pierce:'#ffffff',vpsn:'#d98aff',vstn:'#fee761',vdbf:'#ff8a5c',nova:'#e8f4ff',phoenix:'#ff9a3a',halo:'#fff4a8',hunter:'#9fe870',learn:'#7df0ff',treasure:'#ffd24a',shard:'#b8a6ff'};
 function atkFx(type,from,to,col,big){FX.fx.push({type,from,to,col,big,age:0,dur:type=='shot'?.26:type=='spark'?.6:type=='ring'?.32:.3});ensureFX()}
 function drawFx(c,f){
  const t=Math.min(1,f.age/f.dur),b=anchor(f.to),R2=Math.round;c.save();c.fillStyle=f.col;
@@ -2095,6 +2106,7 @@ function setupCap(){
 }
 // 効果アイコン：キャラの絵の上に小さく重ねる。数字は残りターン（盾はバリアの量）。キャラをタップすると説明が見られる
 function stOf(u){const a=[];
+ if(u.trap)a.push(['罠','#a72669','1・6','次のターンに1か6が出ると大ダメージ']);
  if(u.po)a.push(['毒','#b55088',u.po.t,'毒：ターンの終わりにダメージ']);
  if(u.sh)a.push(['盾','#0099db',u.sh,'バリア：この量までダメージを防ぐ']);
  if(u.am>1)a.push(['力','#e8741c','↑','力アップ：与えるダメージが上がる']);
@@ -2213,7 +2225,7 @@ function log(t){const l=$('log');if(!l)return;const d=document.createElement('di
 const alive=a=>a.filter(u=>u.alive);
 // 戦闘中のキャラに重ねる、発動条件の短いバッジ
 // バッジの色は技の性質：攻撃=赤 回復=緑 強化・守り=青 妨害=紫（仮）。Sランクの技には S を付ける
-const CKIND=s=>['heal','regen','rev','cure','halo','learn'].includes(s.e)?'h':['buff','shield','ctr','taunt','phoenix'].includes(s.e)?'b':['poison','stun','weak','fix','fix6','sleep','conf','slow'].includes(s.e)?'d':['atk','exe','brk','dice','drain','multi','pierce','vpsn','vstn','vdbf','nova','hunter','treasure','shard'].includes(s.e)?'a':'o';
+const CKIND=s=>['heal','regen','rev','cure','halo','learn'].includes(s.e)?'h':['buff','shield','ctr','taunt','phoenix'].includes(s.e)?'b':['poison','stun','weak','fix','fix6','trap','sleep','conf','slow'].includes(s.e)?'d':['atk','exe','brk','dice','drain','multi','pierce','vpsn','vstn','vdbf','nova','hunter','treasure','shard'].includes(s.e)?'a':'o';
 const CBG={even:'偶数',odd:'奇数',low:'6以下',one:'1あり',six:'6あり',seq:'連番',seven:'7',zoro:'ゾロ目',hi:'11以上',twelve:'12',pin:'ピンゾロ'};
 // 隊列：0=前衛 1=中衛 2=後衛。単体の技は、いちばん前の列に残っている相手に当たる
 const ROWL=['前衛','中衛','後衛'];
@@ -2230,7 +2242,32 @@ function choose(u,roll,allies){
  }
  return best;
 }
-function hurt(t,d){const a=Math.min(t.sh,d);t.sh-=a;d-=a;t.hp-=d;if(t.slp&&d>0&&!t.slpNew)t.slp=0;if(t.hp<=0){if(t.phx){t.phx=false;t.hp=Math.max(1,Math.round(t.max*.3));setTimeout(()=>{note(t,'ふっかつ！','#ff9a3a');draw(t)},120)}else{t.hp=0;t.alive=false}}return d+a}
+function hurt(t,d){const a=Math.min(t.sh,d);t.sh-=a;d-=a;t.hp-=d;if(t.slp&&d>0&&!t.slpNew)t.slp=0;if(t.hp<=0){if(t.phx){t.phx=false;t.hp=Math.max(1,Math.round(t.max*.3));setTimeout(()=>{note(t,'ふっかつ！','#ff9a3a');draw(t)},120)}else{t.hp=0;t.alive=false;t.trap=0}}return d+a}
+// 通常の攻撃と出目トラップで、守り・身代わり人形・盾の計算を共通にする。
+function guardDamage(tt,raw){
+ let d=Math.max(1,Math.round(raw-tt.def*tt.dm*.5));const q=tt.eqOn;
+ if(q&&q.e=='doll'&&tt.doll>0&&!tt.dollUsed){tt.doll--;tt.dollUsed=true;note(tt,'みがわり！','#fee761');log(`${tt.c.name}の身代わり人形が攻撃を受けた`);return 0}
+ if(q&&q.e=='shield'){d=Math.max(1,Math.round(d*(1-q.v)));note(tt,'ガード','#9fe6ff')}
+ return d;
+}
+// 設置した次のダイスだけを判定。固定・重りの適用後、両陣営の行動前に解決する。
+function resolveTraps(){
+ const match=B.r.me.some(v=>v===1||v===6);
+ let triggered=false;
+ for(const t of [...B.me,...B.foe]){
+  if(!t.trap)continue;
+  const raw=t.trap;t.trap=0;
+  if(match&&t.alive){
+   triggered=true;
+   const d=guardDamage(t,raw);
+   if(d){
+    hurt(t,d);atkFx('ring',t,t,FXC.trap,true);num(t,d,'dmg',true);hitAnim(t);sfx.hit(d/t.max,true);
+   }
+  }
+  draw(t);
+ }
+ return triggered;
+}
 async function act(u,allies,foes,roll){
  if(!u.alive)return;
  const e=el(u);
@@ -2267,7 +2304,7 @@ async function actOne(u,allies,foes,roll,best){
  const a=e.querySelector('.act');a.textContent=name;for(let k=1;k<=10;k++)a.classList.remove('t'+k);if(best)a.classList.add('t'+skTier(s));a.classList.add('on');e.classList.add('go');
  const isFix=s.e=='fix'||s.e=='fix6',ally=(s.r=='self'||s.r=='team')&&!isFix;
  e.style.setProperty('--dy',u.side=='me'?'-1':'1');
- const mv=ally?'mv-sup':['poison','stun','weak','dice','sleep','conf','slow'].includes(s.e)?'mv-cast':s.r=='rand2'?'mv-rush':s.r=='all'?'mv-big':(u.side=='me'?'lu':'ld');
+ const mv=ally?'mv-sup':['poison','stun','weak','dice','trap','sleep','conf','slow'].includes(s.e)?'mv-cast':s.r=='rand2'?'mv-rush':s.r=='all'?'mv-big':(u.side=='me'?'lu':'ld');
  e.classList.add(mv);
  if(crit){banner(name+'！',u.side=='me'?'':'#ff9aa2');if(u.side=='foe'&&u.c.vis)u.c.vis=u.c.sk.map(()=>true)}
  log(`${u.c.name}の${name}！`);sfx.skill(s.e);
@@ -2280,9 +2317,7 @@ async function actOne(u,allies,foes,roll,best){
  for(const t of tg){
   const tt=t.alive?t:(s.r=='rand2'?pick(alive(foes)):null);if(!tt)break;
   const pow=u.atk*u.am*p*rm*R(.9,1.1);
-  const hit=raw=>{let d=Math.max(1,Math.round(raw-tt.def*tt.dm*.5));const q=tt.eqOn;
-   if(q&&q.e=='doll'&&tt.doll>0&&!tt.dollUsed){tt.doll--;tt.dollUsed=true;note(tt,'みがわり！','#fee761');log(`${tt.c.name}の身代わり人形が攻撃を受けた`);return 0}
-   if(q&&q.e=='shield'){d=Math.max(1,Math.round(d*(1-q.v)));note(tt,'ガード','#9fe6ff')}
+  const hit=raw=>{const d=guardDamage(tt,raw),q=tt.eqOn;if(!d)return 0;
    hurt(tt,d);atkFx('ring',u,tt,FXC[s.e]||'#fff',crit);num(tt,d,'dmg',crit);hitAnim(tt);sfx.hit(d/tt.max,crit);
    const big=crit||d/tt.max>=.25;if(big){shake(crit||d/tt.max>=.45);stop=Math.max(stop,crit?140:90)}if(crit)flash();
    if(!tt.alive)log(`${tt.c.name}をたおした`);
@@ -2291,10 +2326,14 @@ async function actOne(u,allies,foes,roll,best){
    return d};
   const fc=FXC[s.e]||'#fff';
   if(ally)atkFx('spark',u,tt,fc,crit);
-  else if(['poison','stun','weak','dice','sleep','conf','slow'].includes(s.e)){atkFx('shot',u,tt,fc,crit);await wait(240)}
+  else if(['poison','stun','weak','dice','trap','sleep','conf','slow'].includes(s.e)){atkFx('shot',u,tt,fc,crit);await wait(240)}
   else atkFx('slash',u,tt,fc,crit);
   const sum=roll[0]+roll[1];
   if(s.e=='atk')hit(pow);
+  else if(s.e=='trap'){
+   tt.trap=Math.max(tt.trap,pow*2);
+   note(tt,trText('罠を設置'),FXC.trap);
+  }
   else if(s.e=='poison'){tt.po={d:Math.max(1,Math.round(pow*.3)),t:3};pop(tt,'毒','p')}
   else if(s.e=='heal'){const h=Math.round(pow*.9);tt.hp=Math.min(tt.max,tt.hp+h);num(tt,h,'heal')}
   else if(s.e=='shield'){const v=Math.round(pow*.8);tt.sh+=v;pop(tt,'バリア','s')}
@@ -2354,7 +2393,7 @@ const SKS={
  stun:()=>arp([1500,1000,1500,1000],.025,'square',.02),
  lock:()=>arp([1047,1568],.04,'square',.022),
  revive:()=>arp([523,659,784,1047,1319],.045,'triangle',.05)};
-const SKMAP={atk:'slash',exe:'slash',brk:'slash',dice:'shot',weak:'shot',poison:'poison',heal:'heal',regen:'heal',shield:'shield',ctr:'shield',buff:'buff',drain:'drain',stun:'stun',fix:'lock',fix6:'lock',rev:'revive',multi:'slash',pierce:'slash',vpsn:'poison',vstn:'stun',vdbf:'slash',sleep:'shot',conf:'shot',slow:'shot',cure:'heal',taunt:'shield',nova:'slash',phoenix:'revive',halo:'heal',hunter:'slash',learn:'heal',treasure:'slash',shard:'slash'};
+const SKMAP={atk:'slash',exe:'slash',brk:'slash',dice:'shot',weak:'shot',poison:'poison',heal:'heal',regen:'heal',shield:'shield',ctr:'shield',buff:'buff',drain:'drain',stun:'stun',fix:'lock',fix6:'lock',trap:'lock',rev:'revive',multi:'slash',pierce:'slash',vpsn:'poison',vstn:'stun',vdbf:'slash',sleep:'shot',conf:'shot',slow:'shot',cure:'heal',taunt:'shield',nova:'slash',phoenix:'revive',halo:'heal',hunter:'slash',learn:'heal',treasure:'slash',shard:'slash'};
 const sfx={
  tick:()=>tone(1800,.015,'square',.012),
  stop:()=>tone(880,.04,'square',.025),
@@ -2410,13 +2449,19 @@ async function rollDice(){
 function aimCalc(){const out=[];for(let s=2;s<=12;s++){let me=0,fo=0,n=0,mq=0,fq=0;for(let a=1;a<=6;a++){const b=s-a;if(b<1||b>6)continue;n++;let m=0,f=0;const eqT=u=>u.it&&!(u.it.e=='doll'&&u.doll<=0)&&ECOND[u.it.q.k].t(u.it.q,a,b);if(alive(B.me).some(eqT))mq++;if(alive(B.foe).some(eqT))fq++;for(const u of alive(B.me)){if(u.rest||u.stn)continue;for(const k of u.c.sk)if(CONDS[k.c].t(a,b))m=Math.max(m,pw(k))}for(const u of alive(B.foe)){if(u.rest||u.stn)continue;u.c.sk.forEach((k,i)=>{if((!u.c.vis||u.c.vis[i])&&CONDS[k.c].t(a,b))f=Math.max(f,pw(k))})}me+=m;fo+=f}out.push({s,me:me/n,fo:fo/n,mq:mq/n,fq:fq/n})}return out}
 function drawAim(now){const w=$('aim'),fw=$('faim');if(!w||!B)return;const A=aimCalc(),qi=`<img class="spr aq" src="${icon({e:'shield',rar:1})}" alt="">`;w.innerHTML='<span class="wn">なかま</span>'+A.map(x=>`<span class="am${x.me>=2.4?' g2':x.me>=1.2?' g1':''}${x.s==now?' now':''}" title="合計${x.s}${x.me>=2.4?'・大技':x.me>=1.2?'・技が出やすい':''}${x.mq>=.5?'・装備が発動しやすい':''}">${x.s}${x.mq>=.5?qi:''}</span>`).join('');if(fw)fw.innerHTML='<span class="wn">てき</span>'+A.map(x=>`<span class="am${x.fo>=2.4?' f2':x.fo>=1.2?' f1':''}${x.s==now?' now':''}" title="合計${x.s}${x.fo>=2.4?'・てきの大技に注意':x.fo>=1.2?'・てきの技が出やすい':''}${x.fq>=.5?'・てきの装備が発動しやすい':''}">${x.s}${x.fq>=.5?qi:''}</span>`).join('')}
 function markWait(){drawAim(B.r.me[0]+B.r.me[1]);document.querySelectorAll('#arena .wc[data-u]').forEach(x=>{const u=B.me[+x.dataset.u],s=u.c.sk[+x.dataset.s];x.classList.toggle('on',u.alive&&CONDS[s.c].t(B.r.me[0],B.r.me[1]))});B.me.forEach(u=>{const w=$('wr'+u.i);w&&w.classList.toggle('dead',!u.alive)})}
+function activateEquipment(){
+ for(const u of alive([...B.me,...B.foe])){
+  const opp=u.side=='me'?'foe':'me';
+  u.eqOn=u.it&&ECOND[u.it.q.k].t(u.it.q,B.r[opp][0],B.r[opp][1])&&!(u.it.e=='doll'&&u.doll<=0)?u.it:null;
+ }
+}
 function plan(){
  const res={me:{sk:0,eq:0},foe:{sk:0,eq:0}};
  for(const u of[...B.me,...B.foe]){
-  if(!u.alive)continue;const opp=u.side=='me'?'foe':'me',team=B[u.side];
+  if(!u.alive)continue;const team=B[u.side];
   const e=el(u),a=e.querySelector('.act');const b=u.rest||u.stn?null:choose(u,B.r[u.side],team);
   if(b)res[u.side].sk++;a.textContent=b?skName(b.s):u.rest?'休み':u.stn?'しびれ':'たいあたり';for(let k=1;k<=10;k++)a.classList.remove('t'+k);if(b)a.classList.add('t'+skTier(b.s));a.classList.add('on');a.classList.toggle('big',!!b&&b.p>=2.4);
-  u.eqOn=u.it&&ECOND[u.it.q.k].t(u.it.q,B.r[opp][0],B.r[opp][1])&&!(u.it.e=='doll'&&u.doll<=0)?u.it:null;if(u.eqOn)res[u.side].eq++;
+  if(u.eqOn)res[u.side].eq++;
   draw(u);
  }
  return res;
@@ -2440,6 +2485,12 @@ async function runBattle(){
   if(B.cap){const cu=B.cap;B.cap=null;await doCapture(cu);if(B!==my)return;if(!alive(B.foe).length)break}
   $('who').textContent='ダイスを振る…';
   await rollDice();if(B!==my)return;
+  activateEquipment();
+  if(resolveTraps()){
+   $('who').textContent='出目トラップ発動！';
+   await wait(900);if(B!==my)return;
+   if(!alive(B.me).length||!alive(B.foe).length)break;
+  }
   const r=plan();
   $('who').textContent=whoText(r);
   await wait(1100);
