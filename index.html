@@ -569,7 +569,7 @@ function fuse(A,B,picks,upF){
 const KEY='gattai-dice-v1';
 let S={scr:'title',stage:1,roster:[],best:1};
 let tmp={};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}fbSaveSoon()};
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'null');return v&&v.roster?v:null}catch(e){return null}};
 
 // ---------- 表示部品 ----------
@@ -631,7 +631,7 @@ function hub(){
  <div class="sm mu">住んでいる系統 ${kinds.length}/${TK.length}。ほかの星から新しい系統を連れて帰ると、星の色が増えます。</div></div></div>
  <p class="sm mu">緑の枠が出撃メンバー（3体まで）。タップで詳しく見る・入れ替え。</p>
  <div class="list">${S.roster.map(c=>card(c,{tap:1,cls:c.out?'out':'',badge:c.out?'<span class="badge">出撃</span>':''})).join('')}</div>
- <p class="sm mu">仲間 ${S.roster.length}/${MAXN}</p>
+ <p class="sm mu">仲間 ${S.roster.length}/${MAXN}${FB.on?'・クラウドに保存中':''}</p>
  <div class="row"><button class="btn pri" id="fight" ${outN?'':'disabled'}>探索に出る</button><button class="btn" id="hunt" ${outN?'':'disabled'}>狩り場</button><button class="btn" id="mg" ${S.roster.length>=2?'':'disabled'}>合体する</button><button class="btn" id="shop">ショップ</button></div>
  <div class="row"><button class="btn" id="visit" ${outN?'':'disabled'}>自分の星を訪問者として見る</button><button class="btn" id="deco">星を飾る</button><button class="btn" id="zk">系統図鑑</button></div>
  <button class="btn sm" id="rs" style="min-height:44px">最初からやり直す</button>`;
@@ -831,7 +831,7 @@ async function doFuse(){
  if(uc>0)await roulette('★が上がるか',`★${A.rar}と★${B.rar}の組み合わせ：上がる確率 ${uc*100}%`,[{l:'★UP',p:uc,col:'#fee761'},{l:'そのまま',p:1-uc,col:'#8b9bb4'}],ux,upF?'★が上がる！':'★はそのまま');
  const res=fuse(A,B,tmp.picks,upF);tmp.picks=null;
  const freed=[itemOf(A),itemOf(B)].filter(Boolean);A.eq=null;B.eq=null;
- const f=document.createElement('div');f.className='fuse';f.innerHTML=`<img class="spr l" src="${sprite(A)}"><img class="spr r" src="${sprite(B)}"><div class="flash"></div>`;document.body.append(f);
+ const f=document.createElement('div');f.className='fuse';f.innerHTML=`<img class="spr l" src="${sprite(A)}"><img class="spr r" src="${sprite(B)}"><div class="flash"></div>`;document.body.append(f);sfx.fuse();
  const i=S.roster.indexOf(A);S.roster=S.roster.filter(c=>c!==A&&c!==B);S.roster.splice(Math.min(i,S.roster.length),0,res.c);
  if(!S.roster.some(c=>c.out))res.c.out=true;
  if(S.roster.filter(c=>c.out).length>3)res.c.out=false;
@@ -854,6 +854,58 @@ function xpHTML(){
  const x=tmp.xp;if(!x||!x.length)return'';
  return `<div class="xpl"><div class="mu sm">経験値</div>${x.map(r=>`<div>${r.name}　+${r.gain}${r.to>r.from?` <span class="up">Lv ${r.from}→${r.to}（HP ${r.old.hp}→${r.now.hp}・攻 ${r.old.atk}→${r.now.atk}・守 ${r.old.def}→${r.now.def}）</span>`:` <span class="mu sm">Lv ${r.to}</span>`}</div>${(r.learn||[]).map(s=>`<div class="up">${r.name}が新しい技「${esc(skName(s))}」を覚えた！（レベル10ごとに1つ、最大4つ）</div>`).join('')}`).join('')}</div>`;
 }
+// ---------- Firebase：設定値を入れると、セーブのクラウド保存と、探索先が本物のプレイヤーの星になる ----------
+// FB_CONFIG に Firebase のウェブアプリの firebaseConfig を入れる。null のあいだは今までどおりこの端末だけで動く
+// ※ Claudeのページの中では外部への通信が止められるので、GitHub Pages などで公開したこのファイルでつながる
+const FB_CONFIG=null;
+const FB={on:false,uid:null,db:null,others:[]};
+const fbClean=v=>String(v==null?'':v).replace(/[<>&"'`\\]/g,'').slice(0,12);
+function fbMon(m){
+ if(!m||!TYPES[m.t]||!m.g||!Array.isArray(m.g.map)||m.g.map.length!==10)return null;
+ const map=m.g.map.map(r=>Array.isArray(r)&&r.length==5?r.map(v=>Math.max(0,Math.min(6,v|0))):[0,0,0,0,0]);
+ const pal=(Array.isArray(m.g.pal)?m.g.pal:[]).slice(0,6).map(v=>Math.max(0,Math.min(15,v|0)));while(pal.length<6)pal.push(pick(BODY));
+ const eye={r:Math.max(0,Math.min(8,(m.g.eye&&m.g.eye.r)|0)),c:Math.max(1,Math.min(3,(m.g.eye&&m.g.eye.c)|0))};
+ const sk=(Array.isArray(m.sk)?m.sk:[]).slice(0,4).filter(s=>s&&CONDS[s.c]&&RANGES[s.r]&&EFF[s.e]&&COSTS[s.k]&&EFF[s.e].rg.includes(s.r)).map(s=>({c:s.c,r:s.r,e:s.e,k:s.k,...(s.nm?{nm:fbClean(s.nm).slice(0,10)}:{})}));
+ if(!sk.length)return null;
+ return{name:fbClean(m.name).replace(/[^ァ-ヶー]/g,'').slice(0,7)||'ナナシ',t:m.t,rar:Math.max(1,Math.min(5,m.rar|0)),lv:Math.max(1,Math.min(MAXLV,m.lv|0)),gen:Math.max(1,m.gen|0),g:{map,pal,eye},sk};
+}
+function loadScript(src){return new Promise((ok,ng)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ng;document.head.append(s)})}
+async function fbInit(){
+ if(!FB_CONFIG)return;
+ try{
+  const B='https://cdn.jsdelivr.net/npm/firebase@10.12.2/';
+  await loadScript(B+'firebase-app-compat.js');await loadScript(B+'firebase-auth-compat.js');await loadScript(B+'firebase-firestore-compat.js');
+  firebase.initializeApp(FB_CONFIG);
+  const cred=await Promise.race([firebase.auth().signInAnonymously(),new Promise((_,ng)=>setTimeout(()=>ng(new Error('timeout')),8000))]);
+  FB.uid=cred.user.uid;FB.db=firebase.firestore();FB.on=true;
+  // クラウドのセーブのほうが新しければ、そちらを読み込む（拠点かタイトルにいるときだけ）
+  const doc=await FB.db.collection('saves').doc(FB.uid).get();
+  if(doc.exists){const d=doc.data();if(d.json&&(d.at||0)>(S.savedAt||0)&&['hub','title'].includes(S.scr)){try{const v=JSON.parse(d.json);if(v&&v.roster)start(v)}catch(e){}}}
+  else fbSaveSoon();
+  fbFetchOthers();fbPushPlanet();
+ }catch(e){FB.on=false}
+}
+let fbT=0;
+function fbSaveSoon(){if(!FB.on)return;clearTimeout(fbT);fbT=setTimeout(()=>{const json=JSON.stringify(S);if(json.length<900000)FB.db.collection('saves').doc(FB.uid).set({json,at:S.savedAt||Date.now()}).catch(()=>{});fbPushPlanet()},3000)}
+// 自分の星を公開：星の名前・系統・出撃メンバー3体（先頭が相棒）・飾り
+function fbPushPlanet(){
+ if(!FB.on||!S.home||!S.roster.length)return;
+ const team=S.roster.filter(c=>c.out).slice(0,3).map(c=>({name:c.name,t:c.t,rar:c.rar,lv:c.lv,gen:c.gen||1,g:{map:c.g.map,pal:c.g.pal,eye:c.g.eye},sk:c.sk.map(s=>({c:s.c,r:s.r,e:s.e,k:s.k,...(s.nm?{nm:s.nm}:{})}))}));
+ FB.db.collection('planets').doc(FB.uid).set({name:String(S.home.name).slice(0,20),t:S.home.t,seed:S.home.seed|0,stage:S.stage|0,team:JSON.stringify(team),deco:((S.deco&&S.deco.slots)||[]).slice(0,5).map(k=>k||''),at:Date.now()}).catch(()=>{});
+}
+// ほかのプレイヤーの星を読む（新しい順に40件。中身は全部ここで安全な形に直す）
+function fbFetchOthers(){
+ if(!FB.on)return;
+ FB.db.collection('planets').orderBy('at','desc').limit(40).get().then(q=>{FB.others=q.docs.filter(d=>d.id!==FB.uid).map(d=>{const x=d.data();let team=[];try{team=JSON.parse(x.team)}catch(e){}team=(Array.isArray(team)?team:[]).slice(0,3).map(fbMon).filter(Boolean);return{name:(fbClean(x.name)||'ななし').slice(0,10),t:x.t,seed:(x.seed|0)%1e6,team}}).filter(x=>TYPES[x.t]&&x.team.length)}).catch(()=>{});
+}
+// 本物の星の敵：先頭の子が王冠の相棒（見た目と技はその子のまま、強さはあなたのレベル基準）、ほかはその星の子の野生か普通の野生
+function realFoes(dest){
+ const p=dest.real,n=Math.max(1,baseLv()+dest.off),sn=Math.max(1,S.stage+dest.off),cnt=Math.min(3,Math.ceil(sn/3)+1),lead=p.team[0];
+ return [...Array(cnt)].map((_,i)=>{let c;
+  if(i==0){c=enemy(n+((S.stage||1)<=2?1:2),lead.t,{ace:dest.owner+'の相棒'});c.g=lead.g;c.sk=lead.sk.map(s=>({...s}));c.rar=Math.max(c.rar,lead.rar);c.name=lead.name;c.eqItem=genItem((S.stage||1)>=5?3:2)}
+  else{const src=p.team[i]||pick(p.team);c=rnd()<.6?wildCopy(src,n):enemy(n,rnd()<.75?dest.t:pick(TK))}
+  const idx=c.sk.map((_,j)=>j).sort(()=>rnd()-.5);c.vis=c.sk.map((_,j)=>idx.indexOf(j)<Math.ceil(c.sk.length/2));return c});
+}
 const OWNERS=['ソラ','ミナト','カイ','ハル','リン','トウマ','ユイ','レン','ナギ','アオイ','サク','ヒナ'];
 function makeDests(){
  const ts=[...TK].sort(()=>rnd()-.5),used=new Set();
@@ -864,6 +916,8 @@ function makeDests(){
  const d=[mk(ts[0],0,false,true)];
  d.push(rnd()<.5?mk(ts[1],2,true,true):mk(ts[1],-1,false,true));
  d.push(mk(ts[2],ri(0,1),false,true));
+ // Firebaseにつながっていれば、本物のプレイヤーの星を優先して入れる（足りない分はコンピューターの星）
+ [...FB.others].sort(()=>rnd()-.5).slice(0,3).forEach((p,i)=>{const own=p.name.replace(/星$/,'')||'だれか';d[i]={name:p.name,owner:own,t:p.t,off:0,rare:false,ace:true,real:p,hint:TYPES[p.t].l+'系・本物のプレイヤーの星・持ち主の子がいる（対戦）',seed:p.seed||ri(1,1e6)}});
  return d.sort(()=>rnd()-.5);
 }
 function explore(){
@@ -1057,7 +1111,7 @@ async function doCapture(u){
  const T=capT(u),ok=s=>s>=T;
  $('who').textContent=`メモリーチップを${u.c.name}へ！`;$('dsm').textContent='';
  reachText(T>12?`合計${T}以上で捕獲（まだ届かない。HPを削ると下がる）`:`合計${T}以上で捕獲`);
- const e=el(u);e&&e.classList.add('capt');sfx.reach();
+ const e=el(u);e&&e.classList.add('capt');sfx.throw();
  const ds=[0,1].map(i=>dEl('me',i)),ar=$('arena');ds.forEach(x=>{x.classList.add('roll');x.classList.remove('land','hot')});
  const r=[ri(1,6),ri(1,6)];
  const capAim=(d0,now)=>{const w=$('aim');if(!w)return;let h='<span class="wn">捕獲</span>';for(let s=2;s<=12;s++){const g=ok(s),can=!d0||(s-d0>=1&&s-d0<=6);h+=`<span class="am${g?' c2':''}${can?'':' off'}${s==now?' now':''}" title="合計${s}で${g?'捕獲':'失敗'}">${s}<i class="cp">${g?'○':'×'}</i></span>`}w.innerHTML=h};capAim(0,0);
@@ -1070,12 +1124,13 @@ async function doCapture(u){
  $('dsm').textContent=`合計${s}・${ok(s)?'捕獲':'失敗'}（${T}以上で捕獲）`;
  await wait(650);
  ar&&ar.classList.remove('tense');e&&e.classList.remove('capt');
- if(ok(s)){u.alive=false;B.caught.push(u.c);e&&e.classList.add('caught');draw(u);banner('捕獲成功！','#2ce8f5');flash();sfx.reach();log(`${u.c.name}をメモリーチップで捕まえた！`);reachText('捕獲成功！')}
+ if(ok(s)){u.alive=false;B.caught.push(u.c);e&&e.classList.add('caught');draw(u);banner('捕獲成功！','#2ce8f5');flash();sfx.capOk();log(`${u.c.name}をメモリーチップで捕まえた！`);reachText('捕獲成功！')}
  else{banner('にげられた…','#a8acc8');sfx.miss();log(`${u.c.name}はチップをはじいた`);reachText('')}
  B.updCap&&B.updCap();
  await wait(900);
 }
 function genFoes(dest){
+ if(dest.real&&dest.real.team&&dest.real.team.length)return realFoes(dest);
  const n=Math.max(1,baseLv()+dest.off),sn=Math.max(1,S.stage+dest.off),aceOn=!dest.hunt&&!dest.visit&&!!dest.owner,cnt=Math.min(3,Math.ceil(sn/3)+(aceOn?1:0));
  return [...Array(cnt)].map((_,i)=>{const c=enemy(n+(aceOn&&i==0?((S.stage||1)<=2?1:2):0),rnd()<.75?dest.t:pick(TK),{rare:dest.rare,ace:aceOn&&i==0?dest.owner+'の相棒':''});
   if((aceOn&&i==0)||(n>=3&&rnd()<.3))c.eqItem=genItem(aceOn&&i==0?((S.stage||1)>=5?3:2):1);
@@ -1161,7 +1216,7 @@ async function act(u,allies,foes,roll){
  const mv=ally?'mv-sup':['poison','stun','weak','dice'].includes(s.e)?'mv-cast':s.r=='rand2'?'mv-rush':s.r=='all'?'mv-big':(u.side=='me'?'lu':'ld');
  e.classList.add(mv);
  if(crit){banner(name+'！',u.side=='me'?'':'#ff9aa2');if(u.side=='foe'&&u.c.vis)u.c.vis=u.c.sk.map(()=>true)}
- log(`${u.c.name}の${name}！`);
+ log(`${u.c.name}の${name}！`);sfx.skill(s.e);
  await wait(crit?520:280);
  const rm=RANGES[s.r].m;
  let tg=[];
@@ -1174,7 +1229,7 @@ async function act(u,allies,foes,roll){
   const hit=raw=>{let d=Math.max(1,Math.round(raw-tt.def*tt.dm*.5));const q=tt.eqOn;
    if(q&&q.e=='doll'&&tt.doll>0&&!tt.dollUsed){tt.doll--;tt.dollUsed=true;note(tt,'みがわり！','#fee761');log(`${tt.c.name}の身代わり人形が攻撃を受けた`);return 0}
    if(q&&q.e=='shield'){d=Math.max(1,Math.round(d*(1-q.v)));note(tt,'ガード','#9fe6ff')}
-   hurt(tt,d);atkFx('ring',u,tt,FXC[s.e]||'#fff',crit);num(tt,d,'dmg',crit);hitAnim(tt);
+   hurt(tt,d);atkFx('ring',u,tt,FXC[s.e]||'#fff',crit);num(tt,d,'dmg',crit);hitAnim(tt);sfx.hit(d/tt.max,crit);
    const big=crit||d/tt.max>=.25;if(big){shake(crit||d/tt.max>=.45);stop=Math.max(stop,crit?140:90)}if(crit)flash();
    if(!tt.alive)log(`${tt.c.name}をたおした`);
    if(q&&q.e=='thorns'&&u.alive){const rd=Math.max(1,Math.round(d*q.v));hurt(u,rd);setTimeout(()=>{num(u,rd,'dmg',false);hitAnim(u)},160);log(`${tt.c.name}のトゲの鎧！`);if(!u.alive)log(`${u.c.name}はたおれた`)}
@@ -1212,8 +1267,36 @@ const dEl=(side,i)=>$((side=='me'?'dm':'df')+i);
 // --- 音（タップしたあとだけ鳴らせる） ---
 let AC=null,SND=true;
 function audioOn(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){AC=null}}
-function tone(f,d,type,vol,when,slide){if(!AC||!SND)return;try{const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
-const sfx={tick:()=>tone(1500,.025,'square',.04),stop:()=>tone(180,.09,'square',.12),beat:()=>{tone(62,.18,'sine',.7,0,40);tone(56,.16,'sine',.5,.2,38)},reach:()=>{tone(660,.1,'square',.1);tone(990,.22,'square',.1,.1)},miss:()=>tone(320,.35,'triangle',.12,0,140),warn:()=>{tone(200,.15,'sawtooth',.08);tone(150,.25,'sawtooth',.08,.15)}};
+function tone(f,d,type,vol,when,slide){if(!AC||!SND)return;try{const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type=='sawtooth'?'square':(type||'sine');o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime((vol||.2)*.6,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+// 効果音：短く軽いピコピコ系（8ビット風の矩形波と三角波）。音量は控えめ
+const arp=(fs,d,type,vol)=>fs.forEach((f,i)=>tone(f,d,type||'square',vol||.03,i*d));
+let NZB=null;
+function nz(d,vol,when){if(!AC||!SND)return;try{if(!NZB){NZB=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate);const a=NZB.getChannelData(0);let v=0;for(let i=0;i<a.length;i++){if(i%6==0)v=Math.random()*2-1;a[i]=v}}const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime+(when||0);s.buffer=NZB;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(g).connect(AC.destination);s.start(t);s.stop(t+d+.02)}catch(e){}}
+const SKS={
+ slash:()=>tone(1400,.07,'square',.025,0,350),
+ shot:()=>tone(800,.06,'square',.025,0,1700),
+ poison:()=>arp([330,262,330],.05,'triangle',.05),
+ heal:()=>arp([784,988,1175],.05,'triangle',.05),
+ shield:()=>arp([523,1047],.05,'square',.022),
+ buff:()=>tone(523,.1,'square',.022,0,1047),
+ drain:()=>tone(1200,.1,'triangle',.05,0,400),
+ stun:()=>arp([1500,1000,1500,1000],.025,'square',.02),
+ lock:()=>arp([1047,1568],.04,'square',.022),
+ revive:()=>arp([523,659,784,1047,1319],.045,'triangle',.05)};
+const SKMAP={atk:'slash',exe:'slash',brk:'slash',dice:'shot',weak:'shot',poison:'poison',heal:'heal',regen:'heal',shield:'shield',ctr:'shield',buff:'buff',drain:'drain',stun:'stun',fix:'lock',fix6:'lock',rev:'revive'};
+const sfx={
+ tick:()=>tone(1800,.015,'square',.012),
+ stop:()=>tone(880,.04,'square',.025),
+ beat:()=>tone(110,.08,'triangle',.06),
+ reach:()=>arp([880,1320],.05,'square',.022),
+ miss:()=>tone(440,.14,'square',.022,0,220),
+ warn:()=>arp([330,247],.06,'square',.02),
+ capOk:()=>arp([523,659,784,1047],.06,'square',.025),
+ throw:()=>tone(400,.08,'square',.02,0,1200),
+ fuse:()=>{arp([523,587,659,784,880,1047,1175,1319],.05,'square',.02);tone(1568,.2,'triangle',.05,.42)},
+ skill:e=>{(SKS[SKMAP[e]]||SKS.slash)()},
+ hit:(w,crit)=>{if(crit||w>=.3){tone(170,.12,'square',.03,0,60);nz(.12,.035);if(crit)tone(220,.08,'square',.02,.08,80)}else if(w>=.12){tone(200,.07,'square',.025,0,110);nz(.06,.025)}else{tone(260,.04,'square',.018,0,180)}}
+};
 // --- リーチ：1個目の目で、強い技があと1個で出るか ---
 function reachInfo(d0){
  const res=[];
@@ -1242,8 +1325,7 @@ async function rollDice(){
  if(ar)ar.classList.remove('tense');
  [...B.me,...B.foe].forEach(u=>{const e=el(u);e&&e.classList.remove('aori')});
  reachText('');
- if(mine){if(CONDS[mine.s.c].t(r[0],r[1])){flash();sfx.reach()}else sfx.miss()}
- else if(foe){if(CONDS[foe.s.c].t(r[0],r[1]))sfx.warn()}
+ if(mine){if(CONDS[mine.s.c].t(r[0],r[1]))flash()}
  if(wmsg)log(wmsg);
  B.r.me=B.r.foe=r;
  $('dsm').textContent='合計'+(r[0]+r[1])+(r[0]==r[1]?' ゾロ目':'');
@@ -1334,6 +1416,7 @@ function start(d){
 }
 window.claude?.hot?.snapshot?.(()=>({...S,scr:S.scr=='title'?'title':'hub'}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+fbInit();
 }
 </script>
 </body>

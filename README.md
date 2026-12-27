@@ -15,6 +15,17 @@
 - メモリーチップで捕獲（出目の合計が目標以上なら成功）
 - ショップ、装備、星の飾り、系統図鑑
 
+## Firebase（セーブのクラウド保存と、ほかのプレイヤーの星）
+
+`index.html` の `const FB_CONFIG=null;` に、Firebase のウェブアプリの firebaseConfig を入れると動きます。入れていないあいだは、今までどおりその端末だけで動きます。
+
+1. Firebase で新しいプロジェクトを作る
+2. Authentication で「匿名」を有効にする
+3. Firestore Database を作り、ルールに `firestore.rules` の中身を貼る
+4. ウェブアプリを追加して、firebaseConfig を `FB_CONFIG` に入れる
+
+Claude のページの中では外部への通信が止められているので、Firebase につながるのは GitHub Pages などで公開したこのファイルです。
+
 ## 注意
 
 試作版です。数値はすべて仮です。見た目はすべてコードで描いています。
