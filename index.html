@@ -639,6 +639,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 
 /* 戦闘の上下の出目の表（2〜12ごとにどの技が出るかの表と凡例）は出さない（有輝さんの指定）。空いた分はキャラの場に回す */
 .bt>.wait,.bt .wait{display:none!important}
+
+/* 新しく手に入れた子の印。詳しい画面を一度開くと消える */
+.nwb{display:inline-block;margin-right:4px;padding:0 4px;font-size:10px;line-height:15px;font-weight:bold;color:#241931;background:var(--yel);border-radius:3px;vertical-align:2px;animation:nwp 1.2s ease-in-out infinite}@keyframes nwp{50%{opacity:.6}}
 </style>
 </head>
 <body>
@@ -1000,7 +1003,7 @@ const eqDot=it=>'';const eqDotOld=it=>it&&IR[it.rar]?`<span class="eqd" style="b
 function card(c,o={}){
  return `<${o.tap?'button':'div'} class="card ${o.cls||''}" ${o.tap?`data-id="${c.id}"`:''}>
  <img class="spr r${c.rar}" src="${sprite(c)}" alt="">${eqDot(itemOf(c))}
- <div class="nm">${c.name}<span class="rar s${c.rar}">${'★'.repeat(c.rar)}</span>${tchip(c.t)}${o.badge||''}</div>
+ <div class="nm">${c.nw?'<span class="nwb">NEW</span>':''}${c.name}<span class="rar s${c.rar}">${'★'.repeat(c.rar)}</span>${tchip(c.t)}${o.badge||''}</div>
  <div class="sm"><span class="lv">Lv ${c.lv}</span> HP ${c.hp}・攻 ${c.atk}・守 ${c.def}・速 ${c.spd}</div>
  <div class="sm mu">${c.lv<MAXLV?`<span class="xpb"><i style="width:${Math.min(100,c.xp/need(c.lv)*100)}%"></i></span>次のLvまで ${need(c.lv)-c.xp}・`:''}${colorCount(c)}色・第${c.gen}世代${c.trait?'<br>'+c.trait:''}${itemOf(c)&&!o.sk?`<br><span style="color:${IR[itemOf(c).rar].col}">装備：${itemName(itemOf(c))}</span>`:''}</div>
  ${o.sk?`<div class="sks">${c.sk.map((s,i)=>skillHTML(s,o.org?.[i])).join('')}${itemOf(c)?eqRow(itemOf(c)):''}</div>`:''}
@@ -1334,6 +1337,7 @@ function guideHTML(){const g=guideStep();return g?`<p class="gtip">▼ ${g.t}</p
 function markGuide(){const g=guideStep();if(!g)return;const b=$(g.id);if(b&&!b.disabled)b.classList.add('guide')}
 function overlay(html){const d=document.createElement('div');d.className='ov';d.innerHTML=`<div class="sheet">${html}</div>`;d.onclick=e=>{if(e.target===d)d.remove()};document.body.append(d);return d}
 function sheet(c){
+ if(c&&c.nw){delete c.nw;save()}
  const outN=S.roster.filter(x=>x.out).length;
  const sIdx=c.sk.map((s,i)=>isS(s)?i:-1).filter(i=>i>=0);
  const d=overlay(`${card(c,{sk:1})}${c.par?`<p class="sm mu">親：${c.par[0]} × ${c.par[1]}</p>`:''}
@@ -1515,7 +1519,7 @@ async function doFuse(){
  const res=fuse(A,B,tmp.picks,upF);tmp.picks=null;S.tut=S.tut||{};S.tut.fuse=1;
  const freed=[itemOf(A),itemOf(B)].filter(Boolean);A.eq=null;B.eq=null;
  const f=document.createElement('div');f.className='fuse';f.innerHTML=`<img class="spr l" src="${sprite(A)}"><img class="spr r" src="${sprite(B)}"><div class="flash"></div>`;document.body.append(f);sfx.fuse();
- const i=S.roster.indexOf(A);S.roster=S.roster.filter(c=>c!==A&&c!==B);S.roster.splice(Math.min(i,S.roster.length),0,res.c);
+ const i=S.roster.indexOf(A);S.roster=S.roster.filter(c=>c!==A&&c!==B);res.c.nw=1;S.roster.splice(Math.min(i,S.roster.length),0,res.c);
  if(!S.roster.some(c=>c.out))res.c.out=true;
  if(S.roster.filter(c=>c.out).length>3)res.c.out=false;
  save();
@@ -1763,7 +1767,7 @@ function noraReward(dest,foes){
  c.rar=Math.max(1,Math.min(5,src.rar|0||1));
  const k={...pick(src.sk)};delete k.nm;k.wk=+((k.wk||1)*.8).toFixed(3);c.sk=[fixSk(k)];
  c.xp=0;delete c.ace;delete c.pt;delete c.vis;delete c.eqItem;c.from=dest.name;
- c.out=S.roster.filter(x=>x.out).length<3;S.roster.push(c);return{c,src:src.name};
+ c.nw=1;c.out=S.roster.filter(x=>x.out).length<3;S.roster.push(c);return{c,src:src.name};
 }
 function wildCopy(src,n){
  const c=enemy(n,src.t);
@@ -1795,7 +1799,7 @@ function recruitOld(){
  <div class="list">${pf.map(c=>card(c,{tap:!full,sk:1,cls:tmp.sel==c.id?'sel':'',badge:S.roster.some(x=>x.t==c.t)?'':'<span class="badge a">新しい系統</span>'})).join('')}</div>
  <div class="row"><button class="btn pri" id="ok" ${tmp.sel&&!full?'':'disabled'}>捕獲する</button><button class="btn" id="no">捕獲しない</button></div>`;
  app.querySelectorAll('button.card').forEach(b=>b.onclick=()=>{tmp.sel=b.dataset.id;recruit()});
- $('ok').onclick=()=>{const c=foes.find(x=>x.id==tmp.sel);c.xp=0;delete c.ace;c.out=S.roster.filter(x=>x.out).length<3;S.roster.push(c);tmp={};go('hub')};
+ $('ok').onclick=()=>{const c=foes.find(x=>x.id==tmp.sel);c.xp=0;c.nw=1;delete c.ace;c.out=S.roster.filter(x=>x.out).length<3;S.roster.push(c);tmp={};go('hub')};
  $('no').onclick=()=>{tmp={};go('hub')};
 }
 function lose(){
@@ -2303,7 +2307,7 @@ async function runBattle(){
   const learn=[];for(let L=Math.floor(from/10)*10+10;L<=c.lv;L+=10){if(c.sk.length>=4)break;const s=randSkill(c.t);c.sk.push(s);learn.push(s)}
   if(learn.length)setTimeout(()=>note(u,'新しい技！','#fee761'),500);
   return{name:c.name,gain,from,to:c.lv,old,now:{hp:c.hp,atk:c.atk,def:c.def},learn}});
- const caught=B.caught.filter(c=>{if(S.roster.length>=MAXN)return false;c.xp=0;delete c.ace;delete c.vis;delete c.eqItem;c.out=S.roster.filter(x=>x.out).length<3;S.roster.push(c);return true});
+ const caught=B.caught.filter(c=>{if(S.roster.length>=MAXN)return false;c.xp=0;c.nw=1;delete c.ace;delete c.vis;delete c.eqItem;c.out=S.roster.filter(x=>x.out).length<3;S.roster.push(c);return true});
  const chipG=win?(B.dest.hunt?(rnd()<HDIFF[B.dest.hd||0].chip?1:0):ri(1,2)):0;S.chips=(S.chips||0)+chipG;
  let drop=null;if(win&&!B.dest.hunt){const x=rnd(),L=B.dest.rare?.08:.03,E=L+.12;drop=genItem(x<L?4:x<E?3:x<E+.3?2:1);S.items.push(drop)}
  if(win&&B.dest.hunt){const D=HDIFF[B.dest.hd||0];if(rnd()<D.drop){const x=rnd();drop=genItem(x<D.red?4:x<D.red+.12?3:x<D.red+.45?2:1);S.items.push(drop)}}
