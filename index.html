@@ -2190,7 +2190,7 @@ async function runBattle(){
  await wait(500);
  while(B===my){
   B.round++;$('rnd').textContent='ラウンド '+B.round+'/'+MAXR;{const left=MAXR-B.round;$('rnd').style.color=left<3?'var(--red)':left<5?'var(--yel)':'';if(left>0&&left<=3)log(`時間切れまであと${left}ラウンド`)}
-  drawAim(0);if(!B.cap){$('who').textContent=$('cap').disabled?'ダイスを振って技を発動':'ダイスを振るか、捕まえるか選んでね';await choiceWait();if(B!==my)return}
+  drawAim(0);if(!B.cap){{const cb=$('cap');$('who').textContent=!cb||cb.disabled?'ダイスを振って技を発動':'ダイスを振るか、捕まえるか選んでね'}await choiceWait();if(B!==my)return}
   if(B.cap){const cu=B.cap;B.cap=null;await doCapture(cu);if(B!==my)return;if(!alive(B.foe).length)break}
   $('who').textContent='ダイスを振る…';
   await rollDice();if(B!==my)return;
