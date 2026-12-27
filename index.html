@@ -676,7 +676,7 @@ function hub(){
  <p class="sm mu">緑の枠が出撃メンバー（3体まで）。タップで詳しく見る・入れ替え。</p>
  <div class="list mini">${S.roster.map(c=>card(c,{tap:1,cls:c.out?'out':'',badge:c.out?`<span class="badge">${ROWL[rowOf(c)]}</span>`:''})).join('')}</div>
  <p class="sm mu">仲間 ${S.roster.length}/${MAXN}${FB.on?'・クラウドに保存中':''}</p>${guideHTML()}
-  <div class="row bar"><button class="btn pri" id="fight" ${outN?'':'disabled'}>探索</button><button class="btn" id="hunt" ${outN?'':'disabled'}>狩り場</button><button class="btn" id="mg" ${S.roster.length>=2?'':'disabled'}>合体する</button><button class="btn" id="shop">ショップ</button></div>
+  <div class="row bar"><button class="btn pri" id="fight" ${outN?'':'disabled'}>探索</button><button class="btn" id="hunt" ${outN?'':'disabled'}>狩り場</button><button class="btn" id="mg" ${S.roster.length>=2?'':'disabled'}>合体</button><button class="btn" id="shop">ショップ</button></div>
  <div class="row"><button class="btn" id="visit" ${outN?'':'disabled'}>自分の星を訪問者として見る</button><button class="btn" id="deco">星を飾る</button><button class="btn" id="zk">系統図鑑</button><button class="btn" id="fm" ${outN?'':'disabled'}>隊列</button><button class="btn" id="rk">ランキング</button></div>
  <button class="btn sm" id="rs" style="min-height:44px">最初からやり直す</button>`;
  app.querySelectorAll('.card').forEach(b=>b.onclick=()=>sheet(S.roster.find(c=>c.id==b.dataset.id)));
