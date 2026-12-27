@@ -926,8 +926,8 @@ function skillPickSheet(A,B,n){
  upd();
 }
 // 抽選ルーレット：区切りの幅がそのまま確率。針は決まった値 x の位置で止まる
-async function roulette(ttl,sub,segs,x,msg,rer){
- const d=overlay(`<h2>${ttl}</h2><p class="sm mu">${sub}</p><div class="rlt"><div class="rlb">${segs.map(s=>`<span style="flex:${s.p} 0 0;--c:${s.col}" title="${s.l} ${Math.round(s.p*1000)/10}%"><b style="font-weight:400">${s.l}</b><small>${Math.round(s.p*1000)/10}%</small></span>`).join('')}</div><i class="rlp"></i></div><p class="rlr" aria-live="polite"></p><div class="row"><button class="btn pri" id="rlok" disabled>抽選中…</button>${rer?'<button class="btn" id="rlad" hidden>広告を見てもう一回回す</button>':''}</div>`);
+async function roulette(ttl,sub,segs,x,msg){
+ const d=overlay(`<h2>${ttl}</h2><p class="sm mu">${sub}</p><div class="rlt"><div class="rlb">${segs.map(s=>`<span style="flex:${s.p} 0 0;--c:${s.col}" title="${s.l} ${Math.round(s.p*1000)/10}%"><b style="font-weight:400">${s.l}</b><small>${Math.round(s.p*1000)/10}%</small></span>`).join('')}</div><i class="rlp"></i></div><p class="rlr" aria-live="polite"></p><div class="row"><button class="btn pri" id="rlok" disabled>抽選中…</button></div>`);
  d.classList.add('ovc');d.onclick=null;
  const pt=d.querySelector('.rlp'),cum=[];let a=0;for(const s of segs){a+=s.p;cum.push(a)}
  const seg=v=>{const i=cum.findIndex(c=>v<c);return i<0?segs.length-1:i};
@@ -937,34 +937,17 @@ async function roulette(ttl,sub,segs,x,msg,rer){
   d.querySelectorAll('.rlb span')[seg(x)].classList.add('win');d.querySelector('.rlr').textContent=msg;sfx.reach()};
  await spin(x,msg);
  const b=d.querySelector('#rlok');b.disabled=false;b.textContent='次へ';
- // 見たらご褒美の広告：1回の合体につき1回だけ、もう一回回せる（自分で押したときだけ広告が出る）
- const ad=d.querySelector('#rlad');
- if(ad&&rer.can(x)){ad.hidden=false;ad.onclick=async()=>{ad.disabled=true;b.disabled=true;const ok=await showRewardAd();if(!ok){ad.disabled=false;b.disabled=false;return}rer.use();ad.remove();const r=rer.next();x=r.x;await spin(r.x,r.msg);b.disabled=false}}
  await new Promise(res=>b.onclick=()=>{d.remove();res()});
  return x;
 }
-// --- リワード広告：自分で押したときだけ出す（自動では出さない、バトル中にも出さない） ---
-// 公開版では Google の H5 Games 広告（Ad Placement API の adBreak type 'reward'）を使う。
-// AD_CLIENT に申し込み後の ID（ca-pub-…）を入れると本物になる。空のあいだと Claude のページの中ではテスト広告（数秒待つだけ）
-const AD_CLIENT='';
-let adReady=false;
-function adInit(){if(!AD_CLIENT||adReady)return;try{window.adsbygoogle=window.adsbygoogle||[];window.adBreak=window.adConfig=function(o){window.adsbygoogle.push(o)};const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(AD_CLIENT);document.head.append(s);window.adConfig({preloadAdBreaks:'on',sound:'on'});adReady=true}catch(e){adReady=false}}
-function showRewardAd(){return new Promise(res=>{
- if(adReady&&window.adBreak){let given=false;try{window.adBreak({type:'reward',name:'fuse-reroll',beforeReward:show=>show(),adViewed:()=>{given=true},adDismissed:()=>{},adBreakDone:()=>res(given)})}catch(e){res(false)}return}
- const d=overlay(`<h2>テスト広告</h2><p class="sm mu">本物の広告の代わりです。数秒待つと、もう一回回せます。</p><p id="adc" style="font-size:32px;text-align:center;margin:8px 0">5</p><div class="row"><button class="btn pri" id="adok" disabled>もう一回回す</button><button class="btn" id="adx">やめる</button></div>`);
- d.classList.add('ovc');d.onclick=null;let n=5;const c=d.querySelector('#adc'),ok=d.querySelector('#adok');
- const t=setInterval(()=>{n--;c.textContent=Math.max(0,n);if(n<=0){clearInterval(t);ok.disabled=false}},1000);
- ok.onclick=()=>{clearInterval(t);d.remove();res(true)};d.querySelector('#adx').onclick=()=>{clearInterval(t);d.remove();res(false)};
-})}
-const adRer=(can,next)=>({can:x=>!tmp.adUsed&&can(x),use:()=>{tmp.adUsed=true},next});
 async function doFuse(){
  const A=S.roster.find(c=>c.id==tmp.ms[0]),B=S.roster.find(c=>c.id==tmp.ms[1]);
  if(!A||!B)return;
  // 受け継げる数は先に運で決める（選ぶ画面を閉じても、同じ親なら数は変わらない）
- audioOn();const key=A.id+'|'+B.id;if(tmp.inhKey!==key){const ix=rnd(),N=v=>v<.05?3:v<.40?2:1;tmp.inh=N(ix);tmp.inhKey=key;tmp.adUsed=false;const fx=await roulette('受け継ぐ技の数','1つ 60%・2つ 35%・3つ 5%',[{l:'3つ',p:.05,col:'#fee761'},{l:'2つ',p:.35,col:'#2ce8f5'},{l:'1つ',p:.6,col:'#8b9bb4'}],ix,`${tmp.inh}つ受け継げる！`,adRer(v=>N(v)<3,()=>{const v=rnd();return{x:v,msg:`${N(v)}つ受け継げる！`}}));tmp.inh=N(fx)}
+ audioOn();const key=A.id+'|'+B.id;if(tmp.inhKey!==key){const ix=rnd(),N=v=>v<.05?3:v<.40?2:1;tmp.inh=N(ix);tmp.inhKey=key;const fx=await roulette('受け継ぐ技の数','1つ 60%・2つ 35%・3つ 5%',[{l:'3つ',p:.05,col:'#fee761'},{l:'2つ',p:.35,col:'#2ce8f5'},{l:'1つ',p:.6,col:'#8b9bb4'}],ix,`${tmp.inh}つ受け継げる！`);tmp.inh=N(fx)}
  if(!tmp.picks){skillPickSheet(A,B,tmp.inh);return}
  const uc=Math.max(A.rar,B.rar)<5?upChance(A.rar,B.rar):0;let ux=rnd();
- if(uc>0)ux=await roulette('★が上がるか',`★${A.rar}と★${B.rar}の組み合わせ：上がる確率 ${uc*100}%`,[{l:'★UP',p:uc,col:'#fee761'},{l:'そのまま',p:1-uc,col:'#8b9bb4'}],ux,ux<uc?'★が上がる！':'★はそのまま',adRer(v=>v>=uc,()=>{const v=rnd();return{x:v,msg:v<uc?'★が上がる！':'★はそのまま'}}));
+ if(uc>0)ux=await roulette('★が上がるか',`★${A.rar}と★${B.rar}の組み合わせ：上がる確率 ${uc*100}%`,[{l:'★UP',p:uc,col:'#fee761'},{l:'そのまま',p:1-uc,col:'#8b9bb4'}],ux,ux<uc?'★が上がる！':'★はそのまま');
  const upF=ux<uc;
  const res=fuse(A,B,tmp.picks,upF);tmp.picks=null;S.tut=S.tut||{};S.tut.fuse=1;
  const freed=[itemOf(A),itemOf(B)].filter(Boolean);A.eq=null;B.eq=null;
@@ -1624,7 +1607,7 @@ function start(d){
 }
 window.claude?.hot?.snapshot?.(()=>({...S,scr:S.scr=='title'?'title':'hub'}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
-fbInit();adInit();newsLoad();
+fbInit();newsLoad();
 }
 </script>
 </body>
