@@ -615,6 +615,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 .bt .u.go .sprw img{filter:drop-shadow(0 0 4px var(--yel)) drop-shadow(0 0 2px var(--yel))!important}
 .bt .u.go .nm{color:var(--yel)!important}
 .bt .foe .u.sfoe .nm .srk{box-shadow:0 0 6px #e43b44}
+
+/* 一覧のカード：レア度の枠はなし。代わりに戦闘中と同じく、キャラの絵にレア度の色のオーラをまとわせる（★3黄・★4赤・★5虹） */
+.card .spr,.card .spr.r1,.card .spr.r2,.card .spr.r3,.card .spr.r4,.card .spr.r5{box-shadow:none!important;background:none!important}
+.card .spr.r3{filter:drop-shadow(0 0 3px #fee761) drop-shadow(0 0 2px #fee761aa)}
+.card .spr.r4{filter:drop-shadow(0 0 3px #ff4d5a) drop-shadow(0 0 6px #ff4d5a88)}
+.card .spr.r5{animation:rb5 2s steps(8) infinite}
 </style>
 </head>
 <body>
