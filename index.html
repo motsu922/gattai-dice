@@ -402,6 +402,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 /* キャラの絵を全体に2割ほど小さく（戦闘の枠の大きさはそのまま） */
 .card .spr,.card .spr.r3,.card .spr.r4,.card .spr.r5{width:58px;height:58px}.card .spr.r1{width:44px;height:44px;margin:7px}.card .spr.r2{width:51px;height:51px;margin:3px}
 .mini .card .spr{width:42px!important;height:42px!important}
+.cnd .wc.fire{animation:bfire .9s ease-out;position:relative;z-index:5}
+@keyframes bfire{0%{transform:scale(1);box-shadow:0 0 0 #fff}15%{transform:scale(1.7);background:#fff;color:#2a2200;box-shadow:0 0 12px #fff,0 0 22px #fee761}45%{transform:scale(1.35);box-shadow:0 0 10px #fee761}100%{transform:scale(1);box-shadow:0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.cnd .wc.fire{animation:none;outline:2px solid #fff}}
 </style>
 </head>
 <body>
@@ -1502,8 +1505,29 @@ async function act(u,allies,foes,roll){
  const e=el(u);
  if(u.rest){u.rest=false;log(`${u.c.name}は休んでいる`);draw(u);await wait(300);return}
  if(u.stn){u.stn=false;log(`${u.c.name}はしびれて動けない`);note(u,'しびれ','#fee761');draw(u);await wait(300);return}
+ // 同じ出目で発動条件に当たった技は全部、技の並び順に発動する（当たらなければたいあたり）
+ const list=chooseAll(u,roll,allies);
+ if(!list.length){await actOne(u,allies,foes,roll,null);return}
+ for(const b of list){if(!u.alive||!alive(foes).length)break;await actOne(u,allies,foes,roll,b)}
+}
+function chooseAll(u,roll,allies){
+ const out=[];
+ for(const s of u.c.sk){
+  if(!CONDS[s.c].t(roll[0],roll[1]))continue;
+  if((s.e=='heal'||s.e=='regen')&&!alive(allies).some(x=>x.hp<x.max))continue;
+  if(s.e=='rev'&&!allies.some(x=>!x.alive&&!(B.caught||[]).includes(x.c)))continue;
+  out.push({s,p:pw(s)});
+ }
+ return out;
+}
+async function actOne(u,allies,foes,roll,best){
+ const e=el(u);
  const fs=alive(foes);if(!fs.length)return;
- const best=choose(u,roll,allies);
+ // 発動した技の条件バッジを強く光らせる。敵の「？」はここで中身が見える
+ if(best){const j=u.c.sk.indexOf(best.s),bd=j>=0&&e.querySelectorAll('.cnd .wc')[j];
+  if(u.side=='foe'&&u.c.vis&&j>=0)u.c.vis[j]=true;
+  if(bd){if(u.side=='foe'){bd.className='wc k'+CKIND(best.s);bd.innerHTML=(isS(best.s)?'<em>S</em>':'')+(CBG[best.s.c]||CONDS[best.s.c].l)}
+   bd.classList.remove('fire');void bd.offsetWidth;bd.classList.add('fire')}}
  const s=best?best.s:{c:'even',r:'single',e:'atk',k:'none'},p=best?best.p:.5;
  const name=best?skName(s):'たいあたり';
  const crit=p>=2.4;
