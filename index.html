@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ASTRO BREEDER 試作</title>
-<meta name="claude:search" content="ドット絵の生き物を合体させて育て、ダイス2個で技が決まるオートバトルで戦うスマホ縦持ち向けのブラウザゲーム試作。最初に3体から1体を選び、自分の惑星を拠点に、3つの候補からほかのプレイヤーの星を選んで探索し、倒した生き物を連れて帰って合体させる。技は発動条件・範囲・効果・代償のパーツでできていて、子は親からパーツごとに受け継ぐ。8ビット風のレトロな見た目のモンスター育成とダイスゲーム。">
+<meta name="claude:search" content="ドット絵の生き物を合体させて育て、ダイス2個で技が決まるオートバトルで戦うスマホ縦持ち向けのブラウザゲーム試作。最初に3体から1体を選び、自分の惑星を拠点に、3つの候補からほかのプレイヤーの星を選んで探索し、倒した生き物を捕獲して合体させる。技は発動条件・範囲・効果・代償のパーツでできていて、子は親からパーツごとに受け継ぐ。8ビット風のレトロな見た目のモンスター育成とダイスゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -627,7 +627,7 @@ function title(){
  const sv=load()&&S.roster.length;
  app.innerHTML=`<h1>ASTRO BREEDER</h1><p class="mu">試作版・数値はすべて仮です</p>
  <div class="hero">${tmp.st.map(c=>`<img class="spr" src="${sprite(c)}" alt="${c.name}">`).join('')}</div>
- <p>敵も味方も共通のダイス2個の出目で技と装備が決まるオートバトル。ほかの星を探索して新しい種を連れて帰り、合体させて世界に一匹だけの子を育てよう。</p>
+ <p>敵も味方も共通のダイス2個の出目で技と装備が決まるオートバトル。ほかの星を探索して新しい種を捕獲し、合体させて世界に一匹だけの子を育てよう。</p>
  <div class="row">${sv?`<button class="btn pri" id="cont">続きから（ステージ${S.stage}）</button>`:''}<button class="btn ${sv?'':'pri'}" id="new">はじめから</button></div>`;
  if(sv)$('cont').onclick=()=>go('hub');
  $('new').onclick=()=>{tmp.st=starters();go('pick')};
@@ -648,7 +648,7 @@ function hub(){
  const w=homeWeights(),kinds=TK.filter(t=>S.roster.some(c=>c.t==t));
  app.innerHTML=`<div class="home"><img class="spr" src="${planet(w,S.home.seed)}" alt="あなたの星"><div><div class="hnr"><h2>${esc(S.home.name)}</h2><button class="pen" id="hn" aria-label="星の名前を変える" title="星の名前を変える"><svg viewBox="0 0 10 10" width="18" height="18" fill="none" aria-hidden="true"><path d="M3 7L7 3" stroke="#fee761" stroke-width="2.6"/><path d="M7 3L8.6 1.4" stroke="#f6757a" stroke-width="2.6"/><path d="M1.2 8.8L3 7" stroke="#f4f4e8" stroke-width="1.6"/></svg></button></div><div class="sm">${TYPES[S.home.t].l}の星・探索ランク ${S.stage}</div>
  <div class="eco">${kinds.map(t=>`${tchip(t)}<span class="sm">${S.roster.filter(c=>c.t==t).length}</span>`).join('')}</div>
- <div class="sm mu">住んでいる系統 ${kinds.length}/${TK.length}。ほかの星から新しい系統を連れて帰ると、星の色が増えます。</div></div></div>
+ <div class="sm mu">住んでいる系統 ${kinds.length}/${TK.length}。ほかの星から新しい系統を捕獲すると、星の色が増えます。</div></div></div>
  <p class="sm mu">緑の枠が出撃メンバー（3体まで）。タップで詳しく見る・入れ替え。</p>
  <div class="list mini">${S.roster.map(c=>card(c,{tap:1,cls:c.out?'out':'',badge:c.out?'<span class="badge">出撃</span>':''})).join('')}</div>
  <p class="sm mu">仲間 ${S.roster.length}/${MAXN}${FB.on?'・クラウドに保存中':''}</p>${guideHTML()}
@@ -992,7 +992,7 @@ function explore(){
 function foeCard(c){
  const sk=c.sk.some(isS);return `<div class="card foeC${sk?' sfoe':''}${c.ace?' acef':''}"><img class="spr r${c.rar}" src="${sprite(c)}" alt=""><div class="nm">${c.ace?'<span class="crn" title="星の持ち主の相棒">♛</span>':''}${c.name}<span class="rar s${c.rar}">${'★'.repeat(c.rar)}</span>${tchip(c.t)}${sk?'<span class="badge s">S技あり</span>':''}</div>
  <div class="sm"><span class="lv">Lv ${c.lv}</span> HP ${c.hp}・攻 ${c.atk}・守 ${c.def}・速 ${c.spd}</div>
- <div class="sm mu">${c.ace?'持ち主の相棒（連れて帰れない）':c.wildOf?`${esc(c.wildOf)}の野生（見た目も力も少し落ちる）`:'野生'}</div>
+ <div class="sm mu">${c.ace?'持ち主の相棒（捕獲できない）':c.wildOf?`${esc(c.wildOf)}の野生（見た目も力も少し落ちる）`:'野生'}</div>
  <div class="sks">${c.sk.map((s,i)=>c.vis[i]?skillHTML(s):'<div class="sk hid"><div class="skh"><span>？？？</span><span class="mu sm">見えない技</span></div></div>').join('')}${c.eqItem?eqRow(c.eqItem,1):''}</div></div>`;
 }
 function prep(){
@@ -1059,10 +1059,10 @@ function recruitOld(){
  const foes=tmp.foes||[];
  const full=S.roster.length>=MAXN;
  const pf=foes.filter(c=>!c.ace),hasAce=pf.length<foes.length;
- app.innerHTML=`<h2>勝った！${tmp.dest?tmp.dest.name+'の探索成功':''}</h2>${xpHTML()}${tmp.drop?`<div class="lbl">装備を手に入れた！</div>${itemCard(tmp.drop)}`:''}<p>この星の種を1体、あなたの星に連れて帰れます。${hasAce?'持ち主の子は連れて帰れません。':''}</p>
+ app.innerHTML=`<h2>勝った！${tmp.dest?tmp.dest.name+'の探索成功':''}</h2>${xpHTML()}${tmp.drop?`<div class="lbl">装備を手に入れた！</div>${itemCard(tmp.drop)}`:''}<p>この星の種を1体、捕獲できます。${hasAce?'持ち主の子は捕獲できません。':''}</p>
  ${full?'<p style="color:var(--yel)">仲間が${MAXN}体でいっぱいです。自分の星で合体するか逃がすと空きができます。</p>':''}
  <div class="list">${pf.map(c=>card(c,{tap:!full,sk:1,cls:tmp.sel==c.id?'sel':'',badge:S.roster.some(x=>x.t==c.t)?'':'<span class="badge a">新しい系統</span>'})).join('')}</div>
- <div class="row"><button class="btn pri" id="ok" ${tmp.sel&&!full?'':'disabled'}>連れて帰る</button><button class="btn" id="no">連れて帰らない</button></div>`;
+ <div class="row"><button class="btn pri" id="ok" ${tmp.sel&&!full?'':'disabled'}>捕獲する</button><button class="btn" id="no">捕獲しない</button></div>`;
  app.querySelectorAll('button.card').forEach(b=>b.onclick=()=>{tmp.sel=b.dataset.id;recruit()});
  $('ok').onclick=()=>{const c=foes.find(x=>x.id==tmp.sel);c.xp=0;delete c.ace;c.out=S.roster.filter(x=>x.out).length<3;S.roster.push(c);tmp={};go('hub')};
  $('no').onclick=()=>{tmp={};go('hub')};
@@ -1152,7 +1152,7 @@ function setupCap(){
  const mark=()=>document.querySelectorAll('.side.foe .u').forEach(x=>x.classList.toggle('pickable',B.picking));B.mark=mark;
  b.onclick=()=>{audioOn();if(B.cap){B.cap=null;B.picking=false}else B.picking=!B.picking;mark();upd()};
  B.me.forEach(u=>{const e=el(u);if(e)e.onclick=()=>unitSheet(u)});
- B.foe.forEach(u=>{const e=el(u);if(!e)return;e.onclick=()=>{if(!B.picking){unitSheet(u);return}if(!u.alive)return;if(u.c.ace){note(u,'持ち主の相棒は捕まえられない','#ff9aa2');return}B.cap=u;B.picking=false;mark();upd();reachText(`合計${capT(u)}以上で捕獲`);if(B.waiting)endWait()}});
+ B.foe.forEach(u=>{const e=el(u);if(!e)return;e.onclick=()=>{if(!B.picking){unitSheet(u);return}if(!u.alive)return;if(u.c.ace){note(u,'持ち主の相棒は捕獲できない','#ff9aa2');return}B.cap=u;B.picking=false;mark();upd();reachText(`合計${capT(u)}以上で捕獲`);if(B.waiting)endWait()}});
 }
 function unitSheet(u){const d=overlay(`${u.side=='foe'?foeCard(u.c):card(u.c,{sk:1})}<p class="sm mu">いまのHP ${Math.max(0,u.hp)}/${u.max}${u.side=='foe'&&!u.c.ace&&u.alive?`・チップは合計${capT(u)}以上で捕獲`:''}</p><button class="btn pri" id="usc">閉じる</button>`);d.classList.add('ovc');d.querySelector('#usc').onclick=()=>d.remove()}
 function choiceWait(){return new Promise(res=>{const b=$('rollb');if(!b){res();return}B.waiting=res;b.disabled=false;b.onclick=()=>{audioOn();B.picking=false;B.mark&&B.mark();B.updCap&&B.updCap();endWait()}})}
