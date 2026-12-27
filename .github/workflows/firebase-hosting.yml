@@ -1,0 +1,23 @@
+name: Firebase Hosting に公開
+# main に変更が入るたびに、Firebase Hosting（astro-breeder.web.app）へ公開する
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 鍵がまだ登録されていないときは何もしない
+        if: env.HAS_SA != 'true'
+        run: echo "FIREBASE_SERVICE_ACCOUNT が未登録なので公開をとばします"
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: env.HAS_SA == 'true'
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: dice-80daf
+          channelId: live

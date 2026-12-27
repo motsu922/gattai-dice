@@ -1,0 +1,7 @@
+{
+  "hosting": {
+    "site": "astro-breeder",
+    "public": ".",
+    "ignore": ["firebase.json", "README.md", "firestore.rules", "**/.*", "**/node_modules/**"]
+  }
+}

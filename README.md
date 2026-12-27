@@ -4,7 +4,7 @@
 
 ## 遊び方
 
-公開版：https://motsu922.github.io/gattai-dice/
+公開版：https://astro-breeder.web.app/（Firebase Hosting）
 
 
 `index.html` をブラウザで開くと遊べます。インストールは要りません。セーブはブラウザ（localStorage）に保存されます。
@@ -28,6 +28,10 @@
 4. ウェブアプリを追加して、firebaseConfig を `FB_CONFIG` に入れる
 
 Claude のページの中では外部への通信が止められているので、Firebase につながるのは GitHub Pages などで公開したこのファイルです。
+
+## Firebase Hosting への公開
+
+main に変更が入ると、GitHub Actions が Firebase Hosting のサイト astro-breeder に自動で公開します（`.github/workflows/firebase-hosting.yml`）。リポジトリの Secrets に `FIREBASE_SERVICE_ACCOUNT`（サービスアカウントの鍵の JSON）が入っていないあいだは、公開をとばします。
 
 ## 注意
 
