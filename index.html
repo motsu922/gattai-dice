@@ -355,6 +355,15 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 .news{text-align:left;background:var(--pn);border:2px solid var(--ln);padding:6px 8px;display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.4}
 .nwh{color:var(--yel);font-size:14px;display:flex;align-items:center;gap:6px}.nwu{font-size:11px;background:var(--red,#e43b44);color:#fff;padding:0 5px}
 .nwr{display:flex;gap:8px}.nwr span{flex:none;color:var(--mu)}
+
+/* 効果アイコンと技名はキャラの絵に重ねる（縦に伸ばさない） */
+.bt .stt{position:absolute;left:2px;right:2px;top:16%;min-height:0!important;height:auto;display:flex;flex-wrap:wrap;gap:1px;justify-content:flex-start;pointer-events:none;z-index:3;line-height:1}
+.sti{display:inline-flex;align-items:flex-end;font-size:10px;line-height:13px;color:#fff;padding:0 2px;border:1px solid #000a;text-shadow:0 1px 0 #000}.sti small{font-size:8px;line-height:10px;margin-left:1px}
+.stl{display:flex;flex-direction:column;gap:4px;font-size:13px}.stl .sti{margin-right:6px;font-size:12px;line-height:16px}
+.bt .act{top:42%!important;left:50%!important;right:auto!important;transform:translate(-50%,-50%)!important;background:none!important;color:#fff!important;font-size:14px!important;padding:0!important;z-index:6!important;text-shadow:-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000,-1px -1px #000,1px 1px #000,1px -1px #000,-1px 1px #000;pointer-events:none}
+.bt .act.on{opacity:1}
+.bt .stt{top:17px!important}.bt .eqb{z-index:5}
+.bt .hpw{flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
 </style>
 </head>
 <body>
@@ -1282,7 +1291,21 @@ function setupCap(){
  B.me.forEach(u=>{const e=el(u);if(e)e.onclick=()=>unitSheet(u)});
  B.foe.forEach(u=>{const e=el(u);if(!e)return;e.onclick=()=>{if(!B.picking){unitSheet(u);return}if(!u.alive)return;if(u.c.ace){note(u,'持ち主の相棒は捕獲できない','#ff9aa2');return}B.cap=u;B.picking=false;mark();upd();reachText(`合計${capT(u)}以上で捕獲`);if(B.waiting)endWait()}});
 }
-function unitSheet(u){const d=overlay(`${u.side=='foe'?foeCard(u.c):card(u.c,{sk:1})}<p class="sm mu">いまのHP ${Math.max(0,u.hp)}/${u.max}${u.side=='foe'&&!u.c.ace&&u.alive?`・チップは合計${capT(u)}以上で捕獲`:''}</p><button class="btn pri" id="usc">閉じる</button>`);d.classList.add('ovc');d.querySelector('#usc').onclick=()=>d.remove()}
+// 効果アイコン：キャラの絵の上に小さく重ねる。数字は残りターン（盾はバリアの量）。キャラをタップすると説明が見られる
+function stOf(u){const a=[];
+ if(u.po)a.push(['毒','#b55088',u.po.t,'毒：ターンの終わりにダメージ']);
+ if(u.sh)a.push(['盾','#0099db',u.sh,'バリア：この量までダメージを防ぐ']);
+ if(u.am>1)a.push(['力','#e8741c','↑','力アップ：与えるダメージが上がる']);
+ if(u.am<1)a.push(['力','#5a6988','↓','力ダウン：与えるダメージが下がる']);
+ if(u.dm<1)a.push(['守','#a33','↓','守りダウン：受けるダメージが上がる']);
+ if(u.rest)a.push(['休','#5a6988','','休み：次の番は動けない']);
+ if(u.stn)a.push(['痺','#c9a227','','しびれ：次の番は動けない']);
+ if(u.ct)a.push(['構','#2a7fae',u.ct.t,'カウンターの構え：攻撃されるとやり返す']);
+ if(u.rg)a.push(['再','#3e8948',u.rg.t,'リジェネ：ターンの終わりにHPが回復']);
+ return a}
+const stIcons=u=>stOf(u).map(([l,c,n])=>`<span class="sti" style="background:${c}">${l}${n!==''&&n!=null?`<small>${n}</small>`:''}</span>`).join('');
+const stList=u=>{const a=stOf(u);return a.length?`<div class="stl">${a.map(([l,c,n,x])=>`<div><span class="sti" style="background:${c}">${l}${n!==''&&n!=null?`<small>${n}</small>`:''}</span>${x}</div>`).join('')}</div>`:''};
+function unitSheet(u){const d=overlay(`${u.side=='foe'?foeCard(u.c):card(u.c,{sk:1})}<p class="sm mu">いまのHP ${Math.max(0,u.hp)}/${u.max}${u.side=='foe'&&!u.c.ace&&u.alive?`・チップは合計${capT(u)}以上で捕獲`:''}</p>${stList(u)}<button class="btn pri" id="usc">閉じる</button>`);d.classList.add('ovc');d.querySelector('#usc').onclick=()=>d.remove()}
 function choiceWait(){return new Promise(res=>{const b=$('rollb');if(!b){res();return}B.waiting=res;b.disabled=false;b.onclick=()=>{audioOn();B.picking=false;B.mark&&B.mark();B.updCap&&B.updCap();endWait()}})}
 function endWait(){const r=B&&B.waiting;if(!r)return;B.waiting=null;const b=$('rollb');if(b){b.disabled=true;b.onclick=null}r()}
 async function doCapture(u){
@@ -1359,7 +1382,7 @@ function draw(u){
  e.querySelector('.hp i').style.background=u.hp/u.max<.3?'var(--red)':'';
  e.querySelector('.hpn').textContent=`${Math.max(0,u.hp)}/${u.max}`;
  const t=[];if(u.po)t.push('毒');if(u.sh)t.push('盾'+u.sh);if(u.am>1)t.push('力↑');if(u.am<1)t.push('力↓');if(u.dm<1)t.push('守↓');if(u.rest)t.push('休');if(u.stn)t.push('痺');if(u.ct)t.push('構');if(u.rg)t.push('再');
- e.querySelector('.stt').textContent=t.join(' ');
+ e.querySelector('.stt').innerHTML=stIcons(u);
  const sb=e.querySelector('.shb');if(sb){const on=u.alive&&u.sh>0;sb.classList.toggle('on',on);sb.innerHTML=on?`<img class="spr" src="${icon({e:'shield',rar:1})}" alt="盾">${u.sh}`:''}
  const b=e.querySelector('.eqb');b.textContent=u.eqOn?ITEMS[u.eqOn.e].s+'!':'';b.classList.toggle('on',!!u.eqOn);
  e.classList.toggle('dead',!u.alive);
