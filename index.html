@@ -3,28 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080e22">
 <title>ASTRO BREEDER</title>
 <meta name="claude:search" content="ドット絵の生き物を合体させて育て、ダイス2個で技が決まるオートバトルで戦うスマホ縦持ち向けのブラウザゲーム試作。最初に3体から1体を選び、自分の惑星を拠点に、3つの候補からほかのプレイヤーの星を選んで探索し、倒した生き物を捕獲して合体させる。技は発動条件・範囲・効果・代償のパーツでできていて、子は親からパーツごとに受け継ぐ。8ビット風のレトロな見た目のモンスター育成とダイスゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#13141f;--pn:#22243a;--pn2:#2d3050;--ln:#41456e;--ink:#f4f4e8;--mu:#a8acc8;--red:#e43b44;--yel:#fee761;--cy:#2ce8f5;--org:#f77622;--grn:#63c74d}
+:root{color-scheme:dark;--bg:#080e22;--pn:#182443;--pn2:#25345c;--ln:#40537e;--ink:#f5f7ff;--mu:#a9bcdf;--red:#fb5367;--yel:#ffdc68;--cy:#66edff;--org:#f77622;--grn:#63c74d}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DotGothic16",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit;cursor:pointer}
-#app{max-width:480px;margin:0 auto;min-height:100%;padding:12px 12px 24px;display:flex;flex-direction:column;gap:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DotGothic16","Yu Gothic UI","Hiragino Kaku Gothic ProN",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+#app{max-width:480px;margin:0 auto;min-height:100%;min-height:100dvh;padding:14px 14px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 h1{font-size:34px;line-height:1.05;margin:8px 0 0;font-weight:400;color:var(--yel)}
-h2{font-size:22px;line-height:1.2;margin:4px 0;font-weight:400}
+h2{font-size:22px;line-height:1.2;margin:4px 0;font-weight:bold;letter-spacing:.02em}
 p{margin:0}
 .mu{color:var(--mu)}
 .sm{font-size:13px}
-.btn{min-height:48px;padding:8px 16px;border:3px solid var(--ink);background:var(--pn2);border-radius:4px;box-shadow:0 4px 0 #000;font-size:17px}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
-.btn.pri{background:var(--red);border-color:#ffd0d3}
-.btn:disabled{opacity:.4;pointer-events:none}
-.btn:focus-visible,.card:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>.btn{flex:1 1 140px}
 .spr{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
@@ -37,9 +34,8 @@ p{margin:0}
 .xpb{display:inline-block;width:44px;height:6px;background:#000;border-radius:2px;overflow:hidden;vertical-align:1px;margin-right:6px}.xpb i{display:block;height:100%;background:var(--cy)}
 .xpl{background:var(--pn);border:3px solid var(--ln);border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-size:15px}
 .xpl .up{color:var(--yel)}
-.ty{font-size:12px;padding:0 5px;border-radius:3px;color:#111;margin-left:6px;vertical-align:2px}
-.home{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;background:radial-gradient(circle at 30% 30%,#2b2e55,#0c0d16 70%);border:3px solid var(--ln);border-radius:8px;padding:12px}
-.home img{width:120px;height:120px;animation:spin 8s steps(8) infinite alternate}
+.ty{background:var(--tc);font-size:12px;padding:0 5px;border-radius:3px;color:#111;margin-left:6px;vertical-align:2px}
+
 @keyframes spin{to{transform:rotate(8deg)}}
 .smap{position:relative;aspect-ratio:4/5;border:3px solid var(--ln);background:radial-gradient(circle at 30% 40%,#2b2e5566,transparent 45%),radial-gradient(circle at 75% 70%,#3c1d6e55,transparent 40%),#07081a;overflow:hidden;box-shadow:0 4px 0 #000}
 .smap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -73,16 +69,14 @@ p{margin:0}
 .chip.oA{border-color:var(--org)}.chip.oB{border-color:var(--cy)}.chip.oM{border-color:var(--yel);border-style:dashed}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mu)}
 .legend i{display:inline-block;width:12px;height:12px;border:2px solid;vertical-align:-1px;margin-right:4px}
-.hero{display:flex;justify-content:center;gap:4px;padding:20px 0 8px;background:linear-gradient(#22243a,#13141f);border-radius:8px;border:3px solid var(--ln)}
-.hero img{width:30%;max-width:130px;aspect-ratio:1;animation:bob 1.6s steps(2) infinite}
-.hero img:nth-child(2){animation-delay:.4s}.hero img:nth-child(3){animation-delay:.8s}
+
 @keyframes bob{50%{transform:translateY(-6px)}}
 .list{display:flex;flex-direction:column;gap:8px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tag{background:var(--pn2);padding:4px 10px;border-radius:4px;font-size:14px}
 /* battle */
 .bt{display:flex;flex-direction:column;gap:8px;min-height:calc(100dvh - 36px)}
-.side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.side{display:flex;justify-content:center;gap:4px}
 .u{position:relative;background:var(--pn);border:3px solid var(--ln);border-radius:6px;padding:6px 4px;text-align:center;transition:opacity .3s}
 .u img{width:100%;max-width:84px;aspect-ratio:1;margin:0 auto}
 .foe .u{border-color:#5c2b36}
@@ -92,8 +86,7 @@ p{margin:0}
 .hpn{font-size:12px;color:var(--mu)}
 .stt{font-size:12px;min-height:18px;color:var(--yel)}
 .u.dead{opacity:.25}
-.u.empty{visibility:hidden}
-.side .u:not(.empty){cursor:pointer}
+.side .u{cursor:pointer}
 .u.hit{animation:shake .3s}
 .u.go{border-color:var(--yel)}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
@@ -175,10 +168,9 @@ p{margin:0}
 .pk{display:block;width:100%;text-align:left;background:var(--pn);border:3px solid var(--ln);padding:6px 8px}.pk.sel{border-color:var(--yel);box-shadow:0 0 0 2px var(--yel) inset}
 .fnode{display:flex;align-items:center;gap:6px;padding:4px 0}.fnode img{width:40px;height:40px;background:#191a2b;flex:none}.fbr{margin-left:10px;padding-left:8px;border-left:2px solid var(--ln)}.fkid{margin-left:18px;padding:2px 0 4px}
 .crn{color:var(--yel);text-shadow:0 0 4px #fee761aa;margin-right:2px}.foe .u.acef,.card.acef{border-color:var(--yel)!important}
-.pkg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pkc{display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(#262844,#1e2036);border:3px solid var(--ln);padding:12px 4px;text-align:center;box-shadow:0 4px 0 #000;line-height:1.35}.pkc img{width:100%;max-width:110px;aspect-ratio:1;animation:bob 1.6s steps(2) infinite}.pkc .pkt{color:var(--yel)}.pkc.sel{border-color:var(--yel);box-shadow:0 0 0 2px var(--yel) inset,0 4px 0 #000}
+
 /* 縦スクロールを減らす：仲間は3列の小さなタイル、主なボタンは画面の下に固定、地図は画面の高さに合わせる */
-#app{gap:8px;padding-top:8px}
-.home{grid-template-columns:72px minmax(0,1fr);padding:8px;gap:8px}.home img{width:72px;height:72px}
+
 .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .mini .card{grid-template-columns:1fr;justify-items:center;text-align:center;padding:6px 4px;gap:2px}
 .mini .card .spr{width:52px!important;height:52px!important;margin:0!important;grid-row:auto}
@@ -186,12 +178,10 @@ p{margin:0}
 .mini .card>.sm{font-size:0;line-height:1.3}.mini .card>.sm .lv{font-size:12px}.mini .card>.sm.mu{display:none}
 .bar{position:sticky;bottom:0;z-index:6;background:linear-gradient(transparent,var(--bg) 14px);padding:14px 0 calc(6px + env(safe-area-inset-bottom));margin-top:-6px}
 .row.bar .btn{flex:1 1 0;min-height:46px;font-size:15px;padding:4px 6px}
-#dinfo.bar .dest{padding:6px 8px;grid-template-columns:48px minmax(0,1fr)}#dinfo.bar .dest img{width:48px;height:48px}#dinfo.bar #goD{margin-top:6px!important}
+#dinfo .dest{gap:5px 8px;padding:6px 8px;grid-template-columns:48px minmax(0,1fr)}#dinfo .dest img{width:48px;height:48px}
 .smap{aspect-ratio:auto;height:min(54dvh,118vw)}
-.sht{min-height:104px;padding:6px 4px}.sht>img{width:44px;height:44px}
 .gtip{color:var(--yel);font-size:15px;margin:2px 0 -4px}
-.btn.guide{border-color:var(--yel);box-shadow:0 0 0 3px var(--yel),0 4px 0 #000;animation:gpl 1s steps(2) infinite}
-@keyframes gpl{50%{box-shadow:0 0 0 1px var(--yel),0 4px 0 #000}}
+
 details>summary{cursor:pointer;min-height:32px;padding:4px 0;color:var(--cy)}
 .decoL{position:absolute;inset:0;pointer-events:none;z-index:0}.decoL img{position:absolute;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(0 2px 0 #0008)}
 .decoP{flex:0 0 auto!important;width:100%;aspect-ratio:3/4;height:auto!important;min-height:280px;max-height:55dvh;background-size:cover;background-position:center}
@@ -209,7 +199,6 @@ details>summary{cursor:pointer;min-height:32px;padding:4px 0;color:var(--cy)}
 .shg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .sht{display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(#262844,#1e2036);border:3px solid var(--ln);padding:10px 4px 8px;box-shadow:0 4px 0 #000;min-height:128px}
 .sht:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
-.sht:disabled{opacity:.45}
 .sht>img{width:56px;height:56px;background:#191a2b}
 .shn{font-size:14px;line-height:1.2;text-align:center}.shn small{display:block;font-size:11px;color:var(--mu)}
 .shp{font-size:16px;color:var(--yel)}
@@ -250,11 +239,10 @@ details>summary{cursor:pointer;min-height:32px;padding:4px 0;color:var(--cy)}
 @keyframes fls{60%{opacity:0;transform:scale(1)}70%{opacity:1}100%{opacity:0;transform:scale(14)}}
 
 /* 見た目の追加（同時ターン・装備・演出） */
-body{background:#0b0c18 radial-gradient(1px 1px at 12% 18%,#f4f4e8 99%,transparent) ,radial-gradient(1px 1px at 72% 8%,#fee761 99%,transparent),radial-gradient(1px 1px at 38% 62%,#8b9bb4 99%,transparent),radial-gradient(1px 1px at 88% 44%,#f4f4e8 99%,transparent),radial-gradient(1px 1px at 22% 84%,#8b9bb4 99%,transparent),radial-gradient(1px 1px at 58% 92%,#f4f4e8 99%,transparent);background-attachment:fixed}
+
 .card,.dest,.item,.sheet{box-shadow:0 4px 0 #000}
 .card{background:linear-gradient(#262844,#1e2036)}
 .arena{position:relative;border:3px solid var(--ln);border-radius:8px;padding:8px 6px;display:flex;flex-direction:column;gap:8px;background-size:cover;background-position:center;image-rendering:pixelated;flex:1;overflow:hidden}
-.arena .u{background:rgba(12,13,24,.55);backdrop-filter:blur(1px)}
 .arena .mid{background:rgba(8,9,18,.78);flex:none;grid-template-columns:minmax(0,1fr);gap:6px}
 .drow{display:flex;align-items:center;gap:8px}
 .dl{width:3.2em;font-size:13px;color:var(--mu)}
@@ -308,11 +296,10 @@ body{background:#0b0c18 radial-gradient(1px 1px at 12% 18%,#f4f4e8 99%,transpare
 .die.roll b.on{background:#ff4df0;box-shadow:0 0 6px #ff4df0}
 @keyframes glitch{0%{transform:translate(-2px,1px);filter:hue-rotate(0)}50%{transform:translate(2px,-1px);filter:hue-rotate(90deg) brightness(1.4)}100%{transform:none}}
 .ds{color:var(--cy);text-shadow:0 0 6px #2ce8f5aa}
-/* 画面全体にダイスと同じ走査線 */
 /* ドット風の窓枠：角丸をやめ、角を1段欠いた形に */
-.btn,.card,.dest,.item,.sheet,.home,.hero,.arena,.mid,.xpl,.u,.log,.wait,.sk,.tag,.card .spr,.item img,#nmin,.ty,.badge,.chip,.ic,.srk{border-radius:0}
-.home,.hero,.arena,.mid,.xpl,.log,.wait,.tag{clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;background:repeating-linear-gradient(0deg,transparent 0 3px,#2ce8f512 3px 4px)}
+.home,.arena,.mid,.log,.wait,.sk,.tag,.card .spr,.item img,#nmin,.ty,.badge,.chip,.ic,.srk{border-radius:0}
+.home,.arena,.mid,.xpl,.log,.wait,.tag{clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+
 /* 状態のオーラ：力↑は金色のオーラ、毒は紫の泡、そのほかの弱体は暗い影 */
 .u.buf::before{content:'';position:absolute;inset:-3px;pointer-events:none;z-index:1;background:linear-gradient(to top,#feae3440,transparent 65%);box-shadow:0 0 10px #feae3499,inset 0 0 12px #feae3466;animation:aura .6s steps(2) infinite}
 @keyframes aura{50%{box-shadow:0 0 16px #fee761cc,inset 0 0 18px #feae3499;opacity:.75}}
@@ -334,7 +321,6 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 .ibs{display:flex;gap:4px;flex:none}.ib{width:36px;height:32px;min-height:0;padding:0;font:inherit;font-size:14px;line-height:1;letter-spacing:-2px;background:var(--pn2);border:2px solid var(--ln);color:var(--ink);cursor:pointer}
 .bt .arena{flex:1 1 0;min-height:0;padding:4px;gap:4px}
 .bt .wait{flex:none}.bt .wait .aml{font-size:10px;flex-wrap:wrap;row-gap:0;white-space:normal}
-.bt .side{gap:4px}
 .bt .u{padding:2px 2px;border-width:2px}
 .bt .u img{width:calc(var(--sz,56px)*min(var(--s,1),1.1));height:auto;max-width:none!important;image-rendering:pixelated}
 .bt .u .nm{font-size:12px;line-height:1.2}
@@ -352,9 +338,6 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 @keyframes twk{0%,100%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1.3)}60%{opacity:0;transform:scale(.6)}}
 @media (prefers-reduced-motion:reduce){.decoL img.lux,img.spr.lux,.spk i{animation:none}}
 .dpick{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}.dpk{min-height:54px!important;padding:4px 1px!important;font-size:10px!important}.dpk img{width:26px!important;height:26px!important}
-.news{text-align:left;background:var(--pn);border:2px solid var(--ln);padding:6px 8px;display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.4}
-.nwh{color:var(--yel);font-size:14px;display:flex;align-items:center;gap:6px}.nwu{font-size:11px;background:var(--red,#e43b44);color:#fff;padding:0 5px}
-.nwr{display:flex;gap:8px}.nwr span{flex:none;color:var(--mu)}
 
 /* 効果アイコンと技名はキャラの絵に重ねる（縦に伸ばさない） */
 .bt .stt{position:absolute;left:2px;right:2px;top:16%;min-height:0!important;height:auto;display:flex;flex-wrap:wrap;gap:1px;justify-content:flex-start;pointer-events:none;z-index:3;line-height:1}
@@ -396,7 +379,6 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 .bt .u .hpw .hpn{font-size:10px!important;line-height:12px!important;color:#fff;text-shadow:-1px 0 #000,1px 0 #000,0 -1px #000,0 1px #000}
 .bt .cnd{bottom:24px}
 .bt .stt{top:18px!important}
-.bt .u.empty{min-height:calc(var(--sz,56px) + 4px)}
 .lsh{display:flex;align-items:center;justify-content:space-between;gap:8px}.lsh>p,.lsh>.lbl{margin:0;flex:1;min-width:0}
 .btn.sbtn{flex:none;min-height:32px!important;padding:2px 12px!important;font-size:13px!important}
 /* キャラの絵を全体に2割ほど小さく（戦闘の枠の大きさはそのまま） */
@@ -436,10 +418,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 @keyframes vsX{from{transform:scale(3);opacity:0}}
 .vsk{font-size:11px;color:var(--mu)}
 @media (prefers-reduced-motion:reduce){.vf .vsc,.vm .vsc,.vsx{animation:none}}
-.nwr.hl{background:linear-gradient(90deg,#5e4708,#3a2a05);border:2px solid #fee761;color:#fff4a8;padding:4px 6px;font-size:14px;box-shadow:0 0 8px #fee76166;animation:nwg 1.8s steps(4) infinite}.nwr.hl span{color:#fee761}
-@keyframes nwg{50%{box-shadow:0 0 14px #fee761aa}}
+
 .gift{text-align:center}.gfi{font-size:48px;animation:vsX .5s cubic-bezier(.2,1.4,.4,1) both}.gift b{color:#fee761;font-size:20px;font-weight:400}
-@media (prefers-reduced-motion:reduce){.nwr.hl,.gfi{animation:none}}
+@media (prefers-reduced-motion:reduce){.gfi{animation:none}}
 .card{position:relative}
 .eqd{position:absolute;left:6px;top:6px;z-index:3;width:20px;height:20px;border:2px solid;display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 0 0 1px #000}
 .eqd img{width:14px;height:14px;image-rendering:pixelated}
@@ -450,6 +431,174 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 .bt .u .shb{top:18px;right:2px;font-size:11px;padding:1px 3px;border-width:1px;background:#0a1a58cc}
 .bt .u .eqd{top:36px}
 .wkt{margin-left:4px;font-size:10px;padding:0 3px;background:#3a2a4a;color:#d9b3ff;border:1px solid #6b2d8f;vertical-align:middle}
+/* 星空と共通の操作部品 */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0c123d55,#080e22ee),var(--stars) center top/384px 480px,radial-gradient(ellipse at top,#283066,#080e22 75%);image-rendering:pixelated}
+.btn{min-height:48px;padding:8px 16px;border:2px solid #566699;background:linear-gradient(#2a3865,#1b274c);box-shadow:inset 0 2px #ffffff16,0 3px #05091b;border-radius:6px;font-size:16px}
+.btn.pri{background:linear-gradient(#ffe678,#ffbd45);border-color:#ffe99c;color:#241931;font-weight:bold;box-shadow:inset 0 2px #fff2a5,0 3px #a7592c,0 5px #060a1d}
+.btn:active,.btn.pri:active{transform:translateY(2px);box-shadow:0 1px #04091c}
+.btn:disabled{opacity:.55;pointer-events:none}
+.tag{background:#202e56;color:#d2e5ff}
+.card,.dest,.sht,.item,.xpl{border-width:2px;border-radius:7px;background:linear-gradient(140deg,#222e56,#111c3a);box-shadow:0 3px #05091b}
+.sheet{background:linear-gradient(#1c284b,#0b122a 65%);border:2px solid #536797;border-radius:12px 12px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.sheet>*{flex-shrink:0}
+.ovc .sheet{border-radius:12px}
+.sk,.sht>img{background:#0d1631}
+.sk{padding:8px 10px}
+.sht>img{border-radius:6px}
+.sht:disabled{opacity:.62}
+#app:has(#frx)>.row{position:sticky;bottom:0;padding:10px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 12px)}
+
+/* タイトル */
+#app:has(.landing){background:#080e22;padding-top:0;gap:16px}
+.landing{position:relative;margin:0 -14px;isolation:isolate}
+.landing h1{margin:0}
+.landing h1 img{width:100%}
+.cast{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:3%;padding-bottom:17%}
+.cast img{width:25%;animation:bob 2.4s steps(3) infinite;filter:drop-shadow(0 3px #100f2d77)}
+.cast img:nth-child(2){width:28%;animation-delay:-.8s;margin-bottom:-1.5%}
+.cast img:nth-child(3){animation-delay:-1.6s}
+.intro{text-align:center;color:#dae6ff;font-size:clamp(12px,3.7vw,16px);line-height:1.85;margin-top:-12px}
+.launch{display:flex;justify-content:center;align-items:center;gap:10px;min-height:56px;font-size:20px;letter-spacing:.06em}
+.launch:before{content:'';border:7px solid transparent;border-right:0;border-left:10px solid currentColor}
+.launch small{font-size:13px;letter-spacing:0}
+.news{display:grid;gap:0;font-size:13px;margin-top:8px;background:transparent;border:0;border-top:1px solid #35446b;padding:14px 0 0;line-height:1.6;color:#cbd8f6}
+.nwh{display:flex;align-items:center;font-size:16px;font-weight:bold;color:#f5f7ff;margin-bottom:8px;gap:10px}
+.nwh:before{content:'';width:5px;height:14px;background:var(--cy);box-shadow:0 0 9px #52dfff75}
+.nwu{background:#a63760;border-radius:3px;padding:1px 6px}
+.nwr{display:flex;align-items:baseline;padding:8px 2px;gap:12px;overflow-wrap:anywhere}
+.nwr+.nwr:not(.hl){border-bottom:1px solid #1e2b49}
+.nwr span{flex:none;color:#8ea7d4;font-variant-numeric:tabular-nums}
+.nwr.hl{background:#382b24;border:1px solid #efb44e;border-radius:6px;padding:9px;box-shadow:none;animation:none;align-items:center;font-size:13px}
+.nwr.hl span{font-size:20px}
+
+/* 最初の仲間 */
+.pick-head{text-align:center;margin:clamp(8px,4dvh,42px) 0 6px}
+.pick-head h2{margin-bottom:8px}
+.pkg{display:grid;gap:12px;margin-bottom:6px}
+.pkc{display:grid;grid-template-columns:30% 1fr 18px;align-items:center;text-align:left;gap:10px;min-height:clamp(114px,19dvh,164px);padding:10px;border:2px solid #445584;border-radius:9px;background:radial-gradient(ellipse at 12% 75%,color-mix(in srgb,var(--type) 32%,transparent),transparent 55%),linear-gradient(130deg,#25335a,#121b39);box-shadow:0 4px #05091b}
+.pkc img{width:100%;animation:bob 2.4s steps(3) infinite}
+.pkc .nm{font-size:19px;font-weight:bold}
+.pkt{display:inline-block;margin-left:8px;color:var(--yel);font-size:13px}
+.pdesc{display:block;text-wrap:balance;margin-top:6px;font-size:14px;color:#d4e1ff;line-height:1.6}
+.tick{width:18px;height:18px;border:2px solid #5a6c9c;border-radius:50%}
+.pkc[aria-pressed=true]{border-color:var(--yel);box-shadow:0 0 0 1px var(--yel),0 0 18px #ffce4833}
+.pkc[aria-pressed=true] .tick{border-color:var(--yel);background:var(--yel);box-shadow:inset 0 0 0 3px #172044}
+
+/* 拠点 */
+#app:has(.dock){padding-top:6px;padding-bottom:0}
+.resources,.resources span,.base-menu button,.dock button{display:flex;align-items:center}
+.resources{gap:14px;flex-wrap:wrap}.resources small{font-size:12px;color:#bfd1f8}
+.resources span{gap:6px;font-size:18px;font-variant-numeric:tabular-nums}
+.resources img{width:26px;height:26px}
+.resources .btn,.crew .btn{margin-left:auto;font-size:14px;padding:4px 14px;min-height:42px}
+.home{display:grid;grid-template-columns:31% 1fr;align-items:center;gap:14px;padding:10px 12px 14px;border:2px solid #445886;background:radial-gradient(circle at 18% 65%,color-mix(in srgb,var(--type) 28%,transparent),transparent 55%),linear-gradient(100deg,transparent,#121c3bf0 45%),var(--stars) center/384px 480px,#172650}
+.world{position:relative}
+.world img{width:100%;animation:spin 10s steps(10) infinite alternate}
+.world:after{content:'';position:absolute;inset:36% -12%;border:2px solid #d8e9ffba;transform:rotate(-23deg);border-radius:50%;clip-path:inset(50% 0 0)}
+.hnr h2{font-size:20px}
+.hnr .pen{border:0;background:transparent;width:40px;height:40px}
+.home .lv{margin-left:6px}
+.eco{align-items:center;gap:3px 6px;font-size:13px}
+.eco .ty{margin:0;vertical-align:1px;color:white;background:#131831;border-bottom:2px solid var(--tc);padding:1px 3px}
+.crew h2{font-size:19px;margin-right:auto}
+.crew small{font-weight:normal;font-size:14px;color:var(--mu)}
+.crew .sm{color:#91edbc}
+.crew .btn{margin-left:4px}
+.crew-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.crew-grid .card:not(:only-child){display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:5px 3px 8px;gap:2px}
+.crew-grid .card.out{border-color:#50cca0;background:linear-gradient(#193c4d,#112338)}
+.crew-grid .card .spr{width:60px;height:60px;margin:0;background:none}
+.crew-grid>.card:only-child{grid-column:1/-1;grid-template-columns:26% 1fr;align-items:center;padding:12px;gap:6px 12px}
+.crew-grid>.card:only-child .spr{width:100%;height:auto;aspect-ratio:1}
+.crew-grid>.card:only-child .nm{font-size:17px}
+.crew-grid>.card:only-child .rar{margin-left:4px}
+.crew-grid>.card:only-child .sm.mu{overflow-wrap:anywhere}
+.crew-grid .rar{font-size:12px;line-height:16px;margin:0}
+.crew-grid .nm{font-size:14px;overflow-wrap:anywhere}
+.crew-grid .badge{background:#80ecb6;vertical-align:1px;padding:0 4px}
+.crew-grid .eqd{left:3px;top:3px;width:16px;height:16px}
+.crew-grid .eqd img{width:11px;height:11px}
+.base-menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.base-menu button{font-size:14px;gap:10px;justify-content:flex-start;padding:8px 12px}
+.base-menu svg{width:20px;height:20px;flex:none}
+.dock{position:sticky;bottom:0;z-index:6;margin:auto -14px 0;background:#0e1732;border-top:2px solid #3a4b78;box-shadow:0 -8px 18px #04091ca8;padding:10px 12px calc(11px + env(safe-area-inset-bottom))}
+.dock .gtip{margin:0 0 10px;text-align:center;font-size:14px}
+.dock .row{flex-wrap:nowrap}
+.dock .btn{flex:1 1 0;flex-direction:column;gap:4px;justify-content:center;min-height:68px;font-size:14px;padding:4px 1px;border:1px solid #384e80;box-shadow:0 3px #05091b}
+.dock .btn.guide{border:2px solid var(--yel);background:#40324a;color:#ffeb95;box-shadow:inset 0 -3px #efb94450;animation:none}
+.dock svg,.dock img{width:26px;height:26px;filter:drop-shadow(0 2px 0 #05091b)}
+@media(max-width:359px){
+ .resources{gap:7px}.resources span{gap:3px}.resources .btn{padding:4px 10px}.resources img{width:20px;height:20px}
+ .base-menu button{font-size:13px;gap:6px;padding:6px}
+ .pkc{gap:7px;padding:8px;grid-template-columns:27% 1fr 18px}
+ .pkc .nm{font-size:16px}.pdesc{font-size:13px}
+ .dock .gtip,.dock .btn{font-size:13px}
+ .home{padding:6px 8px 10px}
+ .crew-grid .card .spr{width:54px;height:54px}
+ .crew-grid>.card:only-child .xpb{width:28px}
+}
+@media(prefers-reduced-motion:reduce){.cast img,.pkc img,.world img{animation:none}}
+/* 探索と狩り場 */
+.smap{isolation:isolate;min-height:334px;border:2px solid #425487;border-radius:10px;background:radial-gradient(ellipse at 22% 12%,#3c4386,transparent 48%),radial-gradient(ellipse at 90% 61%,#53276a,transparent 51%),#090f2c}
+.smap:before{content:'';position:absolute;inset:0;z-index:-1;background:var(--stars) center/384px 480px;image-rendering:pixelated}
+.hpl{gap:5px;width:30%;max-width:118px;overflow-wrap:anywhere}
+.hpl img{width:clamp(46px,7.7dvh,72px);height:auto;filter:drop-shadow(0 0 8px #9cc8ff66)}
+.hpl.me img{width:clamp(54px,9dvh,80px);height:auto}
+.hpl.me span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.hpl span{font-size:13px;background:#080d25e6;border-radius:4px;padding:3px 5px;color:#edf5ff;line-height:1.3}
+.hpl span small{display:block;color:#9eddff;font-size:10px}
+.hpl.tgt span{background:var(--yel);color:#121835;text-shadow:none}
+#app:has(.smap){padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#app:has(#dinfo) .smap{height:clamp(270px, min(57dvh,100dvh - 292px),540px);min-height:0}
+#app:has(#dinfo) #bk{min-height:44px;font-size:14px}
+#dinfo .hint{line-height:1.55}
+#app:has(.smap)>.row .btn{padding:6px}
+@media(max-width:360px),(max-height:640px){
+ .hpl{padding:2px;gap:2px}
+ .hpl.me{width:42%}
+ .hpl.me img{width:48px}
+ #dinfo .hint{font-size:13px}
+ .hpl span{font-size:12px;padding:2px}
+ #app:has(.smap){gap:8px}
+}
+
+/* バトル */
+.bt>.top .tag{font-size:13px;background:transparent;clip-path:none;padding:2px}
+.bt #rnd{flex-shrink:0;color:var(--yel)}
+.bt .ib{height:38px;width:40px;border:1px solid #536697;border-radius:5px}
+.bt .arena{border-width:2px}
+.bt .u{flex:0 0 calc((100% - 8px)/3);border-radius:6px;overflow:visible}
+.arena .u{background:linear-gradient(#0b1530f5,#0f1832c4 50%,#060f2ef5);border-color:#4f97bd;backdrop-filter:none}
+.arena .foe .u{border-color:#af556b}
+.arena .u.go{border-color:var(--yel)}
+.bt .mid{padding:10px;border:2px solid #506995;background:linear-gradient(#121d3dec,#090f24f7);box-shadow:inset 0 2px #829cca3b;gap:8px}
+.bt .who{text-align:center;color:#deebff}
+.bt .die{background:#09152d;box-shadow:inset 0 0 10px #009de444,0 3px #106887,0 0 10px #40d2ff44}
+.bt .capr .btn{min-height:48px}
+.bt #cap:disabled{opacity:.8}
+.bt .chipi{margin:0;width:20px;height:20px}
+.bt .wait{padding:5px;background:#141e3d;font-size:12px}
+.bt .wn{width:3.3em;text-align:center}.bt .am .aq{right:-2px;top:-1px;width:8px;height:8px}
+.bt .am{line-height:1.7;border-radius:2px}
+.bt .wait .aml{column-gap:8px;justify-content:center}
+.bt .wait .aml span{white-space:nowrap}
+@media(max-height:680px){
+ #app:has(.dock){gap:8px}
+ .pick-head{margin:4px 0 0}
+ #app:has(.pkg){gap:8px}
+}
+@media(max-height:680px),(max-width:359px){
+ .bt .mid{gap:4px;padding:6px}
+ .bt .die{width:46px;height:46px;padding:5px}
+ .bt .die b{width:8px;height:8px}
+ .bt .capr .btn{font-size:14px;padding:4px;min-height:44px}
+ .bt .who{font-size:13px}
+ .bt .ib{width:34px;height:34px}
+ .bt .wait{padding:3px;font-size:11px}
+ .bt .wr{gap:2px}
+ .bt .hpw{gap:3px}
+ .cnd .wc{padding:0 1px}
+}
 </style>
 </head>
 <body>
@@ -634,9 +783,19 @@ function planet(weights,seed,size=32){
  const r=size/2-2,cx=size/2-.5,off=rn()*6;
  for(let y=0;y<size;y++)for(let xx=0;xx<size;xx++){const dx=xx-cx,dy=y-cx,d=Math.hypot(dx,dy);if(d>r)continue;
   const wob=Math.sin((xx+off)*.6)*.06+Math.sin((y*1.7+xx)*.35+off)*.04;let v=(y/size)+wob;v=((v%1)+1)%1;
-  const col=(bands.find(b=>v<=b[0])||bands[bands.length-1])[1];
-  const light=dx*-.5+dy*-.6;let f=1+light/(r*3);if(d>r-1.5)f*=.7;if((xx+y)%2&&d>r-3)f*=.85;
-  x.fillStyle=sh(col,f);x.fillRect(xx,y,1,1)}
+    const col=(bands.find(b=>v<=b[0])||bands[bands.length-1])[1];
+  // 帯状の雲、明暗の境目、縁の反射光を整数ピクセルで描く
+  const lat=Math.floor((dy+Math.sin(dx*.35+off+dy*.14)*1.5+dx*.23+off)*32/size);
+  const light=(-dx*.75-dy*.6)/r,band=(lat+32)%11;
+  const albedo=band===1||band===2?1.18:band===6?.83:1;
+  const f=light<-.54?.46:light<-.18?.67:light<.18?.87:light<.64?1:1.18;
+  x.fillStyle=sh(col,f*albedo);x.fillRect(xx,y,1,1);
+  if(d>r-1||light>.65||band===1){
+   x.fillStyle=d>r-1?(light>0?'#fffbd78c':'#8185ed77'):light>.65?'#fffeda48':'#ffffff24';
+   x.fillRect(xx,y,1,1)
+  }
+ }
+
  const u=cv.toDataURL();pcache.set(key,u);return u;
 }
 function homeWeights(){const w={};w[S.home.t]=1;for(const c of S.roster)w[c.t]=(w[c.t]||0)+1;return w}
@@ -760,7 +919,7 @@ function eqRow(it,foe){
  const cl=ECOND[it.q.k].l(it.q),cond=cl,n=Math.round(ECOND[it.q.k].p(it.q)*36);
  return `<div class="sk"><div class="skh"><span style="color:${IR[it.rar].col}">装備：${itemName(it)}</span><span class="mu sm">${n}/36・${it.E}pt</span></div><div class="skt"><span class="ph q${it.rar}">${cond}</span>で発動、<span class="ph q${it.rar}">${ITEMS[it.e].d(it.v)}</span>。</div></div>`;
 }
-const tchip=t=>t&&TYPES[t]?`<span class="ty" style="background:${TYPES[t].col}">${TYPES[t].l}</span>`:'';
+const tchip=t=>t&&TYPES[t]?`<span class="ty" style="--tc:${TYPES[t].col}">${TYPES[t].l}</span>`:'';
 // 装備している子のアイコンに、装備の小さな印を重ねる。枠と背景の色が装備のレア度（青・紫・金・赤）
 const eqDot=it=>it&&IR[it.rar]?`<span class="eqd" style="border-color:${IR[it.rar].col};background:${IR[it.rar].col}44" title="装備：${IR[it.rar].l}"><img src="${icon(it)}" alt=""></span>`:'';
 function card(c,o={}){
@@ -787,13 +946,125 @@ function newsLoad(){if(!/^https?:/.test(location.protocol))return;fetch('news.js
 const newsKey=()=>NEWS.map(x=>x.d+x.t).join('|').length+':'+(NEWS[0]?NEWS[0].d+NEWS[0].t:'');
 function newsHTML(){let seen='';try{seen=localStorage.getItem('astro-news-seen')||''}catch(e){}const nu=seen!==newsKey();
  return `<div class="news"><div class="nwh">お知らせ${nu?'<span class="nwu">新着</span>':''}</div>${NEWS.slice(0,4).map(x=>`<div class="nwr${x.hl?' hl':''}"><span>${x.hl?'🎁':esc(x.d.slice(5).replace('-','/'))}</span>${esc(x.t)}</div>`).join('')}</div>`}
+// 星空とタイトルの一枚絵。演出用の乱数はゲーム本体から独立させておく。
+function nightSky(x,w,h,seed){
+ const rn=mul32(seed);
+ for(let i=0;i<w*h/115;i++){
+  const a=Math.floor(rn()*w),b=Math.floor(rn()*h);
+  x.fillStyle=['#6471b4','#3c4785','#b6dfff','#7487da','#ffdfa6'][i%5];
+  x.fillRect(a,b,1,1);
+  if(i%19===0){
+   x.fillStyle='#88cdff85';x.fillRect(a-2,b,5,1);x.fillRect(a,b-2,1,5);
+   x.fillStyle='#fff';x.fillRect(a,b,1,1);
+  }
+ }
+}
+function starTile(){
+ const cv=document.createElement('canvas');cv.width=192;cv.height=240;
+ nightSky(cv.getContext('2d'),192,240,139);return cv.toDataURL()
+}
+document.documentElement.style.setProperty('--stars','url('+starTile()+')');
+
+// 7ドット幅のロゴ。輪郭、影、文字の順に重ねる
+function drawLogo(x){
+ const font={
+  A:[62,127,99,99,127,99,99],S:[63,127,96,62,3,127,126],T:[127,127,28,28,28,28,28],
+  R:[126,127,99,127,124,110,103],O:[62,127,99,99,99,127,62],B:[126,127,99,126,99,127,126],
+  E:[127,127,96,126,96,127,127],D:[124,126,103,99,103,126,124]
+ };
+ function word(s,top,colors){
+  const left=Math.floor((180-(s.length*8-1)*3)/2);
+  for(const [dy,pad,paint] of [[3,2,'#0b092b'],[0,2,'#0b092b'],[3,0,colors[3]],[0,0,null]]){
+   [...s].forEach((c,i)=>font[c].forEach((row,j)=>{
+    for(let k=0;k<7;k++)if(row&(64>>k)){
+     x.fillStyle=paint||colors[j<3?0:j===3?1:2];
+     x.fillRect(left+i*24+k*3-pad,top+j*3+dy-pad,3+pad*2,3+pad*2);
+    }
+   }))
+  }
+ }
+
+ word('ASTRO',12,['#ffffff','#d0fbff','#73e6ff','#2781c4']);
+ word('BREEDER',40,['#fff4a5','#ffdc55','#ffb532','#c84933']);
+
+ // 両脇のダイス
+ for(const side of [-1,1]){
+  x.save();x.translate(90+side*74,21);
+  const fill=(r,dy,c)=>{x.fillStyle=c;x.fillRect(-r+2,dy-r,2*r-4,2*r);x.fillRect(-r,dy-r+2,2*r,2*r-4)};
+  fill(10,1,'#0b092b');fill(8,2,'#538adc');fill(8,0,'#edfcff');
+  x.fillStyle='#243675';
+  for(const a of [-4,4])for(const b of [-4,4])if(side>0||a===b)x.fillRect(a-1,b-1,3,3);
+  x.fillStyle='#f44f76';x.fillRect(-1,-1,3,3);x.restore()
+ }
+}
+let titleArt;
+function vista(){
+ if(titleArt)return titleArt;
+ const cv=document.createElement('canvas'),w=cv.width=180,h=cv.height=164,x=cv.getContext('2d'),rn=mul32(411);
+ function rect(col,a,b,u=1,v=1){x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),Math.round(u),Math.round(v))}
+ const sky=x.createLinearGradient(0,0,0,123);
+ for(const [stop,col] of [[0,'#090f29'],[.35,'#23266c'],[.58,'#6745b1'],[.8,'#f37ba3'],[.96,'#ffcb81'],[1,'#ffe5a1']])sky.addColorStop(stop,col);
+ rect(sky,0,0,w,h);nightSky(x,w,96,17);
+ // 環のある惑星と流星
+ for(let i=-21;i<=21;i++)for(let j=-21;j<=21;j++){
+  const d=Math.hypot(i,j);
+  if(d<=21)rect(d>20?'#fff2be':d>18?'#ffcc99':(i+j*3+90)%18<4?'#f68c9a':'#ffa196',149+i,87+j)
+ }
+ for(let i=-37;i<=37;i++)for(const side of [-1,1]){
+  const j=Math.round(-.31*i+side*6*Math.sqrt(1-(i/37)**2));
+  if(side===1||Math.hypot(i,j)>21){rect('#f58ccb',149+i,87+j,1,3);rect('#fff3be',149+i,87+j)}
+ }
+ for(const [a,b] of [[20,81],[53,73],[108,78]])for(let i=0;i<14;i++)rect(i<2?'#fcffff':'#a2cfff88',a+i,b-i*.48,i<2?2:1);
+ for(let i=0;i<62;i++)rect(i%2?'#ffdd9f88':'#ffbcaa88',rn()*w,86+rn()*25,2+rn()*19,1+rn());
+ // 夕焼けの稜線、海、手前の岩場
+ for(let a=0;a<w;a++){
+  const y=105+Math.sin(a*.18)*4+Math.cos(a*.057)*6+rn()*3;
+  rect('#98599b',a,y,1,24);rect('#513577',a,115+Math.cos(a*.13)*6+rn()*2,1,18)
+ }
+ rect('#85469b',0,121,w,24);
+ for(let i=0;i<135;i++)rect(i%2?'#f68eb2':'#c46bbb',rn()*w,121+rn()*18,1+rn()*14);
+ for(let a=0;a<w;a++){
+  const y=136+Math.floor(Math.sin(a*.12)*2+Math.cos(a*.045)*3+rn()*2);
+  rect('#191e46',a,y,1,h-y);rect('#7f78c9',a,y,1,2);rect('#36356d',a,y+2,1,rn()*6);
+  if(rn()<.3)rect('#34386a',a,y+6+rn()*14,2+rn()*3)
+ }
+ for(let i=0;i<36;i++){
+  const a=(i%2?180:0)+(i%2?-1:1)*rn()*24,y=134+rn()*17;
+  rect('#1a1c4c',a,y,2,12);rect('#4e94bb',a,y,2,4);rect(i%3?'#64e8e2':'#ffdc76',a,y,2,2)
+ }
+ for(const [a,b,r] of [[37,131,25],[143,131,25],[90,135,31]]){
+  for(let j=-5;j<=7;j++){
+   const u=Math.round(r*Math.sqrt(1-(Math.min(j,5)/6)**2));
+   rect(j>=5?'#182447':j===4?'#3bcfcf':j===-5?'#a3fbff':'#4e5987',a-u,b+j,u*2);
+   if(Math.abs(j)<4)rect('#262751',a-u+4,b+j,u*2-8)
+  }
+ }
+ const fade=x.createLinearGradient(0,145,0,h);fade.addColorStop(0,'#080e2200');fade.addColorStop(1,'#080e22');rect(fade,0,145,w,19);
+ drawLogo(x);return titleArt=cv.toDataURL()
+}
+// 拠点の操作アイコン。色とシルエットを両方変える
+const navArt={
+ hunt:'<path fill="#92ffa4" d="M5 1h6v2H5zM5 13h6v2H5zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2zM1 5h2v6H1zM13 5h2v6h-2z"/><path fill="#faffbe" d="M7 0h2v5H7zM7 11h2v5H7zM0 7h5v2H0zM11 7h5v2h-5zM7 7h2v2H7z"/>',
+ mg:'<path fill="#fa91cc" d="M4 1h2v3h2v2h2v2H7v2H6v3H4v-3H3V8H0V6h3V4h1z"/><path fill="#b997ff" d="M11 6h2v3h3v2h-3v3h-2v-3H8V9h3z"/><path fill="white" d="M4 6h2v2H4zM11 1h2v2h-2z"/>',
+ shop:'<path fill="#ffd67b" d="M2 5h12v10H2zM5 1h6v2H5zM4 3h2v2H4zM10 3h2v2h-2z"/><path fill="#f08151" d="M2 11h12v4H2z"/><path fill="#fff2b4" d="M4 6h2v3H4zM10 6h2v3h-2zM6 10h4v2H6z"/>',
+ rk:'<path fill="#ffcf52" d="M4 2h8v7h-2v2H9v2h3v2H4v-2h3v-2H6V9H4zM1 3h3v2H3v2h1v2H1zM12 3h3v6h-3V7h1V5h-1z"/><path fill="#fff4b1" d="M5 3h2v4H5z"/>',
+ zk:'<path fill="#8ae3ff" d="M1 2h5v1h2v12H6v-1H1zM9 3h2V2h4v12h-4v1H9z"/><path fill="#326094" d="M2 5h4v1H2zM2 8h4v1H2zM10 5h4v1h-4zM10 8h4v1h-4z"/>',
+ deco:'<path fill="#ffa7d8" d="M7 1h2v3h1v2h5v2h-2v2h-2v2h1v3h-2v-1H9v-1H7v1H6v1H4v-3h1v-2H3V8H1V6h5V4h1z"/><path fill="#fff" d="M6 6h2v2H6z"/>',
+ visit:'<path fill="#c0b3ff" d="M5 3h6v2H5zM3 5h2v2H3zM11 5h2v2h-2zM1 7h2v2H1zM13 7h2v2h-2zM3 9h2v2H3zM11 9h2v2h-2zM5 11h6v2H5zM6 6h4v4H6z"/>'
+};
+function navIcon(id){
+ return id==='fight'?'<img class="spr" src="'+shipIcon()+'" alt="">':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">'+navArt[id]+'</svg>'
+}
 function title(){
  tmp.st=tmp.st||starters();
  const sv=load()&&S.roster.length;
- app.innerHTML=`<h1>ASTRO BREEDER</h1>${newsHTML()}
- <div class="hero">${tmp.st.map(c=>`<img class="spr" src="${sprite(c)}" alt="${c.name}">`).join('')}</div>
- <p>敵も味方も共通のダイス2個の出目で技と装備が決まるオートバトル。ほかの星を探索して新しい種を捕獲し、合体させて世界に一匹だけの子を育てよう。</p>
- <div class="row">${sv?`<button class="btn pri" id="cont">続きから（ステージ${S.stage}）</button>`:''}${sv?'':'<button class="btn pri" id="new">はじめから</button>'}</div>`;
+ app.innerHTML=`<div class="landing">
+  <h1><img class="spr" src="${vista()}" alt="ASTRO BREEDER"></h1>
+  <div class="cast">${tmp.st.map(c=>`<img class="spr" src="${sprite(c)}" alt="${c.name}">`).join('')}</div>
+ </div>
+ <p class="intro">星をめぐり、仲間を捕獲して合体。<br>2つのダイスの出目で技が決まるオートバトル！</p>
+ <button class="btn pri launch" id="${sv?'cont':'new'}">${sv?'続きから <small>探索ランク '+S.stage+'</small>':'はじめから'}</button>
+ ${newsHTML()}`;
  try{localStorage.setItem('astro-news-seen',newsKey())}catch(e){}
  if(sv)$('cont').onclick=()=>go('hub');
  if($('new'))$('new').onclick=()=>{tmp.st=starters();go('pick')};
@@ -803,28 +1074,61 @@ const GIFT={frag:300,until:'2027-01-03T23:59:59+09:00'};
 const giftOn=()=>GIFT.frag>0&&(!GIFT.until||Date.now()<Date.parse(GIFT.until));
 function giftShow(){const d=overlay(`<div class="gift"><div class="gfi">🎁</div><h2>新規スタート記念</h2><p>プレゼントとして、かけらを<b>${GIFT.frag}個</b>受け取りました。</p><p class="sm mu">ショップで装備や飾りと交換できます。</p></div><button class="btn pri" id="gfok">受け取る</button>`);d.classList.add('ovc');d.querySelector('#gfok').onclick=()=>d.remove()}
 function pickScr(){
- // 最初の3体は直感で選べるように、ドット絵と特徴の一言だけを出す
- const tr=c=>{const[a,b]=(c.trait||'').split('：');return{a:a||'',b:(b||'').split('。')[0]}};
- app.innerHTML=`<h2>最初の1体を選んでね</h2><div class="pkg">${tmp.st.map(c=>{const t=tr(c);return`<button class="pkc${tmp.sel==c.id?' sel':''}" data-id="${c.id}"><img class="spr" src="${sprite(c)}" alt=""><span class="nm">${c.name}</span><span class="pkt">${t.a}</span><span class="sm mu">${t.b}</span></button>`}).join('')}</div>
- <button class="btn pri" id="ok" ${tmp.sel?'':'disabled'}>この子にする</button>`;
- app.querySelectorAll('.pkc').forEach(b=>b.onclick=()=>{tmp.sel=b.dataset.id;pickScr()});
+ app.innerHTML=`<header class="pick-head"><h2>最初の仲間を選ぼう</h2><p class="mu sm">3体のうち、1体を選んでね。</p></header>
+ <div class="pkg">${tmp.st.map(c=>{
+  const [kind,hint]=c.trait.split('：');
+  return `<button class="pkc" data-id="${c.id}" aria-pressed="false" style="--type:${TYPES[c.t].col}">
+   <img class="spr" src="${sprite(c)}" alt="">
+   <span><span class="nm">${c.name}</span><span class="pkt">${kind}</span><span class="pdesc">${hint}</span></span>
+   <span class="tick" aria-hidden="true"></span></button>`
+ }).join('')}</div>
+ <button class="btn pri launch" id="ok" disabled>この子にする</button>`;
+ const choices=app.querySelectorAll('.pkc');
+ choices.forEach(b=>b.onclick=()=>{
+  tmp.sel=b.dataset.id;
+  choices.forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+  $('ok').disabled=false;
+  $('ok').textContent=tmp.st.find(c=>c.id===tmp.sel).name+'にする';
+ });
  $('ok').onclick=()=>{const c=tmp.st.find(x=>x.id==tmp.sel);delete c.trait;c.out=true;S={scr:'hub',stage:1,roster:[c],best:S.best||1,home:{name:randName()+'星',t:c.t,seed:ri(1,1e6)},dest:null,items:[genItem(1,'shield'),genItem(1,'weight')],iv2:1,chips:3};tmp={};const g=giftOn();if(g){S.frag=(S.frag||0)+GIFT.frag;S.gift1=1}save();go('hub');if(g)giftShow()};
 }
 
 // ---------- 画面：拠点 ----------
+function crewCard(c){
+ const row=c.out?`<span class="badge">${ROWL[rowOf(c)]}</span>`:'';
+ if(S.roster.length===1)return card(c,{tap:1,cls:c.out?'out':'',badge:row});
+ return `<button class="card${c.out?' out':''}" data-id="${c.id}">
+  ${eqDot(itemOf(c))}<span class="rar s${c.rar}">${'★'.repeat(c.rar)}</span>
+  <img class="spr r${c.rar}" src="${sprite(c)}" alt="">
+  <span class="nm">${esc(c.name)}</span>
+  <span class="sm"><span class="lv">Lv ${c.lv}</span>${row}</span></button>`
+}
 function hub(){
  S.scr='hub';
  const outN=S.roster.filter(c=>c.out).length;
  const w=homeWeights(),kinds=TK.filter(t=>S.roster.some(c=>c.t==t));
- app.innerHTML=`<div class="home"><img class="spr" src="${planet(w,S.home.seed)}" alt="あなたの星"><div><div class="hnr"><h2>${esc(S.home.name)}</h2><button class="pen" id="hn" aria-label="星の名前を変える" title="星の名前を変える"><svg viewBox="0 0 10 10" width="18" height="18" fill="none" aria-hidden="true"><path d="M3 7L7 3" stroke="#fee761" stroke-width="2.6"/><path d="M7 3L8.6 1.4" stroke="#f6757a" stroke-width="2.6"/><path d="M1.2 8.8L3 7" stroke="#f4f4e8" stroke-width="1.6"/></svg></button></div><div class="sm">${TYPES[S.home.t].l}の星・探索ランク ${S.stage}</div>
- <div class="eco">${kinds.map(t=>`${tchip(t)}<span class="sm">${S.roster.filter(c=>c.t==t).length}</span>`).join('')}</div>
- <div class="sm mu">住んでいる系統 ${kinds.length}/${TK.length}。ほかの星から新しい系統を捕獲すると、星の色が増えます。</div></div></div>
- <div class="lsh"><p class="sm mu">緑の枠が出撃メンバー（3体まで）。タップで詳しく見る・入れ替え。</p><button class="btn sbtn" id="fm" ${outN?'':'disabled'}>隊列</button></div>
- <div class="list mini">${S.roster.map(c=>card(c,{tap:1,cls:c.out?'out':'',badge:c.out?`<span class="badge">${ROWL[rowOf(c)]}</span>`:''})).join('')}</div>
- <p class="sm mu">仲間 ${S.roster.length}/${MAXN}${FB.on?'・クラウドに保存中':''}</p>${guideHTML()}
-  <div class="row bar"><button class="btn pri" id="fight" ${outN?'':'disabled'}>探索</button><button class="btn" id="hunt" ${outN?'':'disabled'}>狩り場</button><button class="btn" id="mg" ${S.roster.length>=2?'':'disabled'}>合体</button><button class="btn" id="shop">ショップ</button></div>
- <div class="row"><button class="btn" id="visit" ${outN?'':'disabled'}>自分の星を訪問者として見る</button><button class="btn" id="deco">星を飾る</button><button class="btn" id="zk">系統図鑑</button><button class="btn" id="rk">ランキング</button></div>
- <button class="btn sm" id="rs" style="min-height:40px">設定</button>`;
+ app.innerHTML=`<header class="resources">
+  <span><img class="spr" src="${fragIcon()}" alt=""><small>かけら</small>${S.frag||0}</span>
+  <span><img class="spr" src="${chipIcon()}" alt=""><small>捕獲カプセル</small>${S.chips||0}</span>
+  <button class="btn" id="rs">設定</button></header>
+ <div class="home" style="--type:${TYPES[S.home.t].col}">
+  <div class="world"><img class="spr" src="${planet(w,S.home.seed,48)}" alt="あなたの星"></div>
+  <div><div class="hnr"><h2>${esc(S.home.name)}</h2>
+   <button class="pen" id="hn" aria-label="星の名前を変える" title="星の名前を変える"><svg viewBox="0 0 10 10" width="18" height="18" fill="none" aria-hidden="true"><path d="M3 7L7 3" stroke="#fee761" stroke-width="2.6"/><path d="M7 3L8.6 1.4" stroke="#f6757a" stroke-width="2.6"/><path d="M1.2 8.8L3 7" stroke="#f4f4e8" stroke-width="1.6"/></svg></button></div>
+   <div class="sm">${TYPES[S.home.t].l}の星 <span class="lv">探索ランク ${S.stage}</span></div>
+   <div class="eco"><span class="sm mu">系統 ${kinds.length}/${TK.length}</span>${kinds.map(t=>`<span>${tchip(t)} ${S.roster.filter(c=>c.t==t).length}</span>`).join('')}</div>
+  </div>
+ </div>
+ <div class="lsh crew"><h2>仲間 <small>${S.roster.length}/${MAXN}</small></h2><span class="sm">出撃 ${outN}/3</span><button class="btn" id="fm" ${outN?'':'disabled'}>隊列</button></div>
+ <div class="crew-grid">${S.roster.map(crewCard).join('')}</div>
+ <p class="sm mu">仲間をタップで詳細・出撃の入れ替え${FB.on?'・クラウドに保存中':''}</p>
+ <div class="base-menu">${[['visit','訪問者の視点'],['deco','星を飾る'],['zk','系統図鑑'],['rk','ランキング']].map(([id,label])=>
+  `<button class="btn" id="${id}" ${id==='visit'&&!outN?'disabled':''}>${navIcon(id)}${label}</button>`).join('')}</div>
+ <p class="sm mu">新しい系統を捕獲すると、星の色が増えます。</p>
+ <nav class="dock" aria-label="主な操作">${guideHTML()}<div class="row">
+  ${[['fight','探索',!outN],['hunt','狩り場',!outN],['mg','合体',S.roster.length<2],['shop','ショップ',false]].map(([id,label,off])=>
+   `<button class="btn" id="${id}" ${off?'disabled':''}>${navIcon(id)}${label}</button>`).join('')}
+ </div></nav>`;
  app.querySelectorAll('.card').forEach(b=>b.onclick=()=>sheet(S.roster.find(c=>c.id==b.dataset.id)));
  $('hn').onclick=homeNameSheet;$('rk').onclick=()=>rankSheet();$('fm').onclick=()=>formSheet(hub);
  $('fight').onclick=()=>go('explore');
@@ -1292,15 +1596,14 @@ function explore(){
  // 狩り場と同じマップ：星をタップで詳しく見て、「この星へ飛ぶ」で宇宙船が移動する
  const HX=50,HY=84,POS=[{x:22,y:24},{x:78,y:18},{x:52,y:48}];
  const pimg=d=>planet({[d.t]:3,[TK[(TK.indexOf(d.t)+1+d.seed%4)%TK.length]]:1},d.seed),lv=d=>Math.max(1,baseLv()+d.off);
- app.innerHTML=`<h2>どの星へ行く？</h2><p class="sm mu">星をタップすると詳しく見られます。</p>
- <div class="smap" id="smap"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${S.dest.map((d,i)=>`<line x1="${HX}" y1="${HY}" x2="${POS[i].x}" y2="${POS[i].y}" stroke="#41456e" stroke-width="2" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
- ${S.dest.map((d,i)=>`<button class="hpl" data-i="${i}" style="left:${POS[i].x}%;top:${POS[i].y}%"><img class="spr" src="${pimg(d)}" alt=""><span style="color:${TYPES[d.t].col}">${d.name}・Lv${lv(d)}</span></button>`).join('')}
+ app.innerHTML=`<div class="top"><h2>どの星へ行く？</h2><button class="btn" id="bk">もどる</button></div>
+ <div class="smap" id="smap"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${S.dest.map((d,i)=>`<line x1="${HX}" y1="${HY}" x2="${POS[i].x}" y2="${POS[i].y}" stroke="#7e97d5" stroke-width="1.5" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
+ ${S.dest.map((d,i)=>`<button class="hpl" aria-pressed="false" data-i="${i}" style="left:${POS[i].x}%;top:${POS[i].y}%"><img class="spr" src="${pimg(d)}" alt=""><span>${esc(d.name)}・Lv${lv(d)}</span></button>`).join('')}
  <div class="hpl me" style="left:${HX}%;top:${HY}%"><img class="spr" src="${planet(homeWeights(),S.home.seed)}" alt=""><span>${esc(S.home.name)}</span></div>
  <img class="spr ship" id="ship" src="${shipIcon()}" alt="" style="left:${HX}%;top:${HY-9}%"></div>
- <div id="dinfo" class="bar"><p class="sm mu">行きたい星をタップしてね。</p></div>
- <div class="row"><button class="btn" id="bk">もどる</button></div>`;
+ <div id="dinfo" aria-live="polite"><p class="sm mu">星を選ぶと、敵の強さや特徴がわかります。</p></div>`;
  const fly=i=>{if(tmp.fly)return;tmp.fly=1;audioOn();const d=S.dest[i],P=POS[i],sh=$('ship'),m=$('smap'),W=m.clientWidth,H=m.clientHeight;const a=Math.atan2((P.y-HY+9)*H,(P.x-HX)*W)*180/Math.PI+90;tone(220,.9,'sawtooth',.05,0,880);sh.style.setProperty('--a',a+'deg');sh.classList.add('fly');sh.style.left=P.x+'%';sh.style.top=P.y+'%';const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;setTimeout(()=>{tmp.prep={dest:d,foes:genFoes(d)};go('prep')},rm?250:1150)};
- const info=i=>{if(tmp.fly)return;const d=S.dest[i];app.querySelectorAll('.hpl[data-i]').forEach(b=>b.classList.toggle('tgt',+b.dataset.i==i));$('dinfo').innerHTML=`<div class="dest"><img class="spr" src="${pimg(d)}" alt=""><div class="nm">${d.name}${tchip(d.t)}</div><div class="sm">${d.owner}さんの星・敵のレベル ${lv(d)}</div><div class="hint">${d.hint}</div></div><button class="btn pri" id="goD" style="width:100%;margin-top:8px">この星へ飛ぶ</button>`;$('goD').onclick=()=>fly(i)};
+ const info=i=>{if(tmp.fly)return;const d=S.dest[i];app.querySelectorAll('.hpl[data-i]').forEach(b=>{const active=+b.dataset.i===i;b.classList.toggle('tgt',active);b.setAttribute('aria-pressed',String(active))});$('dinfo').innerHTML=`<div class="dest"><img class="spr" src="${pimg(d)}" alt=""><div class="nm">${d.name}${tchip(d.t)}</div><div class="sm">${d.owner}さんの星・敵のレベル ${lv(d)}</div><div class="hint">${d.hint}</div></div><button class="btn pri" id="goD" style="width:100%;margin-top:8px">この星へ飛ぶ</button>`;$('goD').onclick=()=>fly(i)};
  app.querySelectorAll('.hpl[data-i]').forEach(b=>b.onclick=()=>info(+b.dataset.i));
  $('bk').onclick=()=>go('hub');
 }
@@ -1337,10 +1640,10 @@ let shipU;
 function shipIcon(){if(shipU)return shipU;const rows=['...##...','..#WW#..','..#WW#..','.#WCCW#.','.#CRRC#.','#CCRRCC#','#C#CC#C#','##....##'];const cv=document.createElement('canvas');cv.width=cv.height=10;const x=cv.getContext('2d');rows.forEach((row,y)=>[...row].forEach((ch,xx)=>{if(ch=='.')return;x.fillStyle=ch=='#'?'#1b1b2f':ch=='W'?'#f4f4e8':ch=='R'?'#e43b44':'#8b9bb4';x.fillRect(xx+1,y+1,1,1)}));return shipU=cv.toDataURL()}
 function huntmap(){
  tmp.fly=0;const hd=S.hdiff||0,D=HDIFF[hd],n=Math.max(1,baseLv()+D.off),HX=50,HY=84;
- app.innerHTML=`<div class="top"><h2>狩り場</h2><span class="tag">敵のレベル ${n}</span></div><p class="sm mu">行きたい惑星をタップ。その系統の野生の子が多く出ます。何度でも挑めて、負けても失うものはありません。</p>
- <div class="row">${HDIFF.map((x,i)=>`<button class="btn${i==hd?' pri':''}" data-hd="${i}" style="min-height:44px;flex:1 1 80px">${x.l}</button>`).join('')}</div><p class="sm" style="color:var(--yel)">${D.l}：${D.desc}</p>
- <div class="smap" id="smap"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${TK.map(t=>`<line x1="${HX}" y1="${HY}" x2="${HUNT[t].x}" y2="${HUNT[t].y}" stroke="#41456e" stroke-width="2" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
- ${TK.map(t=>`<button class="hpl" data-t="${t}" style="left:${HUNT[t].x}%;top:${HUNT[t].y}%"><img class="spr" src="${planet({[t]:1},hseed(t))}" alt=""><span style="color:${TYPES[t].col}">${HUNT[t].n}${S.home&&t==S.home.t&&S.roster.length?'<br><small>あなたの子の野生も出る</small>':''}</span></button>`).join('')}
+ app.innerHTML=`<div class="top"><h2>狩り場</h2><span class="tag">敵のレベル ${n}</span></div><p class="sm mu">惑星をタップで開始。負けても何も失いません。</p>
+ <div class="row">${HDIFF.map((x,i)=>`<button aria-pressed="${i===hd}" class="btn${i==hd?' pri':''}" data-hd="${i}" style="min-height:44px;flex:1 1 80px">${x.l}</button>`).join('')}</div><p class="sm" style="color:var(--yel)">${D.desc}</p>
+ <div class="smap" id="smap"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${TK.map(t=>`<line x1="${HX}" y1="${HY}" x2="${HUNT[t].x}" y2="${HUNT[t].y}" stroke="#7e97d5" stroke-width="1.5" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
+ ${TK.map(t=>`<button class="hpl" data-t="${t}" style="left:${HUNT[t].x}%;top:${HUNT[t].y}%"><img class="spr" src="${planet({[t]:1},hseed(t))}" alt=""><span>${HUNT[t].n}${S.home&&t==S.home.t&&S.roster.length?'<br><small>仲間の野生も出現</small>':''}</span></button>`).join('')}
  <div class="hpl me" style="left:${HX}%;top:${HY}%"><img class="spr" src="${planet(homeWeights(),S.home.seed)}" alt=""><span>${esc(S.home.name)}</span></div>
  <img class="spr ship" id="ship" src="${shipIcon()}" alt="" style="left:${HX}%;top:${HY-9}%"></div>
  <div class="row"><button class="btn" id="bk">自分の星へ</button></div>`;
@@ -1446,14 +1749,45 @@ function banner(text,col){const b=$('banner');if(!b)return;b.textContent=text;b.
 
 // --- 背景（行き先の星の色） ---
 const bgcache=new Map();
-function arenaBG(t,seed){const k=t+seed;if(bgcache.has(k))return bgcache.get(k);const W=90,H=160,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),rn=mul32(seed),col=TYPES[t].col;
- const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#07081a');g.addColorStop(.6,'#151633');g.addColorStop(1,'#25163a');x.fillStyle=g;x.fillRect(0,0,W,H);
- for(let i=0;i<70;i++){x.fillStyle=rn()<.2?'#fee761':rn()<.5?'#8b9bb4':'#f4f4e8';x.fillRect(Math.floor(rn()*W),Math.floor(rn()*H*.7),1,1)}
- x.globalAlpha=.55;x.fillStyle=col;x.beginPath();x.arc(W*.78,H*.16,9,0,7);x.fill();x.globalAlpha=1;
- const ground=(y0,amp,c,f)=>{x.fillStyle=c;for(let xx=0;xx<W;xx++){const h=y0+Math.round(Math.sin(xx*f+seed)*amp+Math.sin(xx*f*2.3+seed*2)*amp*.5);x.fillRect(xx,h,1,H-h)}};
- ground(H*.34,2,col+'55',.21);ground(H*.40,2,'#0c0d16',.15);
- ground(H*.86,2,col+'66',.18);ground(H*.9,2,'#0c0d16',.12);
- const u=cv.toDataURL();bgcache.set(k,u);return u}
+// 系統ごとの夜空と地形。戦闘枠や、飾りの座標は共通
+function arenaBG(t,seed){
+ const k=t+seed;if(bgcache.has(k))return bgcache.get(k);
+ const cv=document.createElement('canvas'),w=cv.width=120,h=cv.height=210,x=cv.getContext('2d'),rn=mul32(seed);
+ const [sky,glow,ridge,tip]={
+  org:['#233c67','#45c8b2','#245873','#8deb92'],fire:['#572952','#ff9364','#932f57','#ffbb5f'],
+  water:['#243579','#52c5ee','#294584','#88f4ff'],ore:['#5e345d','#f8b776','#813967','#ffce81'],
+  void:['#342363','#b984f1','#563888','#ed99ff']
+ }[t];
+ const rect=(col,a,b,u=1,v=1)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),Math.round(u),Math.round(v))};
+ const g=x.createLinearGradient(0,0,0,h);
+ for(const [stop,col] of [[0,'#0a0e29'],[.15,sky],[.34,glow],[.43,sky],[.64,sky],[.88,glow],[1,ridge]])g.addColorStop(stop,col);
+ rect(g,0,0,w,h);nightSky(x,w,64,seed);
+ for(let a=-12;a<=12;a++)for(let b=-12;b<=12;b++){
+  const r=Math.hypot(a,b);
+  if(r<=12)rect(r>11?'#fff5df':a+b>7?glow:tip,91+a,24+b)
+ }
+ for(const y of [69,185]){
+  for(let i=0;i<38;i++)rect('#fffcf259',rn()*w,y-rn()*20,2+rn()*16);
+  for(let a=0;a<w;a++){
+   const b=y-5+Math.cos(a*.13+seed)*4+Math.sin(a*.32)*3+rn()*2;
+   rect(ridge,a,b,1,20);
+   const edge=y+Math.sin(a*.19+seed)*3+Math.cos(a*.09)*3;
+   rect('#192149',a,edge,1,13);
+   if(t==='org'&&rn()<.11){
+    const top=edge-5-rn()*10;
+    for(let i=0;i<7;i++)rect('#132342',a-i,top+i*2,1+i*2,3)
+   }
+   if((t==='ore'||t==='void')&&rn()<.06){
+    const top=edge-3-rn()*9;
+    for(let i=0;i<4;i++)rect(i===1?tip:glow,a+i,top+Math.abs(1-i)*2,1,13)
+   }
+  }
+  rect('#101832',0,y+7,w,24);
+  for(let i=0;i<64;i++)rect(i%3?sky:ridge,rn()*w,y+8+rn()*13,2+rn()*8);
+  for(let i=0;i<25;i++)rect(tip,rn()*w,y+6+rn()*9,t==='water'?4:1)
+ }
+ const u=cv.toDataURL();bgcache.set(k,u);return u
+}
 
 // --- 捕獲カプセル：消費アイテムで捕まえる。出目の合計が目標の数以上なら必ず成功（見えないくじはない） ---
 let chipU;
@@ -1487,7 +1821,13 @@ function caughtHTML(){const c=tmp.caught||[];return c.length?`<div class="lbl">�
 const capT=u=>Math.max(2,3+Math.round(8*Math.max(0,u.hp)/u.max)+(u.c.rar-1));
 function setupCap(){
  const b=$('cap');if(!b)return;
- const upd=()=>{const n=S.chips||0;b.innerHTML=`<img class="spr chipi" src="${chipIcon()}" alt="">${B.cap?`${esc(B.cap.c.name)}へ・合計${capT(B.cap)}以上で捕獲（やめる）`:B.picking?'捕まえる相手をタップ':`捕まえる（カプセル${n}個）`}`;b.disabled=(!n&&!B.cap)||S.roster.length+B.caught.length>=MAXN};
+ const upd=()=>{
+  const n=S.chips||0,full=S.roster.length+B.caught.length>=MAXN;
+  const label=B.cap?`${esc(B.cap.c.name)}へ・合計${capT(B.cap)}以上で捕獲（やめる）`:
+   B.picking?'捕まえる相手をタップ':full?'仲間が満員':!n?'カプセルなし':`捕まえる ×${n}`;
+  b.innerHTML=`<img class="spr chipi" src="${chipIcon()}" alt="捕獲カプセル">${label}`;
+  b.disabled=(!n&&!B.cap)||full;
+ };
  B.updCap=upd;upd();
  const mark=()=>document.querySelectorAll('.side.foe .u').forEach(x=>x.classList.toggle('pickable',B.picking));B.mark=mark;
  b.onclick=()=>{audioOn();if(B.cap){B.cap=null;B.picking=false}else B.picking=!B.picking;mark();upd()};
@@ -1549,8 +1889,8 @@ function startBattle(dest,foes){
  const mine=S.roster.filter(c=>c.out).slice(0,3).sort((a,b)=>rowOf(a)-rowOf(b));
  B={me:mine.map((c,i)=>Object.assign(unit(c,'me',i),{row:rowOf(c)})),foe:foes.map((c,i)=>Object.assign(unit(c,'foe',i),{row:Math.min(2,i)})),trump:{me:1,foe:1},round:0,foes,lvl:n,dest,wt:{me:0,foe:0},r:{me:[1,1],foe:[1,1]},caught:[],cap:null,picking:false};
  S.scr='battle';
- const slot=(u,k)=>u?`<div class="u${u.side=='foe'&&u.c.sk.some(isS)?' sfoe':''}${u.c.ace?' acef':''}" id="${k}"><div class="act"></div><span class="rowb r${u.row}">${ROWL[u.row]}</span><span class="zap"><i></i><i></i><i></i></span>${eqDot(u.it)}<div class="eqb"></div><div class="shb" title="バリア"></div><span class="sprw"><img class="spr r${u.c.rar}" src="${sprite(u.c)}" alt="" style="animation-delay:${(-rnd()).toFixed(2)}s"><span class="cnd">${u.c.sk.map((s,j)=>u.side=='me'?`<span class="wc k${CKIND(s)}" data-u="${u.i}" data-s="${j}">${isS(s)?'<em>S</em>':''}${CBG[s.c]||CONDS[s.c].l}</span>`:(!u.c.vis||u.c.vis[j]?`<span class="wc k${CKIND(s)}">${isS(s)?'<em>S</em>':''}${CBG[s.c]||CONDS[s.c].l}</span>`:'<span class="wc">？</span>')).join('')}</span></span><div class="nm">${u.c.ace?'<span class="crn" title="星の持ち主の相棒">♛</span>':''}${u.side=='foe'&&u.c.sk.some(isS)?'<span class="srk" title="Sランクの技を持っている">S</span>':''}${u.c.name}</div><div class="hp"><i></i></div><div class="hpw"><span class="hpn"></span><span class="hpn">速 ${u.spd}</span></div><div class="stt"></div></div>`:`<div class="u empty"></div>`;
- const slots=(arr,k)=>[0,1,2].map(i=>slot(arr[i],k+i)).join('');
+ const slot=(u,k)=>`<div class="u${u.side=='foe'&&u.c.sk.some(isS)?' sfoe':''}${u.c.ace?' acef':''}" id="${k}"><div class="act"></div><span class="rowb r${u.row}">${ROWL[u.row]}</span><span class="zap"><i></i><i></i><i></i></span>${eqDot(u.it)}<div class="eqb"></div><div class="shb" title="バリア"></div><span class="sprw"><img class="spr r${u.c.rar}" src="${sprite(u.c)}" alt="" style="animation-delay:${(-rnd()).toFixed(2)}s"><span class="cnd">${u.c.sk.map((s,j)=>u.side=='me'?`<span class="wc k${CKIND(s)}" data-u="${u.i}" data-s="${j}">${isS(s)?'<em>S</em>':''}${CBG[s.c]||CONDS[s.c].l}</span>`:(!u.c.vis||u.c.vis[j]?`<span class="wc k${CKIND(s)}">${isS(s)?'<em>S</em>':''}${CBG[s.c]||CONDS[s.c].l}</span>`:'<span class="wc">？</span>')).join('')}</span></span><div class="nm">${u.c.ace?'<span class="crn" title="星の持ち主の相棒">♛</span>':''}${u.side=='foe'&&u.c.sk.some(isS)?'<span class="srk" title="Sランクの技を持っている">S</span>':''}${u.c.name}</div><div class="hp"><i></i></div><div class="hpw"><span class="hpn"></span><span class="hpn">速 ${u.spd}</span></div><div class="stt"></div></div>`;
+ const slots=(arr,k)=>arr.map((u,i)=>slot(u,k+i)).join('');
  const die=id=>`<div class="die" id="${id}">${dieHTML(1)}</div>`;
  app.innerHTML=`<div class="bt">
  <div class="top"><span class="tag">${dest.name}${tchip(dest.t)}</span><span class="tag" id="rnd">ラウンド 1/${MAXR}</span><span class="ibs"><button class="ib" id="snd" aria-label="音のオンオフ">🔊</button><button class="ib" id="spd" aria-label="速さ">▶</button></span></div>
@@ -1812,7 +2152,7 @@ async function runBattle(){
  await wait(500);
  while(B===my){
   B.round++;$('rnd').textContent='ラウンド '+B.round+'/'+MAXR;{const left=MAXR-B.round;$('rnd').style.color=left<3?'var(--red)':left<5?'var(--yel)':'';if(left>0&&left<=3)log(`時間切れまであと${left}ラウンド`)}
-  drawAim(0);if(!B.cap){$('who').textContent='ダイスを振るか、捕まえるか選んでね';await choiceWait();if(B!==my)return}
+  drawAim(0);if(!B.cap){$('who').textContent=$('cap').disabled?'ダイスを振って技を発動':'ダイスを振るか、捕まえるか選んでね';await choiceWait();if(B!==my)return}
   if(B.cap){const cu=B.cap;B.cap=null;await doCapture(cu);if(B!==my)return;if(!alive(B.foe).length)break}
   $('who').textContent='ダイスを振る…';
   await rollDice();if(B!==my)return;
