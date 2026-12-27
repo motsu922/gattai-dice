@@ -386,7 +386,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 
 /* キャラの枠は大きさ固定：レア度で絵の見た目の大きさが変わっても、枠や画面の配置は動かない */
 .bt .sprw{width:var(--sz,56px);height:var(--sz,56px)}
-.bt .u .sprw img{width:100%!important;height:100%!important;max-width:none!important;scale:min(var(--s,1),1.1);transform-origin:50% 100%}
+.bt .u .sprw img{width:100%!important;height:100%!important;max-width:none!important;scale:calc(min(var(--s,1),1.1) * .8);transform-origin:50% 62%}
 
 /* 枠は絵の大きさのまま固定：名前・HPバー・HPと速さ・バッジはすべて絵に重ねる */
 .bt .u{padding:2px!important;line-height:0}
@@ -399,6 +399,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 .bt .u.empty{min-height:calc(var(--sz,56px) + 4px)}
 .lsh{display:flex;align-items:center;justify-content:space-between;gap:8px}.lsh>p,.lsh>.lbl{margin:0;flex:1;min-width:0}
 .btn.sbtn{flex:none;min-height:32px!important;padding:2px 12px!important;font-size:13px!important}
+/* キャラの絵を全体に2割ほど小さく（戦闘の枠の大きさはそのまま） */
+.card .spr,.card .spr.r3,.card .spr.r4,.card .spr.r5{width:58px;height:58px}.card .spr.r1{width:44px;height:44px;margin:7px}.card .spr.r2{width:51px;height:51px;margin:3px}
+.mini .card .spr{width:42px!important;height:42px!important}
 </style>
 </head>
 <body>
