@@ -431,6 +431,10 @@ const CONDS={
  twelve:{l:'合計12',n:1,t:(a,b)=>a+b==12,p:18},
  pin:{l:'ピンゾロ',n:1,t:(a,b)=>a==1&&b==1,p:18}
 };
+// 出目あやつりは、自分の発動条件が出やすくなる目には固定しない（固定→また発動→また固定、の繰り返しを防ぐ）
+// 1個目をvに固定したとき条件の確率が上がるなら、その目は使えない。1と6の両方がだめになる条件はない
+const fixBad=(c,v)=>{const C=CONDS[c];if(!C)return false;let a=0,b=0;for(let x=1;x<=6;x++){if(C.t(v,x))a++;for(let y=1;y<=6;y++)if(C.t(x,y))b++}return a/6>b/36+1e-9};
+const fixSk=s=>{if(s&&s.e=='fix'&&fixBad(s.c,1))s.e='fix6';else if(s&&s.e=='fix6'&&fixBad(s.c,6))s.e='fix';return s};
 const CW={even:5,odd:5,low:4,one:4,six:4,seq:3,seven:3,zoro:3,hi:2,twelve:1,pin:1};
 const RANGES={single:{l:'単体',m:1},all:{l:'全体',m:.55},rand2:{l:'ランダム2回',m:.6},self:{l:'自分',m:1},team:{l:'味方全体',m:.55}};
 const EFF={
@@ -476,7 +480,7 @@ const TYPES={
  void:{l:'虚空',col:'#b55088',pal:[11,15,12,10,8],cw:{twelve:3,hi:4,seq:3},ew:{stun:15,dice:15,weak:8},hint:'出にくい大技としびれが多い'}
 };
 const TK=Object.keys(TYPES);
-function randSkill(t){const T=TYPES[t]||{cw:{},ew:{}};const ew={},cw={};for(const k in EFF)ew[k]=EFF[k].w+(T.ew[k]||0);for(const k in CW)cw[k]=CW[k]+(T.cw[k]||0);const e=wpick(ew);const s={c:wpick(cw),r:pick(EFF[e].rg),e,k:wpick(Object.fromEntries(Object.entries(COSTS).map(([k,v])=>[k,v.w])))};if(e=='fix'||e=='fix6'){if(CONDS[s.c].n>11)s.c=pick(['seven','zoro','seq','one']);if(s.k=='none')s.k='hp'}return s}
+function randSkill(t){const T=TYPES[t]||{cw:{},ew:{}};const ew={},cw={};for(const k in EFF)ew[k]=EFF[k].w+(T.ew[k]||0);for(const k in CW)cw[k]=CW[k]+(T.cw[k]||0);const e=wpick(ew);const s={c:wpick(cw),r:pick(EFF[e].rg),e,k:wpick(Object.fromEntries(Object.entries(COSTS).map(([k,v])=>[k,v.w])))};if(e=='fix'||e=='fix6'){if(CONDS[s.c].n>11)s.c=pick(['seven','zoro','seq','one']);if(s.k=='none')s.k='hp'}return fixSk(s)}
 function randPart(s,part){
  if(part=='c')s.c=wpick(CW);
  else if(part=='r')s.r=pick(EFF[s.e].rg);
@@ -657,6 +661,7 @@ function fuse(A,B,picks,upF){
  const ct=(rnd()<.5?A:B).t,lv0=1,inhN=sk.length-(atav?1:0);let learnN=0;
  for(let L=10;L<=lv0&&sk.length<4;L+=10){sk.push(randSkill(ct));org.push({c:'M',r:'M',e:'M',k:'M'});learnN++}
  let k=Math.floor(B.name.length/2);while(k>0&&'ャュョッンァィゥェォー'.includes(B.name[k]))k--;const name=(A.name.slice(0,Math.ceil(A.name.length/2))+B.name.slice(k)).slice(0,7);
+ sk.forEach(fixSk);
  const c={id:nid(),name,t:ct,rar,b:{hp:st('hp'),atk:st('atk'),def:st('def'),spd:(A.b.spd+B.b.spd)/2*1.08*R(.96,1.06)},lv:1,xp:0,sk,g,gen:Math.max(A.gen,B.gen)+1,par:[A.name,B.name],tree:{a:famSnap(A),b:famSnap(B)},atav:atav?{nm:skName(sk[atav.i]),from:atav.from,d:atav.d}:null,out:A.out||B.out};if(atav)for(const k of['hp','atk','def','spd'])c.b[k]*=1.1;refresh(c);
  return{c,org,up,mut,palM,A,B,inhN,learnN,atav:c.atav};
 }
@@ -1027,7 +1032,7 @@ function fbMon(m){
  const map=m.g.map.map(r=>Array.isArray(r)&&r.length==5?r.map(v=>Math.max(0,Math.min(6,v|0))):[0,0,0,0,0]);
  const pal=(Array.isArray(m.g.pal)?m.g.pal:[]).slice(0,6).map(v=>Math.max(0,Math.min(15,v|0)));while(pal.length<6)pal.push(pick(BODY));
  const eye={r:Math.max(0,Math.min(8,(m.g.eye&&m.g.eye.r)|0)),c:Math.max(1,Math.min(3,(m.g.eye&&m.g.eye.c)|0))};
- const sk=(Array.isArray(m.sk)?m.sk:[]).slice(0,4).filter(s=>s&&CONDS[s.c]&&RANGES[s.r]&&EFF[s.e]&&COSTS[s.k]&&EFF[s.e].rg.includes(s.r)).map(s=>({c:s.c,r:s.r,e:s.e,k:s.k,...(s.nm?{nm:fbClean(s.nm).slice(0,10)}:{})}));
+ const sk=(Array.isArray(m.sk)?m.sk:[]).slice(0,4).filter(s=>s&&CONDS[s.c]&&RANGES[s.r]&&EFF[s.e]&&COSTS[s.k]&&EFF[s.e].rg.includes(s.r)).map(s=>fixSk({c:s.c,r:s.r,e:s.e,k:s.k,...(s.nm?{nm:fbClean(s.nm).slice(0,10)}:{})}));
  if(!sk.length)return null;
  return{name:fbClean(m.name).replace(/[^ァ-ヶー]/g,'').slice(0,7)||'ナナシ',t:m.t,rar:Math.max(1,Math.min(5,m.rar|0)),lv:Math.max(1,Math.min(MAXLV,m.lv|0)),gen:Math.max(1,m.gen|0),g:{map,pal,eye},sk};
 }
@@ -1497,7 +1502,7 @@ async function act(u,allies,foes,roll){
   else if(s.e=='dice'){hit(pow*sum/7);log(`出目の合計${sum}の力！`)}
   else if(s.e=='ctr'){tt.ct={v:Math.min(.8,.2*p*rm),t:2};pop(tt,'構え','s')}
   else if(s.e=='regen'){tt.rg={v:Math.max(1,Math.round(pow*.35)),t:3};pop(tt,'再生','h')}
-  else if(s.e=='fix'||s.e=='fix6'){hit(pow*.6);const v=s.e=='fix'?1:6;/* 素早い順に動くので、遅い子の固定が最後に上書きする */if(B.fix){log(`${u.c.name}が出目の固定を上書き！（${B.fix}→${v}、遅い子が優先）`);note(u,'上書き！','#ff4df0')}B.fix=v;pop(tt,`次は${v}！`,'s');log(`次のダイスの1個が「${v}」に固定された`);const d0=dEl('me',0);if(d0){d0.classList.remove('land','hot');d0.classList.add('fixd','ghost');d0.innerHTML=dieHTML(v);d0.dataset.n=v}}
+  else if(s.e=='fix'||s.e=='fix6'){hit(pow*.6);let v=s.e=='fix'?1:6;if(fixBad(s.c,v))v=7-v;/* 素早い順に動くので、遅い子の固定が最後に上書きする */if(B.fix){log(`${u.c.name}が出目の固定を上書き！（${B.fix}→${v}、遅い子が優先）`);note(u,'上書き！','#ff4df0')}B.fix=v;pop(tt,`次は${v}！`,'s');log(`次のダイスの1個が「${v}」に固定された`);const d0=dEl('me',0);if(d0){d0.classList.remove('land','hot');d0.classList.add('fixd','ghost');d0.innerHTML=dieHTML(v);d0.dataset.n=v}}
   draw(tt);
   if(s.r=='rand2')await wait(220);
  }
@@ -1660,7 +1665,7 @@ async function runBattle(){
 // ---------- 起動 ----------
 function start(d){
  const v=d&&d.roster?d:load();
- if(v){S=v;S.roster.forEach(c=>{if(!c.b){c.xp=0;setBase(c,1)}if(!c.t)c.t=pick(TK);if(c.b&&c.b.spd==null){c.b.spd=10*R(.85,1.15);refresh(c)}});if(!S.items)S.items=[genItem(1,'shield'),genItem(1,'weight')];if(S.chips==null)S.chips=3;S.roster.forEach(c=>(c.sk||[]).forEach(s=>{if((s.e=='fix'||s.e=='fix6')&&s.r=='self')s.r='single'}));if(!S.iv2){S.items.forEach(i=>{if(i.rar==3)i.rar=4});S.iv2=1}if(S.roster.length&&!S.home)S.home={name:randName()+'星',t:S.roster[0].t,seed:ri(1,1e6)};if(['battle','recruit','merge','pick','prep','huntres'].includes(S.scr))S.scr=S.roster.length?'hub':'title'}
+ if(v){S=v;S.roster.forEach(c=>{if(!c.b){c.xp=0;setBase(c,1)}if(!c.t)c.t=pick(TK);if(c.b&&c.b.spd==null){c.b.spd=10*R(.85,1.15);refresh(c)}});if(!S.items)S.items=[genItem(1,'shield'),genItem(1,'weight')];if(S.chips==null)S.chips=3;S.roster.forEach(c=>(c.sk||[]).forEach(s=>{if((s.e=='fix'||s.e=='fix6')&&s.r=='self')s.r='single';fixSk(s)}));if(!S.iv2){S.items.forEach(i=>{if(i.rar==3)i.rar=4});S.iv2=1}if(S.roster.length&&!S.home)S.home={name:randName()+'星',t:S.roster[0].t,seed:ri(1,1e6)};if(['battle','recruit','merge','pick','prep','huntres'].includes(S.scr))S.scr=S.roster.length?'hub':'title'}
  if(!S.roster.length||(!d&&!window.__boot))S.scr='title';
  window.__boot=1;
  render();
