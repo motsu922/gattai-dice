@@ -195,6 +195,11 @@ p{margin:0}
 details>summary{cursor:pointer;min-height:32px;padding:4px 0;color:var(--cy)}
 .decoL{position:absolute;inset:0;pointer-events:none;z-index:0}.decoL img{position:absolute;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(0 2px 0 #0008)}
 .decoP{flex:0 0 auto!important;width:100%;aspect-ratio:3/4;height:auto!important;min-height:280px;max-height:55dvh;background-size:cover;background-position:center}
+.ovc .sheet:has(#dcp){gap:8px;padding:10px}
+#dcp{aspect-ratio:auto;height:min(42dvh,92vw)!important;min-height:0;max-height:none}
+#dcp .dsm{pointer-events:auto;min-width:30px;min-height:30px;font-size:14px;border-radius:0;background:#000a;border:2px dashed #fee761;color:#fff}#dcp .dsm.on{background:var(--yel);color:#2a2200;border-style:solid}
+.dslots{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.dsl{flex:none;min-height:34px;padding:2px 8px;font-size:13px;background:var(--pn2);border:2px solid var(--ln)}.dsl.on{border-color:var(--yel);color:var(--yel)}
+.dpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dpk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;background:var(--pn);border:3px solid var(--ln);font-size:12px;min-height:64px}.dpk img{width:32px;height:32px}.dpk b{font-size:22px;line-height:32px;font-weight:400;color:var(--mu)}.dpk.on{border-color:var(--yel);box-shadow:0 0 0 2px var(--yel) inset}
 .dsm{position:absolute;transform:translateX(-50%);font-size:12px;line-height:16px;color:#fff;background:#000a;border:1px dashed #fee761;padding:0 5px;z-index:1}
 .die.fixd{border-color:#ff4df0;box-shadow:0 0 14px #ff4df0,inset 0 0 10px #ff4df066}
 .die.ghost{position:relative}.die.ghost b.on{opacity:.35;background:#ff4df0;box-shadow:0 0 6px #ff4df0}
@@ -694,14 +699,24 @@ const deco=()=>S.deco||(S.deco={own:[],slots:[null,null,null,null,null]});
 const dcache={};
 function decoIcon(k){if(dcache[k])return dcache[k];const D=DECO[k],cv=document.createElement('canvas');cv.width=cv.height=8;const x=cv.getContext('2d');D.r.forEach((row,y)=>[...row].forEach((ch,xx)=>{if(ch=='.')return;x.fillStyle=D.c[ch]||'#1b1b2f';x.fillRect(xx,y,1,1)}));return dcache[k]=cv.toDataURL()}
 function decoLayer(own){if(!own||!S.deco)return'';return`<div class="decoL">${S.deco.slots.map((k,i)=>k&&DECO[k]?`<img src="${decoIcon(k)}" alt="" style="left:${DSLOT[i].x}%;bottom:${DSLOT[i].b}%;width:${DSLOT[i].w}%">`:'').join('')}</div>`}
+// 星を飾る：1画面で完結。上のプレビューで場所（番号）を選び、下の飾りをタップするとその場で置ける
 function decoSheet(){
- const D=deco();
- const d=overlay(`<h2>星を飾る</h2><p class="sm mu">ショップで交換した飾りを置けます。あなたの星の系統の狩り場と、訪問者として見るバトルの背景に出ます。</p>
- <div class="arena decoP" style="background-image:url(${arenaBG(S.home.t,S.home.seed%997)})">${decoLayer(true)}<div class="decoL">${DSLOT.map((p,i)=>D.slots[i]?'':`<span class="dsm" style="left:${p.x}%;bottom:${p.b}%">${i+1}</span>`).join('')}</div></div>
- ${D.own.length?'':'<p style="color:var(--yel)">まだ飾りを持っていません。ショップでかけらと交換できます。</p>'}
- <div class="list">${D.slots.map((k,i)=>`<button class="btn" data-ds="${i}" ${D.own.length?'':'disabled'} style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span>${i+1}. ${DSLOT[i].n}</span><span>${k&&DECO[k]?`<img class="spr fri" src="${decoIcon(k)}" alt="">${DECO[k].l}`:'なし'}</span></button>`).join('')}</div>
- <p class="sm mu">ボタンを押すたびに、持っている飾りが順に切り替わります。</p><button class="btn pri" id="dcx">閉じる</button>`);
- d.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ds,opts=[null,...D.own],cur=opts.indexOf(D.slots[i]);D.slots[i]=opts[(cur+1)%opts.length];save();d.remove();decoSheet()});
+ const D=deco();let sel=0;
+ const d=overlay(`<div class="top"><h2>星を飾る</h2><button class="btn" id="dcx" style="min-height:40px;padding:2px 14px">閉じる</button></div>
+ <div class="arena decoP" id="dcp" style="background-image:url(${arenaBG(S.home.t,S.home.seed%997)})"></div>
+ <div class="dslots" id="dcs"></div>
+ <div class="dpick" id="dck"></div>
+ <p class="sm mu" id="dcn"></p>`);
+ d.classList.add('ovc');
+ const draw=()=>{
+  d.querySelector('#dcp').innerHTML=decoLayer(true)+`<div class="decoL">${DSLOT.map((p,i)=>`<button class="dsm${i==sel?' on':''}" data-dp="${i}" style="left:${p.x}%;bottom:${p.b}%">${i+1}</button>`).join('')}</div>`;
+  d.querySelector('#dcs').innerHTML=DSLOT.map((p,i)=>`<button class="dsl${i==sel?' on':''}" data-dp="${i}">${i+1}. ${p.n}</button>`).join('');
+  d.querySelector('#dck').innerHTML=[null,...D.own].map(k=>`<button class="dpk${D.slots[sel]==k?' on':''}" data-dk="${k||''}">${k&&DECO[k]?`<img class="spr" src="${decoIcon(k)}" alt=""><span>${DECO[k].l}</span>`:'<b>×</b><span>なし</span>'}</button>`).join('');
+  d.querySelector('#dcn').textContent=D.own.length?'番号で場所を選んで、下の飾りをタップすると置けます。狩り場と訪問者のバトルの背景に出ます。':'まだ飾りを持っていません。ショップでかけらと交換できます。';
+  d.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>{sel=+b.dataset.dp;draw()});
+  d.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{D.slots[sel]=b.dataset.dk||null;save();draw()});
+ };
+ draw();
  d.querySelector('#dcx').onclick=()=>d.remove();
 }
 // 系統図鑑：5系統それぞれの色、出やすい技の効果と条件、狩り場の惑星、仲間の数を一覧で見る
