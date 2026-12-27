@@ -671,10 +671,10 @@ function title(){
  app.innerHTML=`<h1>ASTRO BREEDER</h1><p class="mu">試作版・数値はすべて仮です</p>${newsHTML()}
  <div class="hero">${tmp.st.map(c=>`<img class="spr" src="${sprite(c)}" alt="${c.name}">`).join('')}</div>
  <p>敵も味方も共通のダイス2個の出目で技と装備が決まるオートバトル。ほかの星を探索して新しい種を捕獲し、合体させて世界に一匹だけの子を育てよう。</p>
- <div class="row">${sv?`<button class="btn pri" id="cont">続きから（ステージ${S.stage}）</button>`:''}<button class="btn ${sv?'':'pri'}" id="new">はじめから</button></div>`;
+ <div class="row">${sv?`<button class="btn pri" id="cont">続きから（ステージ${S.stage}）</button>`:''}${sv?'':'<button class="btn pri" id="new">はじめから</button>'}</div>`;
  try{localStorage.setItem('astro-news-seen',newsKey())}catch(e){}
  if(sv)$('cont').onclick=()=>go('hub');
- $('new').onclick=()=>{tmp.st=starters();go('pick')};
+ if($('new'))$('new').onclick=()=>{tmp.st=starters();go('pick')};
 }
 function pickScr(){
  // 最初の3体は直感で選べるように、ドット絵と特徴の一言だけを出す
@@ -698,13 +698,13 @@ function hub(){
  <p class="sm mu">仲間 ${S.roster.length}/${MAXN}${FB.on?'・クラウドに保存中':''}</p>${guideHTML()}
   <div class="row bar"><button class="btn pri" id="fight" ${outN?'':'disabled'}>探索</button><button class="btn" id="hunt" ${outN?'':'disabled'}>狩り場</button><button class="btn" id="mg" ${S.roster.length>=2?'':'disabled'}>合体</button><button class="btn" id="shop">ショップ</button></div>
  <div class="row"><button class="btn" id="visit" ${outN?'':'disabled'}>自分の星を訪問者として見る</button><button class="btn" id="deco">星を飾る</button><button class="btn" id="zk">系統図鑑</button><button class="btn" id="fm" ${outN?'':'disabled'}>隊列</button><button class="btn" id="rk">ランキング</button></div>
- <button class="btn sm" id="rs" style="min-height:44px">最初からやり直す</button>`;
+ <button class="btn sm" id="rs" style="min-height:40px">設定</button>`;
  app.querySelectorAll('.card').forEach(b=>b.onclick=()=>sheet(S.roster.find(c=>c.id==b.dataset.id)));
  $('hn').onclick=homeNameSheet;$('rk').onclick=()=>rankSheet();$('fm').onclick=formSheet;
  $('fight').onclick=()=>go('explore');
  $('hunt').onclick=()=>go('huntmap');
  $('mg').onclick=()=>{tmp.ms=[];go('merge')};
- $('rs').onclick=()=>confirmBox('はじめからやり直しますか？今の仲間はいなくなります。','やり直す',()=>{S.roster=[];S.stage=1;tmp={};go('title')});
+ $('rs').onclick=settingsSheet;
  $('shop').onclick=()=>go('shop');
  // ほかのプレイヤーが自分の星に来たときと同じ遭遇（仲間の弱いコピー＋普通の野生）を試せる。報酬は狩り場の中級と同じ
  $('visit').onclick=()=>{const d={name:S.home.name,owner:'',t:S.home.t,off:0,hunt:true,hd:1,visit:true,seed:S.home.seed%997};tmp={prep:{dest:d,foes:huntFoes(d)}};go('prep')};
@@ -884,6 +884,21 @@ function homeNameSheet(){
  const inp=d.querySelector('#nmin');
  d.querySelector('#hnok').onclick=()=>{const v=inp.value.trim().slice(0,10);if(v)S.home.name=v;save();d.remove();hub()};
  d.querySelector('#hnc').onclick=()=>d.remove();
+}
+// 設定：セーブを消してはじめからやり直すのはここだけ。確認は2段階で、2回目は「けす」と入力しないと押せない
+function settingsSheet(){
+ const d=overlay(`<div class="top"><h2>設定</h2><button class="btn" id="stx" style="min-height:40px;padding:2px 14px">閉じる</button></div>
+ <p class="sm mu">${FB.on?'セーブはこの端末とクラウドの両方に保存されています。':'セーブはこの端末に保存されています。'}</p>
+ <div class="lbl" style="color:var(--red,#e43b44)">データを消す</div><p class="sm mu">仲間・装備・かけら・飾りなど、すべてのデータを消して、はじめからやり直します。元には戻せません。</p>
+ <button class="btn" id="stdel" style="border-color:var(--red,#e43b44);color:#ff9aa2">データを消してはじめから</button>`);
+ d.querySelector('#stx').onclick=()=>d.remove();
+ d.querySelector('#stdel').onclick=()=>{d.remove();
+  confirmBox(`本当にデータを消しますか？仲間${S.roster.length}体、装備${(S.items||[]).length}個、かけら${S.frag||0}個がすべてなくなります。${FB.on?'クラウドのセーブも消えます。':''}`,'次へ',()=>{
+   const e=overlay(`<h2>最後の確認</h2><p>元には戻せません。消すときは、下の欄に「けす」と入力してください。</p><input id="stin" class="nmin" autocomplete="off" placeholder="けす" style="width:100%;font:inherit;font-size:18px;padding:8px"><div class="row"><button class="btn" id="stok" disabled style="border-color:var(--red,#e43b44);color:#ff9aa2">データを消す</button><button class="btn pri" id="stno">やめる</button></div>`);
+   const ok=e.querySelector('#stok');e.querySelector('#stin').oninput=v=>{ok.disabled=v.target.value.trim()!=='けす'};
+   e.querySelector('#stno').onclick=()=>e.remove();
+   ok.onclick=()=>{if(e.querySelector('#stin').value.trim()!=='けす')return;e.remove();S.roster=[];S.stage=1;tmp={};save();go('title')};
+  })};
 }
 function confirmBox(msg,yes,fn){const d=overlay(`<p>${msg}</p><div class="row"><button class="btn pri" id="cy">${yes}</button><button class="btn" id="cn">やめる</button></div>`);d.querySelector('#cy').onclick=()=>{d.remove();fn()};d.querySelector('#cn').onclick=()=>d.remove()}
 
