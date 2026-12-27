@@ -2,18 +2,30 @@
   {
     "d": "2026-12-27",
     "t": "期間限定！1月3日まで、今はじめた人全員にかけら300個プレゼント中！",
-    "hl": true
+    "hl": true,
+    "t_en": "Limited time! Until January 3, everyone who starts now gets 300 shards as a gift!",
+    "t_zh": "期间限定！1月3日前，现在开始的所有人都能获得300个碎片礼物！",
+    "t_ko": "기간 한정! 1월 3일까지 지금 시작하는 모든 분께 조각 300개를 선물합니다!"
   },
   {
     "d": "2026-12-27",
-    "t": "星の人気ランキングと、仲間の強さランキングができました。"
+    "t": "星の人気ランキングと、仲間の強さランキングができました。",
+    "t_en": "Planet popularity and team strength rankings are here.",
+    "t_zh": "新增星球人气排行和伙伴强度排行。",
+    "t_ko": "별 인기 랭킹과 동료 강함 랭킹이 생겼습니다."
   },
   {
     "d": "2026-12-27",
-    "t": "隊列ができました。前衛・中衛・後衛を決めると、敵の単体の技は前から当たります。"
+    "t": "隊列ができました。前衛・中衛・後衛を決めると、敵の単体の技は前から当たります。",
+    "t_en": "Formations are here. Set front, middle, and back rows, and enemy single-target skills hit from the front.",
+    "t_zh": "新增队列。决定前排、中排、后排后，敌人的单体技能会从前面命中。",
+    "t_ko": "대열이 생겼습니다. 전열·중열·후열을 정하면 적의 단일 기술이 앞에서부터 맞습니다."
   },
   {
     "d": "2026-12-27",
-    "t": "星の飾りが18種類に。黄金像・お城・宝石の塔の豪華な飾りも登場。"
+    "t": "星の飾りが18種類に。黄金像・お城・宝石の塔の豪華な飾りも登場。",
+    "t_en": "Planet decorations now come in 18 kinds, including luxury golden statue, castle, and jewel tower.",
+    "t_zh": "星球装饰增至18种，还有黄金像、城堡、宝石塔等豪华装饰登场。",
+    "t_ko": "별 장식이 18종류로. 황금상·성·보석 탑의 호화 장식도 등장."
   }
 ]
