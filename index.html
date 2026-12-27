@@ -445,6 +445,10 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 .eqd img{width:14px;height:14px;image-rendering:pixelated}
 .mini .eqd{left:3px;top:3px;width:16px;height:16px}.mini .eqd img{width:11px;height:11px}
 .bt .eqd{left:auto;right:2px;top:18px;width:18px;height:18px}.bt .eqd img{width:12px;height:12px}
+/* 盾（バリア）や装備の小さな印は、キャラの絵用の大きさ指定を受けないようにする（背景なし・小さく） */
+.bt .u .shb img,.bt .u .eqd img{width:12px!important;height:12px!important;max-width:none!important;scale:none!important;animation:none!important;background:none!important;border:0!important;box-shadow:none!important;filter:none!important}
+.bt .u .shb{top:18px;right:2px;font-size:11px;padding:1px 3px;border-width:1px;background:#0a1a58cc}
+.bt .u .eqd{top:36px}
 </style>
 </head>
 <body>
