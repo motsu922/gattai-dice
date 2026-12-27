@@ -422,6 +422,20 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 .sk.tup{animation:tup 1.4s ease-out 2}
 @keyframes tup{0%{box-shadow:0 0 0 #fee761}30%{box-shadow:0 0 0 3px #fee761,0 0 18px #fee761;background:#3a3410}100%{box-shadow:0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.skn.t9,.skn.t10,.skn.t10::after,.bt .act.t9,.bt .act.t10,.sk.tup{animation:none}}
+/* バトル開始（VS）の画面 */
+.vsov{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 50%,#2a1d48 0,#0c0d16 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;transition:opacity .25s}
+.vsov.out{opacity:0}
+.vst{color:#fee761;font-size:18px;text-align:center;display:flex;flex-direction:column;gap:2px}.vst small{color:var(--mu);font-size:12px}
+.vsr{display:flex;gap:10px;justify-content:center}
+.vsc{display:flex;flex-direction:column;align-items:center;gap:4px;width:86px;font-size:12px;color:#fff;text-align:center}
+.vsc img{width:72px;height:72px;background:#191a2b;border:3px solid var(--ln);image-rendering:pixelated}
+.vf .vsc{animation:vsR .45s cubic-bezier(.2,.9,.3,1.2) both}.vf .vsc img{border-color:#e43b44}
+.vm .vsc{animation:vsL .45s cubic-bezier(.2,.9,.3,1.2) both}.vm .vsc img{border-color:#63c74d}
+@keyframes vsR{from{transform:translateX(120vw)}}@keyframes vsL{from{transform:translateX(-120vw)}}
+.vsx{font-size:56px;font-weight:700;color:#fee761;text-shadow:3px 3px 0 #e43b44,-2px -2px 0 #000;animation:vsX .5s .3s cubic-bezier(.2,1.4,.4,1) both;letter-spacing:4px}
+@keyframes vsX{from{transform:scale(3);opacity:0}}
+.vsk{font-size:11px;color:var(--mu)}
+@media (prefers-reduced-motion:reduce){.vf .vsc,.vm .vsc,.vsx{animation:none}}
 </style>
 </head>
 <body>
@@ -1504,7 +1518,17 @@ function startBattle(dest,foes){
  setupCap();
  requestAnimationFrame(fitBattle);setTimeout(fitBattle,400);
  if(!window.__fitB){window.__fitB=1;addEventListener('resize',()=>fitBattle())}
- runBattle();
+ vsSplash(dest,()=>runBattle());
+}
+// バトル開始の画面：上に敵、まん中にVS、下に味方が並ぶ。1.3秒ほどで自動で戦闘へ（タップで飛ばせる）
+function vsSplash(dest,go){
+ const row=(arr,cls)=>`<div class="vsr ${cls}">${arr.map((u,i)=>`<div class="vsc" style="animation-delay:${i*.08}s"><img class="spr r${u.c.rar}" src="${sprite(u.c)}" alt=""><span>${u.c.ace?'♛':''}${esc(u.c.name)}</span></div>`).join('')}</div>`;
+ const d=document.createElement('div');d.className='vsov';
+ d.innerHTML=`<div class="vst">${esc(dest.name)}${dest.owner&&!dest.hunt?`<small>${esc(dest.owner)}さんの星</small>`:''}</div>${row(B.foe,'vf')}<div class="vsx">VS</div>${row(B.me,'vm')}<div class="vsk">タップで開始</div>`;
+ document.body.append(d);
+ try{audioOn();sfx.hit(.5,true)}catch(e){}
+ let done=false;const end=()=>{if(done)return;done=true;d.classList.add('out');setTimeout(()=>d.remove(),250);go()};
+ d.onclick=end;setTimeout(end,matchMedia('(prefers-reduced-motion:reduce)').matches?700:1400);
 }
 const el=u=>$((u.side=='me'?'m':'f')+u.i);
 function draw(u){
