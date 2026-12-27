@@ -1709,7 +1709,7 @@ function plan(){
  for(const u of[...B.me,...B.foe]){
   if(!u.alive)continue;const opp=u.side=='me'?'foe':'me',team=B[u.side];
   const e=el(u),a=e.querySelector('.act');const b=u.rest||u.stn?null:choose(u,B.r[u.side],team);
-  if(b)res[u.side].sk++;a.textContent=b?skName(b.s):u.rest?'休み':u.stn?'しびれ':'たいあたり';a.classList.add('on');a.classList.toggle('big',!!b&&b.p>=2.4);
+  if(b)res[u.side].sk++;a.textContent=b?skName(b.s):u.rest?'休み':u.stn?'しびれ':'たいあたり';for(let k=1;k<=10;k++)a.classList.remove('t'+k);if(b)a.classList.add('t'+skTier(b.s));a.classList.add('on');a.classList.toggle('big',!!b&&b.p>=2.4);
   u.eqOn=u.it&&ECOND[u.it.q.k].t(u.it.q,B.r[opp][0],B.r[opp][1])&&!(u.it.e=='doll'&&u.doll<=0)?u.it:null;if(u.eqOn)res[u.side].eq++;
   draw(u);
  }
