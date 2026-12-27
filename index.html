@@ -923,13 +923,15 @@ function shop(){
  const fr=S.frag||0,fi=`<img class="spr fri" src="${fragIcon()}" alt="">`;
  app.innerHTML=`<div class="top"><h2>ショップ</h2><span class="tag" aria-label="かけら ${fr}個">${fi}${fr}</span></div><p class="sm mu">かけらは狩り場で集まります。商品をタップで交換。</p>
  <div class="shg"><button class="sht" id="frx" aria-label="装備をかけら10個で交換" ${fr>=10?'':'disabled'}><img class="spr" src="${icon({e:'shield',rar:2})}" alt=""><span class="shn">装備<small>ときどきレア</small></span><span class="shp">${fi}10</span></button>
- <button class="sht" id="frc" aria-label="メモリーチップをかけら20個で交換" ${fr>=20?'':'disabled'}><img class="spr" src="${chipIcon()}" alt=""><span class="shn">チップ<small>所持 ${S.chips||0}枚</small></span><span class="shp">${fi}20</span></button>
+ <button class="sht" id="frc" aria-label="捕獲カプセルをかけら20個で交換" ${fr>=20?'':'disabled'}><img class="spr" src="${chipIcon()}" alt=""><span class="shn">捕獲カプセル<small>所持 ${S.chips||0}個</small></span><span class="shp">${fi}20</span></button>
+ <button class="sht" id="frk" aria-label="技の抽出キットをかけら${EXTP}個で交換" ${fr>=EXTP?'':'disabled'}><img class="spr" src="${discIcon(1)}" alt=""><span class="shn">抽出キット<small>所持 ${S.ext||0}個</small></span><span class="shp">${fi}${EXTP}</span></button>
  ${['s','b'].map(k=>`<button class="sht" id="xb${k}" aria-label="${XPI[k].l}をかけら${XPI[k].cost}個で交換" ${fr>=XPI[k].cost?'':'disabled'}><img class="spr" src="${xpIcon(k)}" alt=""><span class="shn">経験値${k=='s'?'小':'大'}<small>+${XPI[k].xp}・所持 ${xpiN(k)}</small></span><span class="shp">${fi}${XPI[k].cost}</span></button>`).join('')}
  ${Object.keys(DECO).map(k=>{const own=deco().own.includes(k),p=DECO[k].p;return`<button class="sht" id="dc_${k}" aria-label="星の飾り「${DECO[k].l}」をかけら${p}個で交換" ${own||fr<p?'disabled':''}><img class="spr${DECO[k].lux?' lux':''}" src="${decoIcon(k)}" alt=""><span class="shn">${DECO[k].l}<small>${own?'持っている':DECO[k].lux?'豪華な飾り':'星の飾り'}</small></span><span class="shp">${fi}${p}</span></button>`}).join('')}</div><p class="sm mu">経験値パーツは、自分の星で仲間をタップして使います。星の飾りは「星を飾る」で置けます。</p>
  <div class="row"><button class="btn" id="bk">自分の星へ</button></div>`;
  $('bk').onclick=()=>go('hub');
  Object.keys(DECO).forEach(k=>{const b=$('dc_'+k);if(b)b.onclick=()=>{const D=deco();if(D.own.includes(k)||(S.frag||0)<DECO[k].p)return;S.frag-=DECO[k].p;D.own.push(k);save();shop()}});
  ['s','b'].forEach(k=>{$('xb'+k).onclick=()=>{if((S.frag||0)<XPI[k].cost)return;S.frag-=XPI[k].cost;S.xpi=S.xpi||{};S.xpi[k]=(S.xpi[k]||0)+1;save();shop()}});
+ $('frk').onclick=()=>{if((S.frag||0)<EXTP)return;S.frag-=EXTP;S.ext=(S.ext||0)+1;save();shop()};
  $('frc').onclick=()=>{if((S.frag||0)<20)return;S.frag-=20;S.chips=(S.chips||0)+1;save();shop()};
  $('frx').onclick=()=>{S.frag-=10;const it=genItem(rnd()<.25?2:1);S.items.push(it);save();shop();const d=overlay(`<h2>装備を手に入れた！</h2>${itemCard(it)}<button class="btn pri" id="fxok">閉じる</button>`);d.querySelector('#fxok').onclick=()=>d.remove()};
 }
@@ -951,12 +953,14 @@ function sheet(c){
  const d=overlay(`${card(c,{sk:1})}${c.par?`<p class="sm mu">親：${c.par[0]} × ${c.par[1]}</p>`:''}
  ${sIdx.length?`<p class="sm" style="color:#ff9aa2">Sランクの技には、自分で名前を付けられます。付けた名前は合体で受け継がれます。</p>${sIdx.map(i=>`<button class="btn" data-nm="${i}">「${esc(skName(c.sk[i]))}」に名前を付ける</button>`).join('')}`:''}
  <div class="row"><button class="btn pri" id="so">${c.out?'出撃から外す':outN>=3?'出撃させる（入れ替え）':'出撃させる'}</button>
- <button class="btn" id="sx" ${c.lv<MAXLV?'':'disabled'}>経験値パーツ（小${xpiN('s')}・大${xpiN('b')}）</button><button class="btn" id="sn">名前を変える</button><button class="btn" id="sf">家系図</button><button class="btn" id="se">装備を変える</button><button class="btn" id="sr" ${S.roster.length<2?'disabled':''}>逃がす</button><button class="btn" id="shx">Xで共有</button><button class="btn" id="sc">閉じる</button></div>`);
+ <button class="btn" id="sx" ${c.lv<MAXLV?'':'disabled'}>経験値パーツ（小${xpiN('s')}・大${xpiN('b')}）</button><button class="btn" id="sxk" ${(S.ext||0)>0&&c.sk.length>1?'':'disabled'}>技を抜き出す（キット${S.ext||0}個）</button><button class="btn" id="sxd" ${(S.skd||[]).length?'':'disabled'}>技メモリーを使う（${(S.skd||[]).length}枚）</button><button class="btn" id="sn">名前を変える</button><button class="btn" id="sf">家系図</button><button class="btn" id="se">装備を変える</button><button class="btn" id="sr" ${S.roster.length<2?'disabled':''}>逃がす</button><button class="btn" id="shx">Xで共有</button><button class="btn" id="sc">閉じる</button></div>`);
  d.querySelector('#se').onclick=()=>{d.remove();equipSheet(c,hub)};
  d.querySelector('#shx').onclick=()=>shareMon(c,false);
  d.querySelector('#sn').onclick=()=>{d.remove();monNameSheet(c)};
  d.querySelector('#sf').onclick=()=>{d.remove();famSheet(c)};
  d.querySelector('#sx').onclick=()=>{d.remove();xpUseSheet(c)};
+ d.querySelector('#sxk').onclick=()=>{d.remove();extractSheet(c)};
+ d.querySelector('#sxd').onclick=()=>{d.remove();discSheet(c)};
  d.querySelectorAll('[data-nm]').forEach(b=>b.onclick=()=>{d.remove();nameSheet(c,+b.dataset.nm)});
  d.querySelector('#so').onclick=()=>{d.remove();if(c.out||outN<3){c.out=!c.out;hub();return}
   // 3体決まっているときは、誰と入れ替えるか選ぶ
@@ -1355,13 +1359,13 @@ function wildCopy(src,n){
  return c;
 }
 function huntres(){
- app.innerHTML=`<h2>${tmp.win?'狩り成功！':'今回は負けてしまった'}</h2>${xpHTML()}${tmp.win?`<p>パーツのかけらを${tmp.fr}個手に入れた（合計${S.frag||0}個）</p>`:'<p class="mu">狩り場では、負けても失うものはありません。</p>'}${tmp.chipG?`<p>メモリーチップを1枚拾った（残り${S.chips}枚）</p>`:''}${tmp.drop?`<div class="lbl">装備を手に入れた！</div>${itemCard(tmp.drop)}`:''}${caughtHTML()}
+ app.innerHTML=`<h2>${tmp.win?'狩り成功！':'今回は負けてしまった'}</h2>${xpHTML()}${tmp.win?`<p>パーツのかけらを${tmp.fr}個手に入れた（合計${S.frag||0}個）</p>`:'<p class="mu">狩り場では、負けても失うものはありません。</p>'}${tmp.chipG?`<p>捕獲カプセルを1個拾った（残り${S.chips}個）</p>`:''}${tmp.drop?`<div class="lbl">装備を手に入れた！</div>${itemCard(tmp.drop)}`:''}${caughtHTML()}
  <div class="row"><button class="btn pri" id="ag">もう一度狩る</button><button class="btn" id="hm">ほかの惑星へ</button><button class="btn" id="hb">自分の星へ</button></div>`;
  $('ag').onclick=()=>{const t=tmp.ht;tmp={};audioOn();const d=huntDest(t);startBattle(d,huntFoes(d))};$('hm').onclick=()=>{tmp={};go('huntmap')};
  $('hb').onclick=()=>{tmp={};go('hub')};
 }
 function recruit(){
- app.innerHTML=`<h2>勝った！${tmp.dest?tmp.dest.name+'の探索成功':''}</h2>${xpHTML()}${tmp.drop?`<div class="lbl">装備を手に入れた！</div>${itemCard(tmp.drop)}`:''}${tmp.chipG?`<p>メモリーチップを${tmp.chipG}枚手に入れた（残り${S.chips}枚）</p>`:''}${caughtHTML()||'<p class="sm mu">仲間にするには、バトル中に「捕まえる」を押します（メモリーチップを1枚使います）。HPを削るほど捕まえやすくなります。</p>'}
+ app.innerHTML=`<h2>勝った！${tmp.dest?tmp.dest.name+'の探索成功':''}</h2>${xpHTML()}${tmp.drop?`<div class="lbl">装備を手に入れた！</div>${itemCard(tmp.drop)}`:''}${tmp.chipG?`<p>捕獲カプセルを${tmp.chipG}個手に入れた（残り${S.chips}個）</p>`:''}${caughtHTML()||'<p class="sm mu">仲間にするには、バトル中に「捕まえる」を押します（捕獲カプセルを1個使います）。HPを削るほど捕まえやすくなります。</p>'}
  ${likeBtn(tmp.dest)}<button class="btn pri" id="hb">自分の星へ</button>`;hookLike();
  $('hb').onclick=()=>{tmp={};go('hub')};
 }
@@ -1449,15 +1453,39 @@ function arenaBG(t,seed){const k=t+seed;if(bgcache.has(k))return bgcache.get(k);
  ground(H*.86,2,col+'66',.18);ground(H*.9,2,'#0c0d16',.12);
  const u=cv.toDataURL();bgcache.set(k,u);return u}
 
-// --- メモリーチップ：消費アイテムで捕まえる。出目の合計が目標の数以上なら必ず成功（見えないくじはない） ---
+// --- 捕獲カプセル：消費アイテムで捕まえる。出目の合計が目標の数以上なら必ず成功（見えないくじはない） ---
 let chipU;
+// 技の抽出：ショップの「抽出キット」（かけら200・仮）で、子の技を1つ「技メモリー」に抜き出す（元の子からは消える）。ディスクを別の子に使うと覚える
+const EXTP=200;
+let discU={};
+function discIcon(k){if(discU[k])return discU[k];const rows=['..####..','.#CCCC#.','#CCWWCC#','#CW##WC#','#CW##WC#','#CCWWCC#','.#CCCC#.','..####..'];const cv=document.createElement('canvas');cv.width=cv.height=10;const x=cv.getContext('2d');rows.forEach((row,y)=>[...row].forEach((ch,xx)=>{if(ch=='.')return;x.fillStyle=ch=='#'?'#1b1b2f':ch=='W'?'#ffffff':k?'#feae34':'#b55088';x.fillRect(xx+1,y+1,1,1)}));return discU[k]=cv.toDataURL()}
+function extractSheet(c){
+ if(c.sk.length<2||(S.ext||0)<1){sheet(c);return}
+ const d=overlay(`<h2>技を抜き出す</h2><p class="sm mu">抜き出した技は「技メモリー」になり、この子からは消えます。抽出キットを1個使います（残り${S.ext}個）。</p><div class="list">${c.sk.map((s,i)=>`<button class="pk" data-x="${i}">${skillHTML(s)}</button>`).join('')}</div><button class="btn" id="exc">やめる</button>`);
+ d.querySelector('#exc').onclick=()=>{d.remove();sheet(c)};
+ d.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const i=+b.dataset.x,s=c.sk[i];d.remove();
+  confirmBox(`「${esc(skName(s))}」を抜き出しますか？${esc(c.name)}からはこの技が消えます。`,'抜き出す',()=>{if(c.sk.length<2||(S.ext||0)<1)return;c.sk.splice(i,1);S.ext--;S.skd=S.skd||[];S.skd.push({id:nid(),s:{...s},from:c.name});save();
+   const r=overlay(`<h2>技メモリーに保存した</h2>${skillHTML(s)}<p class="sm mu">ほかの子の詳しい画面の「技メモリーを使う」から覚えさせられます。</p><button class="btn pri" id="exok">閉じる</button>`);r.querySelector('#exok').onclick=()=>{r.remove();hub()}})});
+}
+function discSheet(c){
+ const L=S.skd||[];if(!L.length){sheet(c);return}
+ const d=overlay(`<h2>技メモリーを使う</h2><p class="sm mu">${esc(c.name)}に覚えさせる技を選んでください。${c.sk.length>=4?'技が4つあるので、あとで入れ替える技を選びます。':''}</p><div class="list">${L.map((x,i)=>`<button class="pk" data-d="${i}">${skillHTML(x.s)}<span class="sm mu">${esc(x.from||'')}から抜き出した技</span></button>`).join('')}</div><button class="btn" id="dsc">やめる</button>`);
+ d.querySelector('#dsc').onclick=()=>{d.remove();sheet(c)};
+ d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const k=+b.dataset.d,x=L[k];d.remove();
+  const learn=j=>{const s=fixSk({...x.s});if(j==null)c.sk.push(s);else c.sk[j]=s;S.skd.splice(S.skd.indexOf(x),1);save();
+   const r=overlay(`<h2>${esc(c.name)}が技を覚えた！</h2>${skillHTML(s)}<button class="btn pri" id="dsok">閉じる</button>`);r.querySelector('#dsok').onclick=()=>{r.remove();hub()}};
+  if(c.sk.length<4){confirmBox(`「${esc(skName(x.s))}」を${esc(c.name)}に覚えさせますか？技メモリーはなくなります。`,'覚えさせる',()=>learn(null));return}
+  const e=overlay(`<h2>入れ替える技を選ぶ</h2><p class="sm mu">選んだ技は消えて、「${esc(skName(x.s))}」と入れ替わります。</p><div class="list">${c.sk.map((s,i)=>`<button class="pk" data-r="${i}">${skillHTML(s)}</button>`).join('')}</div><button class="btn" id="rpc">やめる</button>`);
+  e.querySelector('#rpc').onclick=()=>{e.remove();sheet(c)};
+  e.querySelectorAll('[data-r]').forEach(bb=>bb.onclick=()=>{const j=+bb.dataset.r;e.remove();confirmBox(`「${esc(skName(c.sk[j]))}」は消えて、「${esc(skName(x.s))}」と入れ替わります。よろしいですか？`,'入れ替える',()=>learn(j))})});
+}
 function chipIcon(){if(chipU)return chipU;const rows=['.#.##.#.','########','#CCCCCC#','#CWWWWC#','#CWCCWC#','#CCCCCC#','########','.#.##.#.'];const cv=document.createElement('canvas');cv.width=cv.height=10;const x=cv.getContext('2d');rows.forEach((row,y)=>[...row].forEach((ch,xx)=>{if(ch=='.')return;x.fillStyle=ch=='#'?'#0b3a44':ch=='W'?'#ffffff':'#2ce8f5';x.fillRect(xx+1,y+1,1,1)}));return chipU=cv.toDataURL()}
 function caughtHTML(){const c=tmp.caught||[];return c.length?`<div class="lbl">捕まえた子（あなたの星へ）</div><div class="list">${c.map(x=>card(x,{sk:1,badge:'<span class="badge b">新しい仲間</span>'})).join('')}</div>`:''}
 // 捕獲の目標：★1は満タンなら11、半分なら7、ほぼ0なら3。★が1つ上がるごとに+1。13以上はまだ届かない
 const capT=u=>Math.max(2,3+Math.round(8*Math.max(0,u.hp)/u.max)+(u.c.rar-1));
 function setupCap(){
  const b=$('cap');if(!b)return;
- const upd=()=>{const n=S.chips||0;b.innerHTML=`<img class="spr chipi" src="${chipIcon()}" alt="">${B.cap?`${esc(B.cap.c.name)}へ・合計${capT(B.cap)}以上で捕獲（やめる）`:B.picking?'捕まえる相手をタップ':`捕まえる（チップ${n}枚）`}`;b.disabled=(!n&&!B.cap)||S.roster.length+B.caught.length>=MAXN};
+ const upd=()=>{const n=S.chips||0;b.innerHTML=`<img class="spr chipi" src="${chipIcon()}" alt="">${B.cap?`${esc(B.cap.c.name)}へ・合計${capT(B.cap)}以上で捕獲（やめる）`:B.picking?'捕まえる相手をタップ':`捕まえる（カプセル${n}個）`}`;b.disabled=(!n&&!B.cap)||S.roster.length+B.caught.length>=MAXN};
  B.updCap=upd;upd();
  const mark=()=>document.querySelectorAll('.side.foe .u').forEach(x=>x.classList.toggle('pickable',B.picking));B.mark=mark;
  b.onclick=()=>{audioOn();if(B.cap){B.cap=null;B.picking=false}else B.picking=!B.picking;mark();upd()};
@@ -1478,14 +1506,14 @@ function stOf(u){const a=[];
  return a}
 const stIcons=u=>stOf(u).map(([l,c,n])=>`<span class="sti" style="background:${c}">${l}${n!==''&&n!=null?`<small>${n}</small>`:''}</span>`).join('');
 const stList=u=>{const a=stOf(u);return a.length?`<div class="stl">${a.map(([l,c,n,x])=>`<div><span class="sti" style="background:${c}">${l}${n!==''&&n!=null?`<small>${n}</small>`:''}</span>${x}</div>`).join('')}</div>`:''};
-function unitSheet(u){const d=overlay(`${u.side=='foe'?foeCard(u.c):card(u.c,{sk:1})}<p class="sm mu">いまのHP ${Math.max(0,u.hp)}/${u.max}${u.side=='foe'&&!u.c.ace&&u.alive?`・チップは合計${capT(u)}以上で捕獲`:''}</p>${stList(u)}<button class="btn pri" id="usc">閉じる</button>`);d.classList.add('ovc');d.querySelector('#usc').onclick=()=>d.remove()}
+function unitSheet(u){const d=overlay(`${u.side=='foe'?foeCard(u.c):card(u.c,{sk:1})}<p class="sm mu">いまのHP ${Math.max(0,u.hp)}/${u.max}${u.side=='foe'&&!u.c.ace&&u.alive?`・捕獲カプセルは合計${capT(u)}以上で捕獲`:''}</p>${stList(u)}<button class="btn pri" id="usc">閉じる</button>`);d.classList.add('ovc');d.querySelector('#usc').onclick=()=>d.remove()}
 function choiceWait(){return new Promise(res=>{const b=$('rollb');if(!b){res();return}B.waiting=res;b.disabled=false;b.onclick=()=>{audioOn();B.picking=false;B.mark&&B.mark();B.updCap&&B.updCap();endWait()}})}
 function endWait(){const r=B&&B.waiting;if(!r)return;B.waiting=null;const b=$('rollb');if(b){b.disabled=true;b.onclick=null}r()}
 async function doCapture(u){
  if(!u.alive||(S.chips||0)<1){B.updCap&&B.updCap();return}
  S.chips--;save();B.updCap&&B.updCap();
  const T=capT(u),ok=s=>s>=T;
- $('who').textContent=`メモリーチップを${u.c.name}へ！`;$('dsm').textContent='';
+ $('who').textContent=`捕獲カプセルを${u.c.name}へ！`;$('dsm').textContent='';
  reachText(T>12?`合計${T}以上で捕獲（まだ届かない。HPを削ると下がる）`:`合計${T}以上で捕獲`);
  const e=el(u);e&&e.classList.add('capt');sfx.throw();
  const ds=[0,1].map(i=>dEl('me',i)),ar=$('arena');ds.forEach(x=>{x.classList.add('roll');x.classList.remove('land','hot')});
@@ -1500,8 +1528,8 @@ async function doCapture(u){
  $('dsm').textContent=`合計${s}・${ok(s)?'捕獲':'失敗'}（${T}以上で捕獲）`;
  await wait(650);
  ar&&ar.classList.remove('tense');e&&e.classList.remove('capt');
- if(ok(s)){u.alive=false;B.caught.push(u.c);e&&e.classList.add('caught');draw(u);banner('捕獲成功！','#2ce8f5');flash();sfx.capOk();log(`${u.c.name}をメモリーチップで捕まえた！`);reachText('捕獲成功！')}
- else{banner('にげられた…','#a8acc8');sfx.miss();log(`${u.c.name}はチップをはじいた`);reachText('')}
+ if(ok(s)){u.alive=false;B.caught.push(u.c);e&&e.classList.add('caught');draw(u);banner('捕獲成功！','#2ce8f5');flash();sfx.capOk();log(`${u.c.name}を捕獲カプセルで捕まえた！`);reachText('捕獲成功！')}
+ else{banner('にげられた…','#a8acc8');sfx.miss();log(`${u.c.name}はカプセルをはじいた`);reachText('')}
  B.updCap&&B.updCap();
  await wait(900);
 }
