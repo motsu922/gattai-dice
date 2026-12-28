@@ -683,6 +683,20 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 .gear-sheet .sheet{max-height:92dvh}
 .gear-sheet p{margin:0}
 .gear-sheet .row>.btn{min-width:0;flex:1 1 0;padding:6px}
+.sale-picks{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:5px}
+.sale-picks .btn{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;font-size:13px;padding:3px 1px;line-height:1.15}
+.sale-picks i{width:11px;height:11px;background:var(--rar);box-shadow:inset 2px 2px #ffffff40}
+.sale-picks .btn[aria-pressed=true],.sale-sheet .item[aria-pressed=true]{background:#113c4d;box-shadow:inset 0 0 0 1px var(--cy)}
+.sale-sheet .item{grid-template-columns:36px minmax(0,1fr) auto;gap:8px;padding:7px 8px}
+.sale-sheet .item>img{width:36px;height:36px}
+.sale-amount{display:inline-flex;align-items:center;color:var(--yel);font-size:15px;font-variant-numeric:tabular-nums}
+.sale-sheet .item .fri{width:15px;height:15px;background:none;margin-right:2px}
+.sale-sheet button.item>.sale-amount{display:grid;grid-template-columns:auto auto;justify-items:center;font-size:13px}
+.sale-sheet button.item>.sale-amount:before{content:"";grid-column:span 2;border:2px solid #8196c0;width:19px;height:19px;margin-bottom:4px;background:#081330;border-radius:4px}
+.sale-sheet button.item[aria-pressed=true]>.sale-amount:before{content:"✓";color:#09223d;font-weight:bold;background:var(--cy);border-color:var(--cy);text-align:center;line-height:16px;font-size:16px}
+.sale-summary{display:flex;justify-content:space-between;align-items:center;font-size:15px;background:#0a142c;padding:8px 12px;border-radius:5px}
+.sale-summary .sale-amount{font-size:18px}
+.sale-picks .btn:disabled{opacity:.38}
 .boot-help{animation:showHelp 0s 5s both;display:grid;gap:12px;line-height:1.6}
 .boot-help a{text-align:center;text-decoration:none}
 @keyframes showHelp{from{visibility:hidden}to{visibility:visible}}
@@ -735,6 +749,21 @@ I18N.push(
  ['受け取る装備','New gear','新装备','받을 장비'],
  ['この操作は元に戻せません。','This cannot be undone.','此操作无法撤销。','이 작업은 되돌릴 수 없습니다.'],
  ['見つけた装備','Gear found','获得的装备','발견한 장비']
+);
+I18N.push(
+ ['装備の一括売却','Sell gear','批量出售装备','장비 일괄 판매'],
+ ['色でまとめて選択。タップで個別に変更できます。','Choose by rarity or tap individual items. ','按颜色批量选择，也可点选单件装备。','색상별로 선택하거나 개별 장비를 탭하세요. '],
+ ['売却できる装備がありません。','No gear to sell. ','没有可出售的装备。','판매할 수 있는 장비가 없습니다. '],
+ ['全選択','All','全选','전체 선택'],
+ ['全解除','Clear','取消全选','전체 해제'],
+ ['選択中','Selected','已选','선택됨'],
+ ['売却へ','Review','确认出售','판매 확인'],
+ ['売却の確認','Confirm sale','确认出售','판매 확인'],
+ ['売却数','Selling','出售数量','판매 수량'],
+ ['売却する','Sell','出售','판매하기'],
+ ['一括売却','Sell gear','批量出售','일괄 판매'],
+ ['空いた枠で新しい装備を受け取ります。','The new gear will fill a free slot.','新装备将放入腾出的空位。','빈 칸에 새 장비를 받습니다.'],
+ ['装備売却','Sell gear','出售装备','장비 판매']
 );
 let I18M=null,I18R=null;
 function i18nPrep(){const li={en:1,zh:2,ko:3}[LANG];I18M=new Map();I18N.forEach(r=>{if(r[li]!=null)I18M.set(r[0],r[li])});
@@ -975,42 +1004,99 @@ const ICON={
 const icache=new Map();
 function icon(it){const k=it.e+it.rar;if(icache.has(k))return icache.get(k);const cv=document.createElement('canvas');cv.width=cv.height=10;const x=cv.getContext('2d');ICON[it.e].forEach((row,y)=>[...row].forEach((ch,xx)=>{if(ch=='.')return;x.fillStyle=ch=='#'?'#1b1b2f':ch=='W'?'#ffffff':IR[it.rar].col;x.fillRect(xx+1,y+1,1,1)}));const u=cv.toDataURL();icache.set(k,u);return u}
 const itemText=it=>`${ECOND[it.q.k].l(it.q)}で発動：${ITEMS[it.e].d(it.v)}`;
-function itemCard(it,o={}){const who=S.roster.find(c=>c.eq==it.id);return `<${o.tap?'button':'div'} class="item r${it.rar}${o.sel?' sel':''}" ${o.tap?`data-it="${it.id}"`:''}><img class="spr" src="${icon(it)}" alt=""><div><div class="inm" style="color:${IR[it.rar].col}">${itemName(it)}<span class="sm mu">　${IR[it.rar].l}・${it.E}pt</span></div><div class="sm">${itemText(it)}</div>${who&&!o.hideWho?`<div class="sm mu">${who.name}が装備中</div>`:''}</div></${o.tap?'button':'div'}>`}
+function itemCard(it,o={}){const who=S.roster.find(c=>c.eq==it.id);return `<${o.tap?'button':'div'} class="item r${it.rar}${o.sel?' sel':''}" ${o.tap?`data-it="${it.id}"`:''}><img class="spr" src="${icon(it)}" alt=""><div><div class="inm" style="color:${IR[it.rar].col}">${itemName(it)}<span class="sm mu">　${IR[it.rar].l}・${it.E}pt</span></div><div class="sm">${itemText(it)}</div>${who&&!o.hideWho?`<div class="sm mu">${who.name}が装備中</div>`:''}</div>${o.sale?fragValue(SALE_PRICE[it.rar]):''}</${o.tap?'button':'div'}>`}
 // 装着中の装備も S.items にある。旧セーブの超過分は消さず、新しい装備の追加だけを制限する。
 const ITEM_CAP=50;
 const itemsFull=()=>S.items.length>=ITEM_CAP;
 const itemUsed=it=>S.roster.some(c=>c.eq===it.id);
 const gearCount=()=>`<span class="gear-count${itemsFull()?' full':''}">${S.items.length}/${ITEM_CAP}</span>`;
-const gearButton=()=>`<button class="btn gear-btn" id="gear"><img class="spr" src="${icon({e:'shield',rar:2})}" alt="">装備 ${gearCount()}</button>`;
+const gearButton=()=>`<button class="btn gear-btn" id="gear"><img class="spr" src="${icon({e:'shield',rar:2})}" alt="">装備売却 ${gearCount()}</button>`;
 const gearReward=()=>tmp.drop&&!S.pendingItem?`<div class="gear-head"><div class="lbl">装備を手に入れた！</div>${gearCount()}</div>${itemCard(tmp.drop)}`:'';
 function addItem(it){
  if(itemsFull())return false;
  S.items.push(it);return true;
 }
+// 装備の売値（レア度順）。装着中の装備は一覧にも売却処理にも含めない。
+const SALE_PRICE=[0,1,3,5,10];
+const saleTotal=items=>items.reduce((sum,it)=>sum+SALE_PRICE[it.rar],0);
+const fragValue=n=>`<span class="sale-amount"><img class="spr fri" src="${fragIcon()}" alt="かけら">+${n}</span>`;
+function sellSheet(free,after){
+ const chosen=new Set(),incoming=S.pendingItem;
+ const groups=[0,1,2,3,4].map(r=>r?free.filter(it=>it.rar===r):free);
+ const d=overlay(`<div class="gear-head"><h2>装備の一括売却</h2>${gearCount()}</div>
+  <p class="sm mu">${free.length?'色でまとめて選択。タップで個別に変更できます。':'売却できる装備がありません。'}装着中の装備は保護されます。</p>
+  ${free.length?`<div class="sale-picks">${groups.map((g,r)=>`<button class="btn" data-rarity="${r}" ${r?'style="--rar:'+IR[r].col+'" aria-label="'+IR[r].l+'"':''} ${g.length?'':'disabled'}>${r?`<i></i>${g.length}`:'全選択'}</button>`).join('')}</div>`:''}
+  <div class="list gear-list">${free.map(it=>itemCard(it,{tap:1,sale:1})).join('')}</div>
+  <div class="sale-summary" aria-live="polite"></div>
+  <div class="row"><button class="btn" id="saleBack">${incoming?'戻る':'閉じる'}</button><button class="btn pri" disabled id="saleNext">売却へ</button></div>`);
+ d.classList.add('gear-sheet','sale-sheet');
+ const next=d.querySelector('#saleNext'),rows=d.querySelectorAll('[data-it]'),picks=d.querySelectorAll('[data-rarity]');
+ const all=g=>g.length>0&&g.every(it=>chosen.has(it));
+ const refresh=()=>{
+  rows.forEach((b,i)=>b.setAttribute('aria-pressed',chosen.has(free[i])));
+  picks.forEach((b,r)=>b.setAttribute('aria-pressed',all(groups[r])));
+  if(picks.length)picks[0].textContent=all(free)?'全解除':'全選択';
+  next.disabled=!chosen.size;
+  d.querySelector('.sale-summary').innerHTML=`<span>選択中 ${chosen.size} / ${free.length}</span>${fragValue(saleTotal([...chosen]))}`;
+ };
+ rows.forEach((b,i)=>b.onclick=()=>{const it=free[i];if(chosen.has(it))chosen.delete(it);else chosen.add(it);refresh()});
+ picks.forEach((b,r)=>b.onclick=()=>{
+  const g=groups[r],clear=all(g);
+  for(const it of g)if(clear)chosen.delete(it);else chosen.add(it);
+  refresh();
+ });
+ d.querySelector('#saleBack').onclick=()=>d.remove();
+ next.onclick=()=>{
+  if(!chosen.size)return;
+  const batch=[...chosen],value=saleTotal(batch);
+  const accepts=incoming&&S.items.length-batch.length<ITEM_CAP;
+  const q=overlay(`<h2>売却の確認</h2>
+   <div class="list gear-list">${batch.sort((a,b)=>b.rar-a.rar).map(it=>itemCard(it,{sale:1})).join('')}</div>
+   <div class="sale-summary"><span>売却数 ${batch.length}</span>${fragValue(value)}</div>
+   ${accepts?'<p class="sm">空いた枠で新しい装備を受け取ります。</p>':''}
+   <p style="color:var(--yel)" class="sm">この操作は元に戻せません。</p>
+   <div class="row"><button class="btn" id="saleCancel">やめる</button><button class="btn pri" id="saleConfirm">売却する</button></div>`);
+  q.classList.add('gear-sheet','sale-sheet');
+  q.querySelector('#saleCancel').onclick=()=>q.remove();
+  q.querySelector('#saleConfirm').onclick=()=>{
+   if(!q.isConnected||!d.isConnected)return;
+   q.remove();
+   if(S.pendingItem!==incoming||batch.some(it=>!S.items.includes(it)||itemUsed(it))||saleTotal(batch)!==value){
+    d.remove();after();return;
+   }
+   const sold=new Set(batch);
+   S.items=S.items.filter(it=>!sold.has(it));
+   S.frag=(S.frag||0)+value;
+   if(incoming&&addItem(incoming))delete S.pendingItem;
+   save();d.remove();after();
+  };
+ };
+ refresh();
+}
 function gearSheet(after){
  const incoming=S.pendingItem;
  const free=S.items.filter(it=>!itemUsed(it)).sort((a,b)=>a.rar-b.rar||a.E-b.E);
- const title=incoming?'装備がいっぱいです':'装備の整理';
- const guide=incoming?'手放す装備を選ぶと、新しい装備と入れ替えます。':'手放す装備を選んでください。';
+ if(!incoming)return sellSheet(free,after);
+ const title='装備がいっぱいです';
+ const guide='手放す装備を選ぶと、新しい装備と入れ替えます。';
  const d=overlay(`<div class="gear-head"><h2>${title}</h2>${gearCount()}</div>
-  ${incoming?'<div class="gear-head"><small>見つけた装備</small></div>'+itemCard(incoming):''}
+  <div class="gear-head"><small>見つけた装備</small></div>${itemCard(incoming)}
   <p class="sm mu">${free.length?guide:'手放せる装備がありません。'}装着中の装備は保護されます。</p>
   <div class="list gear-list">${free.map(it=>itemCard(it,{tap:1})).join('')}</div>
-  <button class="btn" id="gearDone">${incoming?'受け取らない':'閉じる'}</button>`);
+  <div class="row"><button class="btn" id="gearDone">受け取らない</button><button class="btn pri" id="gearSell" ${free.length?'':'disabled'}>一括売却</button></div>`);
  d.classList.add('gear-sheet');
- if(incoming)d.onclick=null;
+ d.onclick=null;
+ d.querySelector('#gearSell').onclick=()=>sellSheet(free,()=>{d.remove();after()});
  const finish=accepted=>{
-  if(incoming){
-   delete S.pendingItem;
-   if(tmp.drop===incoming&&!accepted)tmp.drop=null;
-  }
+  delete S.pendingItem;
+  if(tmp.drop===incoming&&!accepted)tmp.drop=null;
   save();d.remove();after();
  };
  const ask=old=>{
-  const action=!old?'受け取らない':incoming?'入れ替える':'手放す';
+  const action=old?'入れ替える':'受け取らない';
   const q=overlay(`<h2>${!old?'この装備を見送りますか？':'この装備を手放しますか？'}</h2>
    ${itemCard(old||incoming)}
-   ${old&&incoming?'<div class="lbl">受け取る装備</div>'+itemCard(incoming):''}
+   ${old?'<div class="lbl">受け取る装備</div>'+itemCard(incoming):''}
    <p class="sm" style="color:var(--yel)">この操作は元に戻せません。</p>
    <div class="row"><button class="btn" id="gearCancel">やめる</button><button class="btn pri" id="gearConfirm">${action}</button></div>`);
   q.querySelector('#gearCancel').onclick=()=>q.remove();
@@ -1020,13 +1106,13 @@ function gearSheet(after){
    if(old){
     const i=S.items.indexOf(old);
     if(i<0||itemUsed(old))return;
-    if(incoming)S.items[i]=incoming;else S.items.splice(i,1);
+    S.items[i]=incoming;
    }
    finish(!!old);
   };
  };
  d.querySelectorAll('[data-it]').forEach((b,i)=>b.onclick=()=>ask(free[i]));
- d.querySelector('#gearDone').onclick=()=>incoming?ask(null):d.remove();
+ d.querySelector('#gearDone').onclick=()=>ask(null);
 }
 function equipSheet(c,after){
  const cur=itemOf(c);
