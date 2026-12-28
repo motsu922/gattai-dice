@@ -666,6 +666,22 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 
 .skfr{display:flex;gap:6px;margin:4px 0}.skfr .btn{padding:4px 10px;font-size:13px}
 .skfg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;max-height:55vh;overflow:auto}.skfg .btn{padding:4px 10px;font-size:13px}
+.skfr{flex-wrap:wrap;align-items:center}
+.skfr .gear-btn,.gear-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:4px 10px;font-size:13px;margin-left:auto}
+.gear-btn img{width:22px;height:22px}
+.gear-count{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--cy)}
+.gear-count.full{color:var(--yel)}
+.gear-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.gear-head h2{margin:0}
+.gear-head>p{flex:1 1 140px;margin:0}
+.gear-sheet .gear-list{flex:1 1 auto;min-height:94px;overflow:auto;overscroll-behavior:contain;padding:2px 4px 6px 0}
+.gear-sheet .gear-list .item{flex:none}
+.gear-sheet .gear-list .item:active{background:#324374}
+.gear-sheet .gear-list:empty{display:none}
+.gear-sheet .gear-head small{color:var(--cy);font-size:13px;font-weight:400}
+.gear-sheet .sheet{max-height:92dvh}
+.gear-sheet p{margin:0}
+.gear-sheet .row>.btn{min-width:0;flex:1 1 0;padding:6px}
 .boot-help{animation:showHelp 0s 5s both;display:grid;gap:12px;line-height:1.6}
 .boot-help a{text-align:center;text-decoration:none}
 @keyframes showHelp{from{visibility:hidden}to{visibility:visible}}
@@ -700,6 +716,22 @@ I18N.push(
  ['に出目トラップを仕掛ける。次のターンに1か6が出ると威力2倍の攻撃が1回命中（重複なし）',' gets a Dice Trap. Roll a 1 or 6 next turn to hit once at double power. Does not stack','被设下点数陷阱。下回合若掷出1或6，造成一次双倍威力的攻击（不可叠加）','에게 주사위 함정을 설치한다. 다음 턴에 1이나 6이 나오면 위력 2배로 한 번 공격한다 (중첩 불가)'],
  ['次のターンに1か6が出ると大ダメージ','Heavy damage if either die shows 1 or 6 next turn','下回合任一骰子掷出1或6时受到重创','다음 턴에 1이나 6이 나오면 큰 피해를 받는다'],
  ['ゾロ目・カウンター・出目トラップの技が多い','Often has doubles, counters and Dice Traps','常见对子、反击和点数陷阱技能','같은 눈, 반격, 주사위 함정 기술이 많다']
+);
+I18N.push(
+ ['装備の整理','Manage gear','整理装备','장비 정리'],
+ ['装備がいっぱいです','Gear full','装备已满','장비 가득 참'],
+ ['空きなし','Full','已满','가득 참'],
+ ['手放す装備を選ぶと、新しい装備と入れ替えます。','Select gear to replace with the new item. ','选择要换掉的装备。','새 장비로 교체할 장비를 선택하세요. '],
+ ['手放す装備を選んでください。','Select an item to discard. ','选择要丢弃的装备。','버릴 장비를 선택하세요. '],
+ ['手放せる装備がありません。','No gear to discard. ','没有可丢弃的装备。','버릴 수 있는 장비가 없습니다. '],
+ ['装着中の装備は保護されます。','Equipped gear is protected.','已穿戴的装备受到保护。','착용 중인 장비는 보호됩니다.'],
+ ['受け取らない','Pass','放弃','받지 않기'],
+ ['この装備を見送りますか？','Pass on this gear?','放弃这件新装备吗？','이 장비를 포기할까요?'],
+ ['この装備を手放しますか？','Discard this gear?','丢弃这件装备吗？','이 장비를 버릴까요?'],
+ ['手放す','Discard','丢弃','버리기'],
+ ['受け取る装備','New gear','新装备','받을 장비'],
+ ['この操作は元に戻せません。','This cannot be undone.','此操作无法撤销。','이 작업은 되돌릴 수 없습니다.'],
+ ['見つけた装備','Gear found','获得的装备','발견한 장비']
 );
 let I18M=null,I18R=null;
 function i18nPrep(){const li={en:1,zh:2,ko:3}[LANG];I18M=new Map();I18N.forEach(r=>{if(r[li]!=null)I18M.set(r[0],r[li])});
@@ -921,9 +953,61 @@ const icache=new Map();
 function icon(it){const k=it.e+it.rar;if(icache.has(k))return icache.get(k);const cv=document.createElement('canvas');cv.width=cv.height=10;const x=cv.getContext('2d');ICON[it.e].forEach((row,y)=>[...row].forEach((ch,xx)=>{if(ch=='.')return;x.fillStyle=ch=='#'?'#1b1b2f':ch=='W'?'#ffffff':IR[it.rar].col;x.fillRect(xx+1,y+1,1,1)}));const u=cv.toDataURL();icache.set(k,u);return u}
 const itemText=it=>`${ECOND[it.q.k].l(it.q)}で発動：${ITEMS[it.e].d(it.v)}`;
 function itemCard(it,o={}){const who=S.roster.find(c=>c.eq==it.id);return `<${o.tap?'button':'div'} class="item r${it.rar}${o.sel?' sel':''}" ${o.tap?`data-it="${it.id}"`:''}><img class="spr" src="${icon(it)}" alt=""><div><div class="inm" style="color:${IR[it.rar].col}">${itemName(it)}<span class="sm mu">　${IR[it.rar].l}・${it.E}pt</span></div><div class="sm">${itemText(it)}</div>${who&&!o.hideWho?`<div class="sm mu">${who.name}が装備中</div>`:''}</div></${o.tap?'button':'div'}>`}
+// 装着中の装備も S.items にある。旧セーブの超過分は消さず、新しい装備の追加だけを制限する。
+const ITEM_CAP=50;
+const itemsFull=()=>S.items.length>=ITEM_CAP;
+const itemUsed=it=>S.roster.some(c=>c.eq===it.id);
+const gearCount=()=>`<span class="gear-count${itemsFull()?' full':''}">${S.items.length}/${ITEM_CAP}</span>`;
+const gearButton=()=>`<button class="btn gear-btn" id="gear"><img class="spr" src="${icon({e:'shield',rar:2})}" alt="">装備 ${gearCount()}</button>`;
+const gearReward=()=>tmp.drop&&!S.pendingItem?`<div class="gear-head"><div class="lbl">装備を手に入れた！</div>${gearCount()}</div>${itemCard(tmp.drop)}`:'';
+function addItem(it){
+ if(itemsFull())return false;
+ S.items.push(it);return true;
+}
+function gearSheet(after){
+ const incoming=S.pendingItem;
+ const free=S.items.filter(it=>!itemUsed(it)).sort((a,b)=>a.rar-b.rar||a.E-b.E);
+ const title=incoming?'装備がいっぱいです':'装備の整理';
+ const guide=incoming?'手放す装備を選ぶと、新しい装備と入れ替えます。':'手放す装備を選んでください。';
+ const d=overlay(`<div class="gear-head"><h2>${title}</h2>${gearCount()}</div>
+  ${incoming?'<div class="gear-head"><small>見つけた装備</small></div>'+itemCard(incoming):''}
+  <p class="sm mu">${free.length?guide:'手放せる装備がありません。'}装着中の装備は保護されます。</p>
+  <div class="list gear-list">${free.map(it=>itemCard(it,{tap:1})).join('')}</div>
+  <button class="btn" id="gearDone">${incoming?'受け取らない':'閉じる'}</button>`);
+ d.classList.add('gear-sheet');
+ if(incoming)d.onclick=null;
+ const finish=accepted=>{
+  if(incoming){
+   delete S.pendingItem;
+   if(tmp.drop===incoming&&!accepted)tmp.drop=null;
+  }
+  save();d.remove();after();
+ };
+ const ask=old=>{
+  const action=!old?'受け取らない':incoming?'入れ替える':'手放す';
+  const q=overlay(`<h2>${!old?'この装備を見送りますか？':'この装備を手放しますか？'}</h2>
+   ${itemCard(old||incoming)}
+   ${old&&incoming?'<div class="lbl">受け取る装備</div>'+itemCard(incoming):''}
+   <p class="sm" style="color:var(--yel)">この操作は元に戻せません。</p>
+   <div class="row"><button class="btn" id="gearCancel">やめる</button><button class="btn pri" id="gearConfirm">${action}</button></div>`);
+  q.querySelector('#gearCancel').onclick=()=>q.remove();
+  q.querySelector('#gearConfirm').onclick=()=>{
+   q.remove();
+   if(!d.isConnected||S.pendingItem!==incoming)return;
+   if(old){
+    const i=S.items.indexOf(old);
+    if(i<0||itemUsed(old))return;
+    if(incoming)S.items[i]=incoming;else S.items.splice(i,1);
+   }
+   finish(!!old);
+  };
+ };
+ d.querySelectorAll('[data-it]').forEach((b,i)=>b.onclick=()=>ask(free[i]));
+ d.querySelector('#gearDone').onclick=()=>incoming?ask(null):d.remove();
+}
 function equipSheet(c,after){
  const cur=itemOf(c);
- const d=overlay(`<h2>${c.name}の装備</h2><p class="sm mu">装備はダイスの目で発動します。よく出そうな目に合わせて選ぼう。</p>
+ const d=overlay(`<div class="gear-head"><h2>${c.name}の装備</h2>${gearCount()}</div><p class="sm mu">装備はダイスの目で発動します。よく出そうな目に合わせて選ぼう。</p>
  ${cur?itemCard(cur,{hideWho:1}):'<p class="mu">なにも装備していません</p>'}
  <div class="lbl">持っている装備（タップで付ける）</div>
  <div class="list">${S.items.filter(i=>i!==cur).map(i=>itemCard(i,{tap:1})).join('')||'<p class="sm mu">ほかの装備はありません。探索に勝つと手に入ります。</p>'}</div>
@@ -1101,6 +1185,7 @@ function go(scr){S.scr=scr;save();render()}
 function render(){
  window.scrollTo(0,0);
  ({title,pick:pickScr,hub,merge,recruit,lose,explore,prep,huntres,huntmap,shop,ikc:ikcScr,battle:hub})[S.scr]();
+ if(S.pendingItem&&S.scr!=='title')gearSheet(render);
 }
 
 // ---------- 画面：タイトル / 御三家 ----------
@@ -1315,7 +1400,7 @@ function hub(){
   </div>
  </div>
  <div class="lsh crew"><h2>仲間 <small>${S.roster.length}/${maxN()}</small></h2><span class="sm">出撃 ${outN}/3・育成 ${ikcL().length}/${IKC_MAX}</span><button class="btn" id="fm" ${outN?'':'disabled'}>隊列</button></div>
- <div class="skfr"><button class="btn" id="skf">${tmp.skf&&EFF[tmp.skf]?`技：${EFF[tmp.skf].l}（${S.roster.filter(c=>hasEff(c,tmp.skf)).length}体）`:'技で絞り込む'}</button>${tmp.skf?'<button class="btn" id="skfx">解除</button>':''}</div>
+ <div class="skfr"><button class="btn" id="skf">${tmp.skf&&EFF[tmp.skf]?`技：${EFF[tmp.skf].l}（${S.roster.filter(c=>hasEff(c,tmp.skf)).length}体）`:'技で絞り込む'}</button>${tmp.skf?'<button class="btn" id="skfx">解除</button>':''}${gearButton()}</div>
  <div class="crew-grid">${S.roster.filter(c=>!tmp.skf||hasEff(c,tmp.skf)).map(crewCard).join('')||'<p class="mu sm">この技を持つ仲間はいません。</p>'}</div>
  <p class="sm mu">仲間をタップで詳細・出撃の入れ替え${FB.on?'・クラウドに保存中':''}</p>
  <div class="base-menu">${[['visit','訪問者の視点'],['deco','星を飾る'],['zk','系統図鑑'],['rk','ランキング'],['ikc','育成カプセル']].map(([id,label])=>
@@ -1326,6 +1411,7 @@ function hub(){
    `<button class="btn" id="${id}" ${off?'disabled':''}>${navIcon(id)}${label}</button>`).join('')}
  </div></nav>`;
  app.querySelectorAll('.card').forEach(b=>b.onclick=()=>sheet(S.roster.find(c=>c.id==b.dataset.id)));
+ $('gear').onclick=()=>gearSheet(hub);
  $('skf').onclick=skfSheet;if($('skfx'))$('skfx').onclick=()=>{tmp.skf=null;hub()};$('hn').onclick=homeNameSheet;$('rk').onclick=()=>rankSheet();$('ikc').onclick=()=>go('ikc');$('fm').onclick=()=>formSheet(hub);
  $('fight').onclick=()=>go('explore');
  $('hunt').onclick=()=>go('huntmap');
@@ -1433,8 +1519,8 @@ function fragIcon(){if(fragU)return fragU;const rows=['...#....','..#W#...','.#W
 function shop(){
  S.scr='shop';
  const fr=S.frag||0,fi=`<img class="spr fri" src="${fragIcon()}" alt="">`;
- app.innerHTML=`<div class="top"><h2>ショップ</h2><span class="tag" aria-label="かけら ${fr}個">${fi}${fr}</span></div><p class="sm mu">かけらは狩り場で集まります。商品をタップで交換。</p>
- <div class="shg"><button class="sht" id="frx" aria-label="装備をかけら10個で交換" ${fr>=10?'':'disabled'}><img class="spr" src="${icon({e:'shield',rar:2})}" alt=""><span class="shn">装備<small>ときどきレア</small></span><span class="shp">${fi}10</span></button>
+ app.innerHTML=`<div class="top"><h2>ショップ</h2><span class="tag" aria-label="かけら ${fr}個">${fi}${fr}</span></div><div class="gear-head"><p class="sm mu">${itemsFull()?'装備がいっぱいです':'かけらは狩り場で集まります。商品をタップで交換。'}</p>${gearButton()}</div>
+ <div class="shg"><button class="sht" id="frx" aria-label="装備をかけら10個で交換" ${fr>=10&&!itemsFull()?'':'disabled'}><img class="spr" src="${icon({e:'shield',rar:2})}" alt=""><span class="shn">装備<small>${itemsFull()?'空きなし':'ときどきレア'}</small></span><span class="shp">${fi}10</span></button>
  <button class="sht" id="frs" aria-label="仲間枠+5" ${maxN()<MAXCAP&&fr>=slotCost()?'':'disabled'}><img class="spr" src="${icon({e:'doll',rar:3})}" alt=""><span class="shn">仲間枠+5<small>${maxN()<MAXCAP?`いま${maxN()}体まで`:`最大${MAXCAP}体・売り切れ`}</small></span><span class="shp">${maxN()<MAXCAP?fi+slotCost():'—'}</span></button>
  <button class="sht" id="frc" aria-label="捕獲カプセルをかけら20個で交換" ${fr>=20?'':'disabled'}><img class="spr" src="${chipIcon()}" alt=""><span class="shn">捕獲カプセル<small>所持 ${S.chips||0}個</small></span><span class="shp">${fi}20</span></button>
  <button class="sht" id="frk" aria-label="技の抽出キットをかけら${EXTP}個で交換" ${fr>=EXTP?'':'disabled'}><img class="spr" src="${discIcon(1)}" alt=""><span class="shn">抽出キット<small>所持 ${S.ext||0}個</small></span><span class="shp">${fi}${EXTP}</span></button>
@@ -1442,12 +1528,13 @@ function shop(){
  ${Object.keys(DECO).map(k=>{const own=deco().own.includes(k),p=DECO[k].p;return`<button class="sht" id="dc_${k}" aria-label="星の飾り「${DECO[k].l}」をかけら${p}個で交換" ${own||fr<p?'disabled':''}><img class="spr${DECO[k].lux?' lux':''}" src="${decoIcon(k)}" alt=""><span class="shn">${DECO[k].l}<small>${own?'持っている':DECO[k].lux?'豪華な飾り':'星の飾り'}</small></span><span class="shp">${fi}${p}</span></button>`}).join('')}</div><p class="sm mu">経験値パーツは、自分の星で仲間をタップして使います。星の飾りは「星を飾る」で置けます。</p>
  <div class="row"><button class="btn" id="bk">自分の星へ</button></div>`;
  $('bk').onclick=()=>go('hub');
+ $('gear').onclick=()=>gearSheet(shop);
  Object.keys(DECO).forEach(k=>{const b=$('dc_'+k);if(b)b.onclick=()=>{const D=deco();if(D.own.includes(k)||(S.frag||0)<DECO[k].p)return;S.frag-=DECO[k].p;D.own.push(k);save();shop()}});
  ['s','b'].forEach(k=>{$('xb'+k).onclick=()=>{if((S.frag||0)<XPI[k].cost)return;S.frag-=XPI[k].cost;S.xpi=S.xpi||{};S.xpi[k]=(S.xpi[k]||0)+1;save();shop()}});
  $('frk').onclick=()=>{if((S.frag||0)<EXTP)return;S.frag-=EXTP;S.ext=(S.ext||0)+1;save();shop()};
  $('frs').onclick=()=>{const p=slotCost();if(maxN()>=MAXCAP||(S.frag||0)<p)return;S.frag-=p;S.slot=(S.slot|0)+1;save();shop()};
  $('frc').onclick=()=>{if((S.frag||0)<20)return;S.frag-=20;S.chips=(S.chips||0)+1;save();shop()};
- $('frx').onclick=()=>{S.frag-=10;const it=genItem(rnd()<.25?2:1);S.items.push(it);save();shop();const d=overlay(`<h2>装備を手に入れた！</h2>${itemCard(it)}<button class="btn pri" id="fxok">閉じる</button>`);d.querySelector('#fxok').onclick=()=>d.remove()};
+ $('frx').onclick=()=>{if((S.frag||0)<10||itemsFull())return;const it=genItem(rnd()<.25?2:1);if(!addItem(it))return;S.frag-=10;save();shop();const d=overlay(`<h2>装備を手に入れた！</h2>${itemCard(it)}<button class="btn pri" id="fxok">閉じる</button>`);d.querySelector('#fxok').onclick=()=>d.remove()};
 }
 // 序盤の案内：次にやることを1行で出し、そのボタンを光らせる。やり終えると次の案内に変わり、全部終われば消える
 function guideStep(){
@@ -1931,13 +2018,13 @@ function wildCopy(src,n){
  return c;
 }
 function huntres(){
- app.innerHTML=`<h2>${tmp.win?'狩り成功！':'今回は負けてしまった'}</h2>${xpHTML()}${tmp.win?`<p>パーツのかけらを${tmp.fr}個手に入れた（合計${S.frag||0}個）</p>`:'<p class="mu">狩り場では、負けても失うものはありません。</p>'}${tmp.chipG?`<p>捕獲カプセルを1個拾った（残り${S.chips}個）</p>`:''}${tmp.drop?`<div class="lbl">装備を手に入れた！</div>${itemCard(tmp.drop)}`:''}${caughtHTML()}
+ app.innerHTML=`<h2>${tmp.win?'狩り成功！':'今回は負けてしまった'}</h2>${xpHTML()}${tmp.win?`<p>パーツのかけらを${tmp.fr}個手に入れた（合計${S.frag||0}個）</p>`:'<p class="mu">狩り場では、負けても失うものはありません。</p>'}${tmp.chipG?`<p>捕獲カプセルを1個拾った（残り${S.chips}個）</p>`:''}${gearReward()}${caughtHTML()}
  <div class="row"><button class="btn pri" id="ag">もう一度狩る</button><button class="btn" id="hm">ほかの惑星へ</button><button class="btn" id="hb">自分の星へ</button></div>`;
  $('ag').onclick=()=>{const t=tmp.ht;tmp={};audioOn();const d=huntDest(t);startBattle(d,huntFoes(d))};$('hm').onclick=()=>{tmp={};go('huntmap')};
  $('hb').onclick=()=>{tmp={};go('hub')};
 }
 function recruit(){
- app.innerHTML=`<h2>勝った！${tmp.dest?tmp.dest.name+'の探索成功':''}</h2>${xpHTML()}${tmp.drop?`<div class="lbl">装備を手に入れた！</div>${itemCard(tmp.drop)}`:''}${tmp.chipG?`<p>捕獲カプセルを${tmp.chipG}個手に入れた（残り${S.chips}個）</p>`:''}${noraHTML()}${tmp.dest&&!tmp.dest.hunt?'':(caughtHTML()||'<p class="sm mu">仲間にするには、バトル中に「捕まえる」を押します（捕獲カプセルを1個使います）。HPを削るほど捕まえやすくなります。</p>')}
+ app.innerHTML=`<h2>勝った！${tmp.dest?tmp.dest.name+'の探索成功':''}</h2>${xpHTML()}${gearReward()}${tmp.chipG?`<p>捕獲カプセルを${tmp.chipG}個手に入れた（残り${S.chips}個）</p>`:''}${noraHTML()}${tmp.dest&&!tmp.dest.hunt?'':(caughtHTML()||'<p class="sm mu">仲間にするには、バトル中に「捕まえる」を押します（捕獲カプセルを1個使います）。HPを削るほど捕まえやすくなります。</p>')}
  ${likeBtn(tmp.dest)}<button class="btn pri" id="hb">自分の星へ</button>`;hookLike();
  $('hb').onclick=()=>{tmp={};go('hub')};
 }
@@ -1945,7 +2032,7 @@ function recruitOld(){
  const foes=tmp.foes||[];
  const full=S.roster.length>=maxN();
  const pf=foes.filter(c=>!c.ace),hasAce=pf.length<foes.length;
- app.innerHTML=`<h2>勝った！${tmp.dest?tmp.dest.name+'の探索成功':''}</h2>${xpHTML()}${tmp.drop?`<div class="lbl">装備を手に入れた！</div>${itemCard(tmp.drop)}`:''}<p>この星の種を1体、捕獲できます。${hasAce?'持ち主の子は捕獲できません。':''}</p>
+ app.innerHTML=`<h2>勝った！${tmp.dest?tmp.dest.name+'の探索成功':''}</h2>${xpHTML()}${gearReward()}<p>この星の種を1体、捕獲できます。${hasAce?'持ち主の子は捕獲できません。':''}</p>
  ${full?`<p style="color:var(--yel)">仲間が${maxN()}体でいっぱいです。自分の星で合体するか逃がすと空きができます。</p>`:''}
  <div class="list">${pf.map(c=>card(c,{tap:!full,sk:1,cls:tmp.sel==c.id?'sel':'',badge:S.roster.some(x=>x.t==c.t)?'':'<span class="badge a">新しい系統</span>'})).join('')}</div>
  <div class="row"><button class="btn pri" id="ok" ${tmp.sel&&!full?'':'disabled'}>捕獲する</button><button class="btn" id="no">捕獲しない</button></div>`;
@@ -2529,8 +2616,10 @@ async function runBattle(){
  // トレジャー：勝つと半分の確率で経験値パーツ（小）も1つ（仮）
  let xpiG=0;if(win&&tre&&rnd()<.5){xpiG=1;S.xpi=S.xpi||{};S.xpi.s=(S.xpi.s||0)+1}
  const chipG=win?(B.dest.hunt?(rnd()<HDIFF[B.dest.hd||0].chip*(tre?1.5:1)?1:0):ri(1,2)+(tre&&rnd()<.5?1:0)):0;S.chips=(S.chips||0)+chipG;
- let drop=null;if(win&&!B.dest.hunt){const x=rnd(),L=B.dest.rare?.08:.03,E=L+.12;drop=genItem(x<L?4:x<E?3:x<E+.3?2:1);S.items.push(drop)}
- if(win&&B.dest.hunt){const D=HDIFF[B.dest.hd||0];if(rnd()<D.drop*(tre?1.5:1)){const x=rnd();drop=genItem(x<D.red?4:x<D.red+.12?3:x<D.red+.45?2:1);S.items.push(drop)}}
+ let drop=null;if(win&&!B.dest.hunt){const x=rnd(),L=B.dest.rare?.08:.03,E=L+.12;drop=genItem(x<L?4:x<E?3:x<E+.3?2:1)}
+ if(win&&B.dest.hunt){const D=HDIFF[B.dest.hd||0];if(rnd()<D.drop*(tre?1.5:1)){const x=rnd();drop=genItem(x<D.red?4:x<D.red+.12?3:x<D.red+.45?2:1)}}
+ // 満杯のときは戦利品を1件だけ保留し、再読み込み後も選び直せるようにする。
+ if(drop&&!addItem(drop))S.pendingItem=drop;
  save();
  await wait(1300);
  if(win){S.tut=S.tut||{};if(B.dest.hunt)S.tut.hunt=1;else S.tut.explore=1}
